@@ -19,6 +19,14 @@ test("Admin access requires an explicitly enabled permission", () => {
     assert.equal(hasPermission(user, "finance", "view"), false);
 });
 
+test("pricing management is permission-gated like other admin modules", () => {
+    assert.equal(hasPermission({ role: "super_admin" }, "pricing", "edit"), true);
+    assert.equal(hasPermission({ role: "admin", permissions: { pricing: { view: true } } }, "pricing", "edit"), false);
+    assert.deepEqual(cleanPermissions({ pricing: { view: true, create: true, edit: true, delete: false } }), {
+        pricing: { view: true, create: true, edit: true, delete: false }
+    });
+});
+
 test("permission updates reject unsupported modules and non-boolean values", () => {
     assert.deepEqual(cleanPermissions({ projects: { view: true, delete: false } }), {
         projects: { view: true, delete: false }

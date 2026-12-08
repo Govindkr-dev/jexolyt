@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore JEXOLYT UI/UX design packages, screen counts, Figma deliverables, additional design services and project inquiry options.">
+  <meta name="theme-color" content="#10172A">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>UI/UX Design Packages & Pricing | JEXOLYT</title>
+  <link rel="canonical" href="https://jexolyt.web.app/pages/uiux-design">
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <link rel="stylesheet" href="../css/uiux-design.css?v=20261206">
+</head>
+<body>
+  <main class="uiux-page" id="main-content">
+    <section class="uiux-hero" aria-labelledby="uiuxTitle">
+      <div class="uiux-hero-copy">
+        <a class="uiux-back" href="../services.html">← All services</a>
+        <span class="uiux-eyebrow">USER-CENTERED DIGITAL DESIGN</span>
+        <h1 id="uiuxTitle">Design that feels clear. Built to work.</h1>
+        <p>From first wireframe to complete Figma system, we turn ideas into focused interfaces that help people understand and act.</p>
+        <div class="uiux-actions">
+          <a href="#packages" class="uiux-button uiux-button--light">Explore packages <span aria-hidden="true">↓</span></a>
+          <a href="#addons" class="uiux-button uiux-button--outline">View add-ons</a>
+        </div>
+        <p class="uiux-hero-note">Wireframes · UI design · UX flows · Figma handoff</p>
+      </div>
+      <div class="uiux-hero-art" aria-hidden="true">
+        <div class="uiux-window">
+          <div class="uiux-window-bar"><span></span><span></span><span></span><b>NORTH / 02</b></div>
+          <div class="uiux-frame">
+            <aside><i></i><i></i><i></i><i></i></aside>
+            <div class="uiux-canvas">
+              <small>PROJECT OVERVIEW</small>
+              <strong>Make your next<br><em>move.</em></strong>
+              <div class="uiux-cards"><span></span><span></span><span></span></div>
+              <div class="uiux-graph"><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <span class="uiux-art-tag uiux-art-tag--one">USER FLOW<br><b>01 / 04</b></span>
+        <span class="uiux-art-tag uiux-art-tag--two">FIGMA<br><b>READY TO HAND OFF</b></span>
+      </div>
+    </section>
+
+    <section class="uiux-section" id="packages" aria-labelledby="packagesTitle">
+      <div class="uiux-section-heading">
+        <span class="uiux-kicker">01 / UI/UX PACKAGES</span>
+        <h2 id="packagesTitle">Choose the depth your project needs.</h2>
+        <p>Basic for a focused start, Premium for growing digital products, and Advanced for complete, multi-step experiences.</p>
+      </div>
+      <div class="uiux-package-grid" id="uiuxPackages"></div>
+    </section>
+
+    <section class="uiux-section" id="addons" aria-labelledby="addonsTitle">
+      <div class="uiux-section-heading">
+        <span class="uiux-kicker">02 / ADDITIONAL SERVICES</span>
+        <h2 id="addonsTitle">Extend the design where it matters.</h2>
+        <p>Choose from focused design services. Final scope and totals are confirmed after reviewing your brief.</p>
+      </div>
+      <div class="uiux-addons" id="uiuxAddons"></div>
+    </section>
+
+    <section class="uiux-section uiux-conditions" aria-labelledby="conditionsTitle">
+      <div class="uiux-section-heading">
+        <span class="uiux-kicker">03 / IMPORTANT CONDITIONS</span>
+        <h2 id="conditionsTitle">Clear from the start.</h2>
+      </div>
+      <div class="uiux-condition-grid" id="uiuxConditions"></div>
+    </section>
+
+    <section class="uiux-section uiux-inquiry" id="inquiry" aria-labelledby="inquiryTitle">
+      <div class="uiux-inquiry-copy">
+        <span class="uiux-kicker">04 / START YOUR DESIGN PROJECT</span>
+        <h2 id="inquiryTitle">Tell us what needs to be easier.</h2>
+        <p>Select a package and any useful add-ons. The JEXOLYT team will review the scope and confirm a final quotation before work begins.</p>
+        <div class="uiux-assurance"><span aria-hidden="true">50%</span><span>Advance payment is recommended before project commencement. No payment is taken when you send this inquiry.</span></div>
+      </div>
+      <form class="uiux-inquiry-form" id="uiuxInquiryForm">
+        <div class="uiux-form-heading"><strong>UI/UX project inquiry</strong><span>Usually takes 2–3 minutes</span></div>
+        <label for="uiuxPackage">Package</label>
+        <select id="uiuxPackage" name="package" required>
+          <option value="">Choose a package</option>
+        </select>
+        <p class="uiux-estimate" id="uiuxEstimate" aria-live="polite">Choose a package to view its starting price.</p>
+        <fieldset class="uiux-addon-fields">
+          <legend>Additional services <span>(optional)</span></legend>
+          <div id="uiuxAddonOptions"></div>
+        </fieldset>
+        <label for="uiuxName">Your name</label>
+        <input id="uiuxName" name="name" autocomplete="name" maxlength="100" required>
+        <label for="uiuxEmail">Email address</label>
+        <input id="uiuxEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="uiuxPhone">Mobile number</label>
+        <input id="uiuxPhone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210" required>
+        <label for="uiuxBrief">Project details</label>
+        <textarea id="uiuxBrief" name="brief" rows="5" maxlength="3000" placeholder="What are you designing, who will use it, and what should feel easier?" required></textarea>
+        <button class="uiux-submit" type="submit">Send UI/UX inquiry <span aria-hidden="true">↗</span></button>
+        <p class="uiux-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="../js/uiux-design.js?v=20261206"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CodeChat — Dev Messenger</title>
+  <link rel="stylesheet" href="styleG.css"/>
+  <script type="module" src="firebase-bridge.js"></script>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <link rel="stylesheet" href="../css/main.css?v=20261206">
+</head>
+<body>
+
+<!-- SPLASH / AUTH SCREEN -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="logo-icon">&gt;_</div>
+      <h1 class="logo-text">CodeChat</h1>
+      <p class="logo-sub">// Messenger for developers</p>
+    </div>
+
+    <!-- Tab Toggle -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">LOGIN</button>
+      <button class="auth-tab" id="signupTab" onclick="switchTab('signup')">SIGN UP</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm" class="auth-form">
+      <div class="method-toggle">
+        <button class="method-btn active" id="loginMethodEmail" onclick="setAuthMethod('login','email')">✉ Email</button>
+        <button class="method-btn" id="loginMethodPhone" onclick="setAuthMethod('login','phone')">☎ Mobile</button>
+      </div>
+
+      <div class="input-group" id="loginEmailGroup">
+        <label>// email</label>
+        <input type="email" id="loginEmail" placeholder="dev@example.com" autocomplete="email"/>
+      </div>
+      <div class="input-group hidden" id="loginPhoneGroup">
+        <label>// mobile number</label>
+        <div class="phone-row">
+          <select id="loginCountryCode" class="country-select">
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+91" selected>🇮🇳 +91</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+880">🇧🇩 +880</option>
+            <option value="+92">🇵🇰 +92</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+81">🇯🇵 +81</option>
+            <option value="+86">🇨🇳 +86</option>
+          </select>
+          <input type="tel" id="loginPhone" placeholder="98765 43210"/>
+        </div>
+      </div>
+      <div class="input-group" id="loginPasswordGroup">
+        <label>// password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+
+      <button class="btn-primary" id="loginSubmitBtn" onclick="handleLogin()">
+        <span class="btn-prefix">&gt;</span> Login
+      </button>
+      <p class="auth-link" id="loginResetLink">Forgot password? <a href="#" onclick="showReset()">Reset</a></p>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="signupForm" class="auth-form hidden">
+      <div class="method-toggle">
+        <button class="method-btn active" id="signupMethodEmail" onclick="setAuthMethod('signup','email')">✉ Email</button>
+        <button class="method-btn" id="signupMethodPhone" onclick="setAuthMethod('signup','phone')">☎ Mobile</button>
+      </div>
+
+      <div class="input-group">
+        <label>// username</label>
+        <input type="text" id="signupUsername" placeholder="h4ck3r_name"/>
+      </div>
+      <div class="input-group" id="signupEmailGroup">
+        <label>// email</label>
+        <input type="email" id="signupEmail" placeholder="dev@example.com" autocomplete="email"/>
+      </div>
+      <div class="input-group hidden" id="signupPhoneGroup">
+        <label>// mobile number</label>
+        <div class="phone-row">
+          <select id="signupCountryCode" class="country-select">
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+91" selected>🇮🇳 +91</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+61">🇦🇺 +61</option>
+            <option value="+971">🇦🇪 +971</option>
+            <option value="+880">🇧🇩 +880</option>
+            <option value="+92">🇵🇰 +92</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+81">🇯🇵 +81</option>
+            <option value="+86">🇨🇳 +86</option>
+          </select>
+          <input type="tel" id="signupPhone" placeholder="98765 43210"/>
+        </div>
+      </div>
+      <div class="input-group" id="signupPasswordGroup">
+        <label>// password</label>
+        <input type="password" id="signupPassword" placeholder="min 8 chars" autocomplete="new-password"/>
+      </div>
+      <div class="input-group">
+        <label>// stack (optional)</label>
+        <input type="text" id="signupStack" placeholder="React · Node · Python ..."/>
+      </div>
+      <button class="btn-primary" id="signupSubmitBtn" onclick="handleSignup()">
+        <span class="btn-prefix">&gt;</span> Create Account
+      </button>
+    </div>
+
+    <!-- Firebase config notice -->
+    <div class="firebase-notice">
+      <span class="notice-icon">⚙</span>
+      <a href="firebase-config.html" target="_blank">Tearm & condition</a>
+    </div>
+
+    <div id="authError" class="auth-error hidden"></div>
+  </div>
+
+  <!-- Matrix rain canvas -->
+  <canvas id="matrixCanvas"></canvas>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="app-screen hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+      <div class="user-info" onclick="openProfile()">
+        <div class="avatar" id="myAvatar">JD</div>
+        <div class="user-meta">
+          <span class="username" id="myUsername">johndoe</span>
+          <span class="user-status online">● online</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" title="Ask CodeBot" onclick="openBotChat()">🤖</button>
+        <button class="icon-btn" title="New Chat" onclick="openNewChat()">✚</button>
+        <button class="icon-btn" title="New Group" onclick="openNewGroup()">⊞</button>
+        <button class="icon-btn" title="Settings" onclick="openSettings()">⚙</button>
+        <button class="icon-btn" title="Help & Shortcuts" onclick="openHelp()">?</button>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="search chats..." oninput="filterChats(this.value)"/>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setFilter('all', this)">ALL</button>
+      <button class="filter-tab" onclick="setFilter('direct', this)">DM</button>
+      <button class="filter-tab" onclick="setFilter('group', this)">GROUPS</button>
+      <button class="filter-tab" onclick="setFilter('unread', this)">UNREAD</button>
+    </div>
+
+    <!-- Chat List -->
+    <div class="chat-list" id="chatList">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <span class="version-tag">v2.0.1</span>
+      <button class="logout-btn" onclick="handleLogout()">[ logout ]</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CHAT AREA -->
+  <main class="chat-area" id="chatArea">
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">&gt;_</div>
+      <h2>CodeChat</h2>
+      <p>// Select a chat to start messaging</p>
+      <div class="terminal-blink">▋</div>
+    </div>
+
+    <!-- Active Chat -->
+    <div class="active-chat hidden" id="activeChat">
+
+      <!-- Chat Header -->
+      <div class="chat-header">
+        <button class="back-btn icon-btn" onclick="closeMobileChat()">←</button>
+        <div class="chat-peer" onclick="openChatInfo()">
+          <div class="avatar" id="chatAvatar">??</div>
+          <div class="peer-meta">
+            <span class="peer-name" id="chatName">Chat Name</span>
+            <span class="peer-status" id="chatStatus">● online · typing...</span>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button class="icon-btn" title="Search Messages" onclick="toggleMsgSearch()">⌕</button>
+          <button class="icon-btn" title="Code Snippet" onclick="openCodeSnippet()">{ }</button>
+          <button class="icon-btn" title="Video Call" onclick="startCall('video')">⬛</button>
+          <button class="icon-btn" title="Voice Call" onclick="startCall('voice')">☎</button>
+          <button class="icon-btn" title="Info" onclick="openChatInfo()">ℹ</button>
+        </div>
+      </div>
+
+      <!-- Message Search Bar (hidden by default) -->
+      <div class="msg-search-bar hidden" id="msgSearchBar">
+        <input type="text" placeholder="search in conversation..." id="msgSearchInput" oninput="searchMessages(this.value)"/>
+        <button class="icon-btn" onclick="toggleMsgSearch()">✕</button>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages" id="messages">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Reply Preview -->
+      <div class="reply-preview hidden" id="replyPreview">
+        <div class="reply-content">
+          <span class="reply-label">// Replying to</span>
+          <span class="reply-text" id="replyText">...</span>
+        </div>
+        <button class="icon-btn" onclick="cancelReply()">✕</button>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area">
+        <button class="icon-btn attach-btn" title="Attach" onclick="openAttach()">⊕</button>
+        <div class="input-wrapper">
+          <textarea id="messageInput"
+            placeholder="// type your message..."
+            rows="1"
+            onkeydown="handleKeydown(event)"
+            oninput="autoGrow(this); handleTyping()"></textarea>
+          <button class="emoji-btn icon-btn" onclick="toggleEmoji()">{ }</button>
+        </div>
+        <button class="send-btn" onclick="sendMessage()" title="Send (Ctrl+Enter)">
+          <span>▶</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL: Chat Info / Profile -->
+  <aside class="right-panel hidden" id="rightPanel">
+    <div class="panel-header">
+      <h3 id="panelTitle">// Chat Info</h3>
+      <button class="icon-btn" onclick="closePanel()">✕</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <!-- Dynamic content -->
+    </div>
+  </aside>
+
+</div>
+
+<!-- MODALS -->
+
+<!-- New Chat Modal -->
+<div class="modal-overlay hidden" id="newChatModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>// new_chat.init()</h3>
+      <button class="icon-btn" onclick="closeModal('newChatModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>// search user</label>
+        <input type="text" id="searchUser" placeholder="username or email" oninput="searchUsers(this.value)"/>
+      </div>
+      <div class="user-results" id="userResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- New Group Modal -->
+<div class="modal-overlay hidden" id="newGroupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>// new_group.init()</h3>
+      <button class="icon-btn" onclick="closeModal('newGroupModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="input-group">
+        <label>// group name</label>
+        <input type="text" id="groupName" placeholder="e.g. React Devs 🔥"/>
+      </div>
+      <div class="input-group">
+        <label>// description (optional)</label>
+        <input type="text" id="groupDesc" placeholder="What's this group about?"/>
+      </div>
+      <div class="input-group">
+        <label>// add members</label>
+        <input type="text" id="groupMemberSearch" placeholder="search users..." oninput="searchGroupMembers(this.value)"/>
+      </div>
+      <div class="selected-members" id="selectedMembers"></div>
+      <div class="user-results" id="groupUserResults"></div>
+      <button class="btn-primary" onclick="createGroup()">
+        <span class="btn-prefix">&gt;</span> Create Group
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Code Snippet Modal -->
+<div class="modal-overlay hidden" id="codeModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>// code_snippet.send()</h3>
+      <button class="icon-btn" onclick="closeModal('codeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="code-modal-top">
+        <select id="codeLang" class="lang-select">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+          <option value="typescript">TypeScript</option>
+          <option value="rust">Rust</option>
+          <option value="go">Go</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="php">PHP</option>
+          <option value="ruby">Ruby</option>
+          <option value="swift">Swift</option>
+          <option value="kotlin">Kotlin</option>
+          <option value="bash">Bash</option>
+          <option value="sql">SQL</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="json">JSON</option>
+          <option value="yaml">YAML</option>
+          <option value="dockerfile">Dockerfile</option>
+          <option value="text">Plain Text</option>
+        </select>
+        <input type="text" id="codeCaption" placeholder="// optional caption..." class="code-caption-input"/>
+      </div>
+      <textarea id="codeInput" class="code-textarea" placeholder="// paste your code here..."></textarea>
+      <button class="btn-primary" onclick="sendCodeSnippet()">
+        <span class="btn-prefix">&gt;</span> Send Snippet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay hidden" id="settingsModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>// settings.configure()</h3>
+      <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="modal-body settings-body">
+      <div class="settings-section">
+        <h4>// Profile</h4>
+        <div class="settings-avatar-row">
+          <div class="avatar big" id="settingsAvatar">JD</div>
+          <button class="btn-secondary" onclick="changeAvatar()">Change Avatar</button>
+        </div>
+        <div class="input-group">
+          <label>// display name</label>
+          <input type="text" id="settingsName" placeholder="Your Name"/>
+        </div>
+        <div class="input-group">
+          <label>// status</label>
+          <input type="text" id="settingsStatus" placeholder="// coding in the dark..."/>
+        </div>
+        <div class="input-group">
+          <label>// tech stack</label>
+          <input type="text" id="settingsStack" placeholder="React · Node · Python"/>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">
+          <span class="btn-prefix">&gt;</span> Save Profile
+        </button>
+      </div>
+      <div class="settings-section">
+        <h4>// Appearance</h4>
+        <div class="theme-options">
+          <button class="theme-btn active" onclick="setTheme('matrix', this)">🟢 Matrix Green</button>
+          <button class="theme-btn" onclick="setTheme('cyber', this)">🔵 Cyber Blue</button>
+          <button class="theme-btn" onclick="setTheme('blood', this)">🔴 Blood Red</button>
+          <button class="theme-btn" onclick="setTheme('purple', this)">🟣 Deep Purple</button>
+          <button class="theme-btn" onclick="setTheme('amber', this)">🟠 Amber Terminal</button>
+          <button class="theme-btn" onclick="setTheme('mono', this)">⚪ Mono White</button>
+          <button class="theme-btn" onclick="setTheme('synth', this)">🌸 Synthwave</button>
+          <button class="theme-btn" onclick="setTheme('void', this)">🟤 Void Brown</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>// Notifications</h4>
+        <label class="toggle-row">
+          <span>Desktop notifications</span>
+          <input type="checkbox" id="notifToggle" checked onchange="toggleNotif(this.checked)"/>
+          <div class="toggle"></div>
+        </label>
+        <label class="toggle-row">
+          <span>Sound alerts</span>
+          <input type="checkbox" id="soundToggle" checked/>
+          <div class="toggle"></div>
+        </label>
+      </div>
+      <div class="settings-section">
+        <h4>// Keyboard Shortcuts</h4>
+        <div class="shortcuts-list">
+          <div class="shortcut-row"><kbd>Ctrl + Enter</kbd><span>Send message</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + K</kbd><span>Search chats</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + /</kbd><span>Code snippet</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>Close / Cancel</span></div>
+          <div class="shortcut-row"><kbd>↑</kbd><span>Edit last message</span></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>// Account</h4>
+        <button class="btn-primary settings-logout-btn" onclick="handleLogout()">
+          <span class="btn-prefix">&gt;</span> Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help / Navigation Modal -->
+<div class="modal-overlay hidden" id="helpModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>// help.guide()</h3>
+      <button class="icon-btn" onclick="closeModal('helpModal')">✕</button>
+    </div>
+    <div class="modal-body settings-body">
+      <div class="settings-section">
+        <h4>// Getting Started</h4>
+        <div class="help-step"><span class="help-num">1</span><div><strong>New Chat (✚)</strong> — start a direct message with any dev on the platform.</div></div>
+        <div class="help-step"><span class="help-num">2</span><div><strong>New Group (⊞)</strong> — create a group chat for your team or project.</div></div>
+        <div class="help-step"><span class="help-num">3</span><div><strong>CodeBot (🤖)</strong> — ask coding questions any time, it's pinned at the top of your chat list.</div></div>
+        <div class="help-step"><span class="help-num">4</span><div><strong>{ } button</strong> — send a formatted, syntax-highlighted code snippet instead of plain text.</div></div>
+      </div>
+      <div class="settings-section">
+        <h4>// Keyboard Shortcuts</h4>
+        <div class="shortcuts-list">
+          <div class="shortcut-row"><kbd>Ctrl + Enter</kbd><span>Send message</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + K</kbd><span>Open command palette</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + /</kbd><span>Code snippet</span></div>
+          <div class="shortcut-row"><kbd>Ctrl + B</kbd><span>Ask CodeBot</span></div>
+          <div class="shortcut-row"><kbd>Esc</kbd><span>Close / Cancel</span></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h4>// Tips</h4>
+        <p class="help-tip">Right-click any message for quick actions: reply, copy, react, delete.</p>
+        <p class="help-tip">Switch themes any time from Settings → Appearance.</p>
+        <p class="help-tip">Use the filter tabs (ALL / DM / GROUPS / UNREAD) to find chats fast.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div class="modal-overlay hidden" id="commandPalette">
+  <div class="modal command-palette-modal">
+    <div class="palette-input-row">
+      <span class="palette-prefix">&gt;</span>
+      <input type="text" id="paletteInput" placeholder="type a command or search chats..." oninput="filterPalette(this.value)" autocomplete="off"/>
+      <kbd>esc</kbd>
+    </div>
+    <div class="palette-results" id="paletteResults"></div>
+  </div>
+</div>
+
+<!-- Emoji Picker (minimal) -->
+<div class="emoji-picker hidden" id="emojiPicker">
+  <div class="emoji-grid" id="emojiGrid"></div>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu hidden" id="contextMenu">
+  <ul id="contextMenuList"></ul>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app2.js"></script>
+</body>
+</html>

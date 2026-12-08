@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore JEXOLYT graphic design services, transparent Basic, Premium and Advanced pricing, and monthly social media design packages.">
+  <meta name="theme-color" content="#10172A">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>Graphic Design Services & Pricing | JEXOLYT</title>
+  <link rel="canonical" href="https://jexolyt.web.app/pages/graphic-design">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Graphic Design Services & Pricing | JEXOLYT">
+  <meta property="og:description" content="Social media graphics, brand identity, marketing design and monthly creative packages from JEXOLYT.">
+  <meta property="og:url" content="https://jexolyt.web.app/pages/graphic-design">
+  <meta property="og:site_name" content="JEXOLYT">
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <link rel="stylesheet" href="../css/graphic-design.css">
+</head>
+<body>
+  <main class="graphic-page" id="main-content">
+    <section class="graphic-hero" aria-labelledby="graphicTitle">
+      <div class="graphic-hero-copy">
+        <a class="graphic-back" href="../services.html">← All services</a>
+        <span class="graphic-eyebrow"><span aria-hidden="true">✳</span> JEXOLYT CREATIVE STUDIO</span>
+        <h1 id="graphicTitle">Creative designs.<br><em>Powerful impressions.</em></h1>
+        <p>From eye-catching social media graphics to complete brand identities, we create designs that make your business stand out.</p>
+        <div class="graphic-hero-actions">
+          <a class="graphic-button graphic-button--light" href="#designCategories">Explore services <span aria-hidden="true">↓</span></a>
+          <a class="graphic-button graphic-button--outline" href="#monthlyPackages">View monthly plans</a>
+        </div>
+        <div class="graphic-hero-note"><span aria-hidden="true">✦</span> Thoughtful design, clear scope, no unlimited revisions.</div>
+      </div>
+      <div class="graphic-hero-art" aria-hidden="true">
+        <div class="art-canvas">
+          <span class="art-canvas-label">J / STUDIO&nbsp;&nbsp; · &nbsp;&nbsp;VISUAL STUDY 01</span>
+          <span class="art-sun"></span>
+          <span class="art-shape art-shape--one"></span>
+          <span class="art-shape art-shape--two"></span>
+          <span class="art-orbit"></span>
+          <strong>MAKE<br>IT <i>MATTER.</i></strong>
+          <span class="art-canvas-foot">IDENTITY · CAMPAIGN · CONTENT</span>
+        </div>
+        <div class="art-swatch"><span></span><span></span><span></span><span></span><small>COLOR STUDY 04</small></div>
+        <div class="art-type"><small>TYPE SPECIMEN</small><strong>Aa</strong><span>Manrope · Semibold</span></div>
+        <span class="art-sticker">MADE TO<br>STAND OUT <b>↗</b></span>
+      </div>
+    </section>
+
+    <section class="graphic-section category-section" id="designCategories" aria-labelledby="categoriesTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">01 / WHAT WE DESIGN</span>
+        <h2 id="categoriesTitle">One studio. Every visual touchpoint.</h2>
+        <p>Open a category to browse its services. Select an individual service to reveal its Basic, Premium and Advanced prices.</p>
+      </div>
+      <nav class="category-grid" id="categoryGrid" aria-label="Graphic design categories"></nav>
+    </section>
+
+    <section class="graphic-section service-pricing-section" id="servicePricing" aria-labelledby="pricingTitle">
+      <div class="graphic-section-heading graphic-section-heading--row">
+        <div>
+          <span class="graphic-kicker">02 / INDIVIDUAL SERVICES</span>
+          <h2 id="pricingTitle">Pick the scope that fits.</h2>
+          <p>Each tier has a different level of craft, concepts and delivery priority.</p>
+        </div>
+        <a class="graphic-text-link" href="#tierGuide">Compare the tiers <span aria-hidden="true">↘</span></a>
+      </div>
+      <div id="servicePriceTables" class="service-price-tables"></div>
+      <p class="price-note"><span aria-hidden="true">✳</span> Prices are proposed introductory starting rates, not verified market averages. Final pricing may change with project complexity and confirmed scope.</p>
+    </section>
+
+    <section class="graphic-section bundle-section" id="designPackages" aria-labelledby="bundleTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">03 / COMBINED DESIGN PACKAGES</span>
+        <h2 id="bundleTitle">More creative, bundled together.</h2>
+        <p>For businesses that need a coordinated set of assets, not just a one-off design.</p>
+      </div>
+      <div class="bundle-grid" id="bundleGrid"></div>
+    </section>
+
+    <section class="graphic-section monthly-section" id="monthlyPackages" aria-labelledby="monthlyTitle">
+      <div class="monthly-heading">
+        <div>
+          <span class="graphic-kicker">04 / RECURRING CREATIVE</span>
+          <h2 id="monthlyTitle">A consistent brand, every month.</h2>
+          <p>Monthly plans are for graphic design deliverables only.</p>
+        </div>
+        <span class="monthly-stamp"><span aria-hidden="true">✳</span> MONTHLY<br>DESIGN PLANS</span>
+      </div>
+      <div class="monthly-table-wrap" role="region" aria-label="Monthly social media design package comparison" tabindex="0">
+        <table class="monthly-table">
+          <thead><tr><th scope="col">Included</th><th scope="col">Basic</th><th scope="col">Premium <span class="table-badge">POPULAR</span></th><th scope="col">Advanced</th></tr></thead>
+          <tbody id="monthlyRows"></tbody>
+        </table>
+      </div>
+      <p class="monthly-exclusion"><strong>Not included:</strong> Social media posting, account management, content writing, video editing and advertisement management.</p>
+    </section>
+
+    <section class="graphic-section gallery-section" id="portfolio" aria-labelledby="portfolioTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">05 / CREATIVE PREVIEW</span>
+        <h2 id="portfolioTitle">A few directions we can explore.</h2>
+        <p>We’ll shape the look around your brief, audience and brand—not a one-size-fits-all template.</p>
+      </div>
+      <div class="concept-gallery">
+        <article class="concept-card concept-card--social"><div class="concept-art concept-art--social"><span>GOOD<br>THINGS<br><i>GROW.</i></span><small>THE DAILY EDIT · 01</small></div><div class="concept-caption"><span>01 / SOCIAL</span><strong>Bright, editorial, unmistakable.</strong></div></article>
+        <article class="concept-card concept-card--brand"><div class="concept-art concept-art--brand"><span>FORMA</span><i></i><small>IDENTITY STUDY · 02</small></div><div class="concept-caption"><span>02 / IDENTITY</span><strong>A quieter kind of confidence.</strong></div></article>
+        <article class="concept-card concept-card--campaign"><div class="concept-art concept-art--campaign"><small>NEW SEASON / 2026</small><span>FIND<br>YOUR<br><i>OUTSIDE.</i></span><b>MOVE LIGHTLY ↗</b></div><div class="concept-caption"><span>03 / CAMPAIGN</span><strong>Made to stop the scroll.</strong></div></article>
+      </div>
+      <p class="concept-disclaimer">These are illustrative studio concepts, not commissioned client work. Approved portfolio work will be added here as it becomes available.</p>
+    </section>
+
+    <section class="graphic-section tier-section" id="tierGuide" aria-labelledby="tierTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">06 / WHAT CHANGES BY TIER</span>
+        <h2 id="tierTitle">A meaningful upgrade at every step.</h2>
+      </div>
+      <div class="tier-table-wrap" role="region" aria-label="Design tier comparison" tabindex="0">
+        <table class="tier-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col">Basic</th><th scope="col">Premium</th><th scope="col">Advanced</th></tr></thead>
+          <tbody id="tierRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="graphic-section extras-section" id="additionalCharges" aria-labelledby="extrasTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">07 / OPTIONAL EXTRAS</span>
+        <h2 id="extrasTitle">Need a little more?</h2>
+        <p>Add extra revisions, formats or finishing work to your order.</p>
+      </div>
+      <div class="extras-grid" id="extrasGrid"></div>
+    </section>
+
+    <section class="graphic-section process-section" id="howItWorks" aria-labelledby="processTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">08 / HOW IT WORKS</span>
+        <h2 id="processTitle">From first brief to final files.</h2>
+      </div>
+      <ol class="process-list" id="processList"></ol>
+      <div class="payment-note"><span class="payment-icon" aria-hidden="true">↗</span><p><strong>A clear payment process.</strong> 50% advance before work starts, then the remaining 50% before final delivery. You’ll receive a watermarked preview before the final payment.</p></div>
+    </section>
+
+    <section class="graphic-section faq-section" id="faqs" aria-labelledby="faqTitle">
+      <div class="graphic-section-heading">
+        <span class="graphic-kicker">09 / GOOD TO KNOW</span>
+        <h2 id="faqTitle">Questions, answered.</h2>
+      </div>
+      <div class="faq-list" id="faqList"></div>
+    </section>
+
+    <section class="graphic-cta" aria-labelledby="ctaTitle">
+      <span class="graphic-kicker">YOUR BRAND, IN GOOD COMPANY</span>
+      <h2 id="ctaTitle">Let’s make something<br><em>people remember.</em></h2>
+      <p>Tell us what you’re making. We’ll help you choose the right service and confirm your project scope.</p>
+      <a class="graphic-button graphic-button--light" href="./service-pricing.html?service=graphics">Start a design enquiry <span aria-hidden="true">↗</span></a>
+      <small>Starting prices are indicative. We’ll confirm your final quote before work begins.</small>
+    </section>
+  </main>
+
+  <script type="module">
+    import { injectNavbar } from '../js/navbar.js';
+
+    injectNavbar('services');
+
+    const categories = [
+      { id: 'social-design', icon: '✳', name: 'Social Media Design', description: 'Scroll-stopping content for every platform.', count: '10 services' },
+      { id: 'branding', icon: '◈', name: 'Logo & Branding', description: 'A distinctive identity, built to last.', count: '8 services' },
+      { id: 'marketing-design', icon: '↗', name: 'Marketing & Advertising', description: 'Campaign assets made to move people.', count: '9 services' },
+      { id: 'creator-design', icon: '▶', name: 'YouTube & Creator Design', description: 'Creator-ready visuals and channel art.', count: '8 services' },
+      { id: 'business-design', icon: '▤', name: 'Business & Professional', description: 'Polished materials for your next big step.', count: '8 services' },
+      { id: 'ecommerce-design', icon: '◇', name: 'E-commerce & Product', description: 'Product visuals that make the details count.', count: '6 services' }
+    ];
+
+    const services = [
+      { category: 'social-design', name: 'Instagram Post', prices: [149, 249, 399] },
+      { category: 'social-design', name: 'Instagram Story', prices: [99, 179, 299] },
+      { category: 'social-design', name: 'Facebook Post', prices: [149, 249, 399] },
+      { category: 'social-design', name: 'Carousel Design (5 Slides)', prices: [499, 799, 1199] },
+      { category: 'social-design', name: 'YouTube Thumbnail', prices: [199, 349, 599] },
+      { category: 'social-design', name: 'YouTube Banner', prices: [299, 499, 799] },
+      { category: 'social-design', name: 'LinkedIn Post', prices: [199, 299, 499] },
+      { category: 'social-design', name: 'Social Media Ad Creative', prices: [299, 499, 799] },
+      { category: 'social-design', name: 'Festival/Wishes Post', prices: [149, 249, 399] },
+      { category: 'social-design', name: 'Promotional Post', prices: [199, 349, 599] },
+      { category: 'branding', name: 'Logo Design', prices: [499, 999, 1999] },
+      { category: 'branding', name: 'Business Logo', prices: [699, 1499, 2499] },
+      { category: 'branding', name: 'Brand Identity Design', prices: [999, 2499, 4999] },
+      { category: 'branding', name: 'Business Card', prices: [199, 399, 699] },
+      { category: 'branding', name: 'Letterhead Design', prices: [199, 349, 599] },
+      { category: 'branding', name: 'Brand Guidelines', prices: [499, 999, 1999] },
+      { category: 'branding', name: 'Brand Color & Typography', prices: [299, 599, 999] },
+      { category: 'branding', name: 'Stationery Design', prices: [499, 999, 1999] },
+      { category: 'marketing-design', name: 'Promotional Poster', prices: [199, 399, 699] },
+      { category: 'marketing-design', name: 'Advertisement Banner', prices: [299, 499, 899] },
+      { category: 'marketing-design', name: 'Business Flyer', prices: [299, 499, 799] },
+      { category: 'marketing-design', name: 'Brochure Design', prices: [499, 999, 1999] },
+      { category: 'marketing-design', name: 'Pamphlet Design', prices: [299, 599, 999] },
+      { category: 'marketing-design', name: 'Event Poster', prices: [299, 499, 899] },
+      { category: 'marketing-design', name: 'Discount/Sale Banner', prices: [199, 399, 699] },
+      { category: 'marketing-design', name: 'Standee Design', prices: [499, 899, 1499] },
+      { category: 'marketing-design', name: 'Invitation Card', prices: [299, 599, 999] },
+      { category: 'creator-design', name: 'YouTube Thumbnail', prices: [199, 349, 599] },
+      { category: 'creator-design', name: 'YouTube Channel Art', prices: [299, 499, 799] },
+      { category: 'creator-design', name: 'YouTube Intro Screen', prices: [399, 699, 1199] },
+      { category: 'creator-design', name: 'YouTube Outro Screen', prices: [299, 499, 899] },
+      { category: 'creator-design', name: 'Stream Overlay', prices: [499, 999, 1999] },
+      { category: 'creator-design', name: 'Gaming Thumbnail', prices: [299, 499, 799] },
+      { category: 'creator-design', name: 'Podcast Cover Art', prices: [299, 599, 999] },
+      { category: 'creator-design', name: 'Reel Cover Design', prices: [149, 249, 399] },
+      { category: 'business-design', name: 'Company Profile', prices: [999, 1999, 3999] },
+      { category: 'business-design', name: 'Business Proposal', prices: [699, 1499, 2999] },
+      { category: 'business-design', name: 'Product Catalogue', prices: [699, 1499, 2999] },
+      { category: 'business-design', name: 'Restaurant Menu', prices: [399, 799, 1499] },
+      { category: 'business-design', name: 'Price List Design', prices: [199, 399, 699] },
+      { category: 'business-design', name: 'Certificate Design', prices: [199, 399, 699] },
+      { category: 'business-design', name: 'Resume Design', prices: [299, 599, 999] },
+      { category: 'business-design', name: 'Presentation Design (10 Slides)', prices: [699, 1499, 2999] },
+      { category: 'ecommerce-design', name: 'Product Image Editing', prices: [99, 199, 349] },
+      { category: 'ecommerce-design', name: 'Product Promotional Banner', prices: [299, 499, 899] },
+      { category: 'ecommerce-design', name: 'Product Catalogue', prices: [699, 1499, 2999] },
+      { category: 'ecommerce-design', name: 'Packaging Design', prices: [699, 1499, 2999] },
+      { category: 'ecommerce-design', name: 'Product Label Design', prices: [399, 799, 1499] },
+      { category: 'ecommerce-design', name: 'Amazon Product Listing Images', prices: [499, 999, 1999] }
+    ];
+
+    const formatPrice = amount => `₹${amount.toLocaleString('en-IN')}`;
+    const categoryGrid = document.getElementById('categoryGrid');
+    categories.forEach((category, index) => {
+      const link = document.createElement('a');
+      link.className = 'category-card';
+      link.href = `#${category.id}`;
+      const icon = document.createElement('span');
+      icon.className = 'category-card-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = category.icon;
+      const kicker = document.createElement('small');
+      kicker.textContent = `0${index + 1} / ${category.count}`;
+      const title = document.createElement('strong');
+      title.textContent = category.name;
+      const copy = document.createElement('span');
+      copy.textContent = category.description;
+      const arrow = document.createElement('b');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+      link.append(icon, kicker, title, copy, arrow);
+      categoryGrid.append(link);
+    });
+
+    const serviceTables = document.getElementById('servicePriceTables');
+    categories.forEach(category => {
+      const section = document.createElement('details');
+      section.className = 'price-category';
+      section.id = category.id;
+      section.setAttribute('aria-labelledby', `${category.id}-title`);
+      const heading = document.createElement('summary');
+      heading.className = 'price-category-heading';
+      const headingCopy = document.createElement('div');
+      const title = document.createElement('h3');
+      title.id = `${category.id}-title`;
+      title.textContent = category.name;
+      const count = document.createElement('span');
+      count.textContent = `${services.filter(item => item.category === category.id).length} SERVICES`;
+      headingCopy.append(title, count);
+      heading.append(headingCopy);
+      const serviceList = document.createElement('div');
+      serviceList.className = 'individual-service-list';
+      services.filter(item => item.category === category.id).forEach(service => {
+        const item = document.createElement('details');
+        item.className = 'individual-service';
+        const itemHeading = document.createElement('summary');
+        const name = document.createElement('span');
+        name.className = 'individual-service-name';
+        name.textContent = service.name;
+        const prompt = document.createElement('span');
+        prompt.className = 'individual-service-prompt';
+        prompt.textContent = 'View prices';
+        itemHeading.append(name, prompt);
+        const priceGrid = document.createElement('div');
+        priceGrid.className = 'service-price-grid';
+        ['Basic', 'Premium', 'Advanced'].forEach((tier, index) => {
+          const priceCard = document.createElement('div');
+          priceCard.className = `service-price-card${tier === 'Premium' ? ' service-price-card--premium' : ''}`;
+          const tierName = document.createElement('span');
+          tierName.textContent = tier;
+          const amount = document.createElement('strong');
+          amount.textContent = formatPrice(service.prices[index]);
+          priceCard.append(tierName, amount);
+          priceGrid.append(priceCard);
+        });
+        item.append(itemHeading, priceGrid);
+        serviceList.append(item);
+      });
+      section.append(heading, serviceList);
+      serviceTables.append(section);
+    });
+    categoryGrid.querySelectorAll('.category-card').forEach(link => {
+      link.addEventListener('click', () => {
+        const category = document.getElementById(link.hash.slice(1));
+        if (category instanceof HTMLDetailsElement) category.open = true;
+      });
+    });
+    const linkedCategory = document.getElementById(location.hash.slice(1));
+    if (linkedCategory instanceof HTMLDetailsElement && linkedCategory.classList.contains('price-category')) {
+      linkedCategory.open = true;
+    }
+
+    const bundles = [
+      { name: 'Basic Design Package', price: 999, audience: 'Small businesses and beginners', items: ['3 social media posts', '2 Instagram stories', '1 promotional banner', '1 YouTube thumbnail', '2 revisions per design', 'Standard delivery'] },
+      { name: 'Premium Design Package', price: 2499, audience: 'Growing businesses and content creators', items: ['6 social media posts', '4 Instagram stories', '2 promotional banners', '2 YouTube thumbnails', '1 carousel design (5 slides)', '3 revisions per design', 'Priority delivery'], popular: true },
+      { name: 'Advanced Design Package', price: 4999, audience: 'Established brands and businesses', items: ['12 social media posts', '8 Instagram stories', '4 promotional banners', '4 YouTube thumbnails', '2 carousel designs', '1 brand identity starter design', '1 promotional campaign creative', '3 revisions per design', 'Priority support'] }
+    ];
+    const bundleGrid = document.getElementById('bundleGrid');
+    bundles.forEach(bundle => {
+      const card = document.createElement('article');
+      card.className = `bundle-card${bundle.popular ? ' bundle-card--popular' : ''}`;
+      if (bundle.popular) {
+        const badge = document.createElement('span');
+        badge.className = 'bundle-badge';
+        badge.textContent = 'MOST CHOSEN';
+        card.append(badge);
+      }
+      const label = document.createElement('span');
+      label.className = 'bundle-label';
+      label.textContent = 'DESIGN BUNDLE';
+      const title = document.createElement('h3');
+      title.textContent = bundle.name;
+      const audience = document.createElement('p');
+      audience.className = 'bundle-audience';
+      audience.textContent = `For ${bundle.audience.toLowerCase()}.`;
+      const price = document.createElement('p');
+      price.className = 'bundle-price';
+      price.append(document.createTextNode(formatPrice(bundle.price)));
+      const starting = document.createElement('small');
+      starting.textContent = 'starting at';
+      price.append(starting);
+      const list = document.createElement('ul');
+      bundle.items.forEach(item => {
+        const row = document.createElement('li');
+        row.textContent = item;
+        list.append(row);
+      });
+      const link = document.createElement('a');
+      link.className = 'bundle-link';
+      link.href = `./service-pricing.html?service=graphics&requirements=${encodeURIComponent(bundle.name)}`;
+      link.textContent = 'Enquire about this package ↗';
+      card.append(label, title, audience, price, list);
+      if (bundle.name === 'Advanced Design Package') {
+        const note = document.createElement('p');
+        note.className = 'bundle-note';
+        note.textContent = 'Brand Identity Starter Design is not a complete branding system.';
+        card.append(note);
+      }
+      card.append(link);
+      bundleGrid.append(card);
+    });
+
+    const monthlyRows = [
+      ['Monthly price', '₹2,999', '₹5,999', '₹9,999', true],
+      ['Social media posts', '8', '15', '25'],
+      ['Stories', '4', '10', '15'],
+      ['Promotional banners', '2', '4', '6'],
+      ['Carousel designs', '1', '2', '4'],
+      ['Thumbnail designs', '2', '4', '8'],
+      ['Revisions', '2 per design', '3 per design', '3 per design'],
+      ['Priority support', 'No', 'Yes', 'Yes']
+    ];
+    const monthlyBody = document.getElementById('monthlyRows');
+    monthlyRows.forEach(([label, ...values]) => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading, ...values.slice(0, 3).map((value, index) => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        if (index === 1 && label === 'Monthly price') cell.className = 'monthly-price';
+        return cell;
+      }));
+      monthlyBody.append(row);
+    });
+
+    const tierRows = [
+      ['Design complexity', 'Simple', 'Professional', 'Custom & creative'],
+      ['Design concepts', '1', '2', '3'],
+      ['Revisions', '1–2', '3', '3'],
+      ['Quality', 'Standard', 'High', 'High-end'],
+      ['Source files', 'Available as an extra', 'As specified', 'Included where specified'],
+      ['Delivery', 'Standard', 'Priority', 'Express / priority'],
+      ['Support', 'Standard', 'Priority', 'Dedicated']
+    ];
+    const tierBody = document.getElementById('tierRows');
+    tierRows.forEach(([label, ...values]) => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading, ...values.map(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        return cell;
+      }));
+      tierBody.append(row);
+    });
+
+    const extras = [
+      ['Extra revision', '₹99 onwards'],
+      ['Urgent delivery', '+30%'],
+      ['Editable source file', '₹199 onwards'],
+      ['Additional design concept', '₹199 onwards'],
+      ['Additional carousel slide', '₹99'],
+      ['Additional social media size', '₹99'],
+      ['Background removal', '₹49 onwards'],
+      ['Image retouching', '₹99 onwards']
+    ];
+    const extrasGrid = document.getElementById('extrasGrid');
+    extras.forEach(([name, price]) => {
+      const item = document.createElement('div');
+      item.className = 'extra-item';
+      const title = document.createElement('span');
+      title.textContent = name;
+      const amount = document.createElement('strong');
+      amount.textContent = price;
+      item.append(title, amount);
+      extrasGrid.append(item);
+    });
+
+    const processSteps = [
+      'Select your service.',
+      'Share your requirements.',
+      'Confirm your order and scope.',
+      'Our designer starts working.',
+      'Review your design.',
+      'Receive your final files after final payment.'
+    ];
+    const processList = document.getElementById('processList');
+    processSteps.forEach((step, index) => {
+      const item = document.createElement('li');
+      const number = document.createElement('span');
+      number.className = 'process-number';
+      number.textContent = String(index + 1).padStart(2, '0');
+      const label = document.createElement('strong');
+      label.textContent = step;
+      item.append(number, label);
+      processList.append(item);
+    });
+
+    const faqs = [
+      ['How many revisions are included?', 'It depends on the selected service and tier. The listed allowance is per design; extra revisions are available from ₹99.'],
+      ['Can I request a custom design?', 'Yes. Share your brief, brand references and intended use in the project enquiry. We’ll confirm the scope and quote before starting.'],
+      ['Will I receive editable source files?', 'Final exports such as PNG, JPG or PDF are agreed for your order. Editable AI, PSD, SVG or Canva files are included only where specified, or can be added for an extra charge.'],
+      ['How long does delivery take?', 'Delivery timing depends on the service, scope and current availability. Standard or priority delivery will be confirmed before work begins.'],
+      ['Can I order multiple designs?', 'Yes. Choose a combined package, monthly plan, or tell us what you need in a custom enquiry.'],
+      ['Do you offer refunds?', 'Refund eligibility depends on the work completed and the agreed order terms. We’ll confirm the applicable terms before payment and starting work.'],
+      ['Are monthly plans for social media management?', 'No. They cover graphic design deliverables only. Posting, account management, writing, video editing and ad management are not included.']
+    ];
+    const faqList = document.getElementById('faqList');
+    faqs.forEach(([question, answer]) => {
+      const item = document.createElement('details');
+      item.className = 'faq-item';
+      const summary = document.createElement('summary');
+      summary.textContent = question;
+      const copy = document.createElement('p');
+      copy.textContent = answer;
+      item.append(summary, copy);
+      faqList.append(item);
+    });
+  </script>
+</body>
+</html>

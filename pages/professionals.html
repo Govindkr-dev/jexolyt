@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Discover approved JEXLYT professionals and explore their skills and portfolios.">
+  <title>Our professionals — JEXLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { padding-top:112px; }
+    .directory { width:min(1120px,calc(100% - 36px)); margin:30px auto 80px; }
+    .directory-head { max-width:690px; margin-bottom:26px; }
+    .directory-head h1 { font-size:clamp(2rem,5vw,3rem); color:#1b1712; line-height:1.1; }
+    .directory-head p { color:#746d65; margin-top:10px; }
+    .directory-filters { display:grid; grid-template-columns:minmax(220px,1fr) minmax(200px,280px); gap:12px; margin-bottom:22px; }
+    .directory-filters input,.directory-filters select { width:100%; min-height:46px; border:1px solid #e1ddd6; border-radius:11px; background:white; padding:10px 13px; color:#29231d; }
+    .directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; }
+    .professional-card { min-width:0; background:#fff; border:1px solid #ebe7e0; border-top:3px solid var(--category-accent,#ebe7e0); border-radius:17px; padding:21px; box-shadow:0 6px 24px rgba(34,27,19,.045); display:flex; flex-direction:column; }
+    .professional-head { display:flex; align-items:center; gap:13px; }
+    .professional-avatar { width:54px; height:54px; border-radius:16px; background:#e9efff; color:#3659a7; display:grid; place-items:center; font-size:1.25rem; font-weight:700; overflow:hidden; }
+    .professional-avatar img { width:100%; height:100%; object-fit:cover; }
+    .professional-card h2 { font-size:1.03rem; color:#1c1a17; line-height:1.25; }
+    .professional-title { color:#756e66; font-size:.82rem; margin-top:3px; }
+    .professional-featured { margin-left:auto; border-radius:999px; padding:5px 8px; background:#fff3d6; color:#8a5a00; font-size:.68rem; font-weight:700; white-space:nowrap; }
+    .professional-category { display:inline-flex; align-self:flex-start; margin:15px 0 8px; border-radius:999px; padding:5px 10px; background:#f0f3fb; color:#394f7f; font-size:.75rem; font-weight:700; }
+    .professional-bio { color:#615c55; font-size:.88rem; line-height:1.55; }
+    .professional-skills { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+    .professional-skills span { border:1px solid #ece8e2; border-radius:7px; padding:4px 8px; color:#686158; font-size:.73rem; }
+    .professional-actions { margin-top:auto; padding-top:18px; display:flex; gap:12px; align-items:center; }
+    .professional-actions a { color:#3156a4; font-weight:700; font-size:.83rem; text-decoration:none; }
+    .directory-state { background:#fff; border:1px solid #e9e5de; border-radius:14px; color:#756e66; padding:22px; }
+    @media(max-width:850px) { .directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:560px) { .directory-grid,.directory-filters { grid-template-columns:1fr; } }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+  <main class="directory">
+    <header class="directory-head">
+      <span class="section-label">People of JEXLYT</span>
+      <h1>Meet the professionals</h1>
+      <p>Explore approved members, their craft, and the work they choose to share.</p>
+    </header>
+    <div class="directory-filters">
+      <input id="memberSearch" type="search" placeholder="Search names, skills, or titles" aria-label="Search professionals">
+      <select id="categoryFilter" aria-label="Filter by professional category"><option value="">All categories</option></select>
+    </div>
+    <div id="directoryState" class="directory-state" role="status">Loading professionals…</div>
+    <section id="directoryGrid" class="directory-grid" aria-label="JEXLYT professionals"></section>
+  </main>
+  <script type="module">
+    import { db } from '../js/firebase-config.js';
+    import { injectNavbar } from '../js/navbar.js';
+    import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    injectNavbar('team');
+    let members = [];
+    const grid = document.getElementById('directoryGrid');
+    const state = document.getElementById('directoryState');
+    const search = document.getElementById('memberSearch');
+    const category = document.getElementById('categoryFilter');
+
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      const filtered = members.filter(member => {
+        const searchable = [
+          member.name, member.professionalTitle, member.primaryCategory,
+          ...(member.showSkills ? member.skills || [] : [])
+        ].join(' ').toLowerCase();
+        return searchable.includes(term)
+          && (!category.value || member.primaryCategory === category.value);
+      });
+      grid.replaceChildren();
+      if (!filtered.length) {
+        state.hidden = false;
+        state.textContent = members.length ? 'No professionals match those filters yet.' : 'No public professional profiles are available yet.';
+        return;
+      }
+      state.hidden = true;
+      filtered.forEach(member => {
+        const card = document.createElement('article');
+        card.className = 'professional-card';
+        const categoryPrimary = member.categoryTheme?.primary;
+        if (/^#[0-9a-f]{6}$/i.test(categoryPrimary || '')) {
+          card.style.setProperty('--category-accent', categoryPrimary);
+          card.style.borderColor = `${categoryPrimary}55`;
+        }
+        const head = document.createElement('div');
+        head.className = 'professional-head';
+        const avatar = document.createElement('div');
+        avatar.className = 'professional-avatar';
+        if (member.profileImageUrl) {
+          const image = document.createElement('img');
+          image.src = member.profileImageUrl;
+          image.alt = '';
+          image.loading = 'lazy';
+          avatar.append(image);
+        } else {
+          avatar.textContent = (member.name || '?').slice(0, 1).toUpperCase();
+        }
+        const identity = document.createElement('div');
+        const name = document.createElement('h2');
+        name.textContent = member.name || 'JEXLYT professional';
+        const title = document.createElement('p');
+        title.className = 'professional-title';
+        title.textContent = member.professionalTitle || member.primaryCategory || 'Professional';
+        identity.append(name, title);
+        head.append(avatar, identity);
+        if (member.featured === true) {
+          const featured = document.createElement('span');
+          featured.className = 'professional-featured';
+          featured.textContent = 'Featured';
+          head.append(featured);
+        }
+        const categoryLabel = document.createElement('span');
+        categoryLabel.className = 'professional-category';
+        categoryLabel.textContent = member.categoryName || member.primaryCategory || 'Professional';
+        if (/^#[0-9a-f]{6}$/i.test(categoryPrimary || '')) {
+          categoryLabel.style.color = categoryPrimary;
+          categoryLabel.style.backgroundColor = `${categoryPrimary}1a`;
+        }
+        const bio = document.createElement('p');
+        bio.className = 'professional-bio';
+        bio.textContent = member.bio || 'JEXLYT community member.';
+        card.append(head, categoryLabel, bio);
+        if (member.showSkills && Array.isArray(member.skills) && member.skills.length) {
+          const skills = document.createElement('div');
+          skills.className = 'professional-skills';
+          member.skills.slice(0, 5).forEach(skill => {
+            const tag = document.createElement('span');
+            tag.textContent = skill;
+            skills.append(tag);
+          });
+          card.append(skills);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'professional-actions';
+        const profile = document.createElement('a');
+        profile.href = `./member-profile.html?uid=${encodeURIComponent(member.uid)}`;
+        profile.textContent = 'View profile →';
+        actions.append(profile);
+        if (member.portfolioUrl) {
+          const portfolio = document.createElement('a');
+          portfolio.href = member.portfolioUrl;
+          portfolio.target = '_blank';
+          portfolio.rel = 'noopener noreferrer';
+          portfolio.textContent = 'Portfolio ↗';
+          actions.append(portfolio);
+        }
+        card.append(actions);
+        grid.append(card);
+      });
+    }
+
+    try {
+      const [profileSnapshot, categorySnapshot] = await Promise.all([
+        getDocs(query(collection(db, 'publicProfiles'), where('publishState', '==', 'public'))),
+        getDocs(query(collection(db, 'categories'), where('isActive', '==', true)))
+      ]);
+      const categories = new Map(categorySnapshot.docs.map(item => [item.id, item.data()]));
+      members = profileSnapshot.docs.map(item => ({
+        ...item.data(),
+        categoryName: categories.get(item.data().primaryCategory)?.name || item.data().primaryCategory,
+        categoryTheme: categories.get(item.data().primaryCategory)?.theme
+      })).sort((a, b) => Number(b.featured === true) - Number(a.featured === true)
+        || (a.name || '').localeCompare(b.name || ''));
+      categorySnapshot.docs.forEach(item => category.add(new Option(item.data().name, item.id)));
+      render();
+    } catch (error) {
+      console.error('Public directory could not load:', error);
+      state.textContent = 'Could not load professionals right now. Please try again later.';
+    }
+    search.addEventListener('input', render);
+    category.addEventListener('change', render);
+  </script>
+</body>
+</html>

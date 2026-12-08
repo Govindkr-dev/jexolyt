@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Freelancer Network Dashboard — Jexolyt</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>
+    body { background: #0f0d0b; min-height: 100vh; }
+    .page-body { padding-top: 104px; }
+
+    .dash-root { display: flex; min-height: calc(100vh - 104px); }
+
+    .dash-sidebar {
+      width: 220px; flex-shrink: 0;
+      background: #151210;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      padding: 28px 14px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 104px; height: calc(100vh - 104px); overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: rgba(255,255,255,0.2);
+      padding: 4px 12px; margin: 10px 0 4px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500;
+      color: rgba(255,255,255,0.45);
+      cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left; transition: all 0.18s;
+      font-family: var(--font-body);
+    }
+    .sidebar-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+    .sidebar-item.active {
+      background: rgba(200,169,110,0.12);
+      color: var(--accent-warm);
+      border: 1px solid rgba(200,169,110,0.2);
+    }
+    .sidebar-owner {
+      margin-top: auto; padding: 12px;
+      background: rgba(200,169,110,0.08);
+      border: 1px solid rgba(200,169,110,0.15);
+      border-radius: 12px;
+    }
+    .so-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent-warm);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-heading); font-size: 1rem;
+      font-weight: 700; color: var(--white); margin-bottom: 8px;
+    }
+    .so-name { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .so-role { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 1px; }
+
+    .dash-main { flex: 1; padding: 32px 36px; overflow-x: hidden; }
+
+    .dash-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .dt-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; color: rgba(255,255,255,0.92); }
+    .dt-subtitle { font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-top: 3px; }
+    .dt-greeting {
+      background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.2);
+      border-radius: 20px; padding: 7px 16px;
+      font-size: 0.8rem; font-weight: 600; color: var(--accent-warm);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .dt-greeting::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-warm); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+    .stat-card {
+      background: #1a1612; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 20px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .stat-card:hover { border-color: rgba(200,169,110,0.25); transform: translateY(-2px); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 80px; height: 80px; border-radius: 50%; opacity: 0.05;
+      transform: translate(20px, -20px);
+    }
+    .stat-card.sc-1::before { background: #4285F4; }
+    .stat-card.sc-2::before { background: #34A853; }
+    .stat-card.sc-3::before { background: #c8a96e; }
+    .stat-card.sc-4::before { background: #9b59b6; }
+    .sc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sc-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .sc-icon-1 { background: rgba(66,133,244,0.12); }
+    .sc-icon-2 { background: rgba(52,168,83,0.12); }
+    .sc-icon-3 { background: rgba(200,169,110,0.12); }
+    .sc-icon-4 { background: rgba(155,89,182,0.12); }
+    .sc-trend { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+    .sc-trend.up { background: rgba(52,168,83,0.12); color: #4ade80; }
+    .sc-trend.neu { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); }
+    .sc-num { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; color: rgba(255,255,255,0.92); line-height: 1; }
+    .sc-label { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin-top: 5px; letter-spacing: 0.03em; }
+
+    .att-card {
+      background: #1a1612; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 24px; margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .att-info .att-title { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: rgba(255,255,255,0.9); margin-bottom: 4px; }
+    .att-info .att-sub { font-size: 0.8rem; color: rgba(255,255,255,0.35); }
+    .att-times { display: flex; gap: 24px; }
+    .att-time-block { text-align: center; }
+    .att-time-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.25); margin-bottom: 4px; }
+    .att-time-val { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; color: var(--accent-warm); }
+    .att-btn {
+      padding: 12px 28px; border-radius: 12px; border: none;
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .att-btn.in { background: var(--accent-warm); color: var(--white); }
+    .att-btn.in:hover { box-shadow: 0 6px 20px rgba(200,169,110,0.3); transform: translateY(-1px); }
+    .att-btn.out { background: rgba(220,38,38,0.12); color: #f87171; border: 1px solid rgba(220,38,38,0.25); }
+    .att-btn.out:hover { background: rgba(220,38,38,0.2); }
+    .att-btn.done { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.06); cursor: default; }
+
+    .form-card {
+      background: #1a1612; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 24px; margin-bottom: 24px;
+    }
+    .form-card h3 { font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: rgba(255,255,255,0.9); margin-bottom: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 12px; margin-bottom: 12px; }
+    .form-grid.full { grid-template-columns: 1fr; }
+    .form-field label { display: block; font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .form-field input, .form-field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.1); background: #0f0d0b;
+      color: rgba(255,255,255,0.85); font-family: var(--font-body); font-size: 0.85rem;
+    }
+    .form-field input:focus, .form-field textarea:focus { outline: none; border-color: var(--accent-warm); }
+    .form-field textarea { resize: vertical; min-height: 70px; }
+    .submit-btn {
+      padding: 11px 26px; border-radius: 10px; border: none;
+      background: var(--accent-warm); color: var(--white);
+      font-family: var(--font-body); font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .submit-btn:hover { box-shadow: 0 6px 20px rgba(200,169,110,0.3); transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+    .data-table { background: #1a1612; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; }
+    .data-table table { width: 100%; border-collapse: collapse; }
+    .data-table thead th {
+      padding: 13px 18px; text-align: left; font-size: 0.68rem; font-weight: 700;
+      color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .data-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background 0.15s; }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .data-table tbody td { padding: 14px 18px; font-size: 0.83rem; color: rgba(255,255,255,0.65); vertical-align: top; }
+    .td-name { font-weight: 600; color: rgba(255,255,255,0.88); }
+
+    .action-btns { display: flex; gap: 5px; }
+    .act-btn {
+      padding: 5px 11px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55);
+      transition: all 0.15s; font-family: var(--font-body);
+    }
+    .act-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+    .act-btn.reject { border-color: rgba(220,38,38,0.2); color: #f87171; }
+    .act-btn.reject:hover { background: rgba(220,38,38,0.08); }
+
+    .empty-state { text-align: center; padding: 52px 24px; }
+    .empty-state .empty-icon { font-size: 2.2rem; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state p { font-size: 0.85rem; color: rgba(255,255,255,0.25); }
+    .loading-row { text-align: center; padding: 32px; color: rgba(255,255,255,0.2); font-size: 0.85rem; }
+
+    .access-denied {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: calc(100vh - 104px); text-align: center; padding: 40px; width: 100%;
+    }
+    .access-denied .ad-icon { font-size: 3rem; margin-bottom: 16px; }
+    .access-denied h2 { font-family: var(--font-heading); font-size: 1.5rem; color: rgba(255,255,255,0.9); margin-bottom: 8px; }
+    .access-denied p { font-size: 0.9rem; color: rgba(255,255,255,0.4); max-width: 420px; line-height: 1.7; }
+    .access-denied a { color: var(--accent-warm); font-weight: 600; }
+
+    @media (max-width: 800px) {
+      .dash-sidebar { display: none; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .att-card { flex-direction: column; align-items: flex-start; }
+      .data-table { overflow-x: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+<div class="page-body" id="pageBody">
+
+  <div class="access-denied" id="loadingState">
+    <div class="ad-icon">⏳</div>
+    <h2>Loading your dashboard…</h2>
+    <p>Please wait while we verify your access.</p>
+  </div>
+
+  <div class="access-denied" id="deniedState" style="display:none;">
+    <div class="ad-icon">🔒</div>
+    <h2>Team Access Only</h2>
+    <p>This dashboard is reserved for approved Jexolyt collaborators. If you believe this is a mistake, contact the studio administrator or <a href="./join.html">apply to join the freelancer network</a>.</p>
+  </div>
+
+  <div class="dash-root" id="dashRoot" style="display:none;">
+    <aside class="dash-sidebar">
+      <div class="sidebar-label">Overview</div>
+      <button class="sidebar-item active">📊 My Dashboard</button>
+      <div class="sidebar-label">Quick Links</div>
+      <button class="sidebar-item" onclick="window.location.href='../index.html'">🏠 Main Site</button>
+      <button class="sidebar-item" onclick="window.location.href='../pages/chat.html'">💬 Chat</button>
+      <div class="sidebar-owner" style="margin-top: 24px;">
+        <div class="so-avatar" id="sidebarAvatar">T</div>
+        <div class="so-name" id="sidebarName">Team Member</div>
+        <div class="so-role" id="sidebarRole">Member</div>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-topbar">
+        <div>
+          <div class="dt-title">Team Dashboard</div>
+          <div class="dt-subtitle" id="dashSubtitle">Loading...</div>
+        </div>
+        <div class="dt-greeting">Live</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card sc-1">
+          <div class="sc-top"><div class="sc-icon sc-icon-1">📅</div><span class="sc-trend neu">Today</span></div>
+          <div class="sc-num" id="statTodayStatus">—</div>
+          <div class="sc-label">Attendance Status</div>
+        </div>
+        <div class="stat-card sc-2">
+          <div class="sc-top"><div class="sc-icon sc-icon-2">⏱️</div><span class="sc-trend up">This Week</span></div>
+          <div class="sc-num" id="statWeekHours">—</div>
+          <div class="sc-label">Hours Logged</div>
+        </div>
+        <div class="stat-card sc-3">
+          <div class="sc-top"><div class="sc-icon sc-icon-3">📝</div><span class="sc-trend neu">Total</span></div>
+          <div class="sc-num" id="statTotalLogs">—</div>
+          <div class="sc-label">Work Logs Submitted</div>
+        </div>
+        <div class="stat-card sc-4">
+          <div class="sc-top"><div class="sc-icon sc-icon-4">📆</div><span class="sc-trend neu">This Month</span></div>
+          <div class="sc-num" id="statDaysPresent">—</div>
+          <div class="sc-label">Days Present</div>
+        </div>
+      </div>
+
+      <div class="att-card">
+        <div class="att-info">
+          <div class="att-title">Today's Attendance</div>
+          <div class="att-sub" id="attDateLabel">—</div>
+        </div>
+        <div class="att-times">
+          <div class="att-time-block">
+            <div class="att-time-label">Clock In</div>
+            <div class="att-time-val" id="attClockIn">—:—</div>
+          </div>
+          <div class="att-time-block">
+            <div class="att-time-label">Clock Out</div>
+            <div class="att-time-val" id="attClockOut">—:—</div>
+          </div>
+        </div>
+        <button class="att-btn in" id="attBtn" onclick="handleAttendance()">Clock In</button>
+      </div>
+
+      <div class="form-card">
+        <h3>📝 Submit Work Log</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Date</label>
+            <input type="date" id="logDate" />
+          </div>
+          <div class="form-field">
+            <label>Task / Title</label>
+            <input type="text" id="logTask" placeholder="e.g. Fixed navbar bug" />
+          </div>
+          <div class="form-field">
+            <label>Hours</label>
+            <input type="number" id="logHours" min="0" max="24" step="0.5" placeholder="e.g. 2.5" />
+          </div>
+        </div>
+        <div class="form-grid full">
+          <div class="form-field">
+            <label>Notes / Details</label>
+            <textarea id="logNotes" placeholder="Describe what you worked on..."></textarea>
+          </div>
+        </div>
+        <button class="submit-btn" id="logSubmitBtn" onclick="submitWorkLog()">Submit Log</button>
+      </div>
+
+      <div class="data-table">
+        <table>
+          <thead><tr><th>Date</th><th>Task</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead>
+          <tbody id="logsBody"><tr><td colspan="5" class="loading-row">Loading your work logs...</td></tr></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script type="module">
+  import { injectNavbar, showToast } from '../js/navbar.js';
+  import { auth, db } from '../js/firebase-config.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    collection, query, where, orderBy, onSnapshot,
+    doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  injectNavbar('team');
+
+  let currentUser = null;
+  let memberData = null;
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  document.getElementById('logDate').value = todayStr();
+  document.getElementById('attDateLabel').textContent = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = './login.html'; return; }
+    currentUser = user;
+
+    const memberRef = doc(db, 'team', user.email.toLowerCase());
+    let memberSnap;
+    try {
+      memberSnap = await getDoc(memberRef);
+    } catch (e) {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('deniedState').style.display = 'flex';
+      document.querySelector('#deniedState p').textContent =
+        `Could not verify your access (${e.message}). Please contact the admin.`;
+      return;
+    }
+
+    if (!memberSnap.exists() || memberSnap.data().active === false) {
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('deniedState').style.display = 'flex';
+      return;
+    }
+
+    memberData = memberSnap.data();
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('dashRoot').style.display = 'flex';
+
+    const name = memberData.name || user.email.split('@')[0];
+    document.getElementById('dashSubtitle').textContent = `Logged in as ${name} (${user.email.toLowerCase()})`;
+    document.getElementById('sidebarAvatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('sidebarName').textContent = name;
+    document.getElementById('sidebarRole').textContent = memberData.role || 'Team Member';
+
+    loadAttendance();
+    loadLogs();
+  });
+
+  // ── ATTENDANCE ──
+  const getAttId = () => `${currentUser.email.toLowerCase()}_${todayStr()}`;
+  let attState = null;
+  let attActionInProgress = false;
+
+  function loadAttendance() {
+    // ── Today's doc (single doc read — rules allow this) ──
+    onSnapshot(doc(db, 'attendance', getAttId()), (snap) => {
+      const btn = document.getElementById('attBtn');
+      const inEl = document.getElementById('attClockIn');
+      const outEl = document.getElementById('attClockOut');
+
+      if (snap.exists()) {
+        attState = snap.data();
+        inEl.textContent = attState.clockIn
+          ? attState.clockIn.toDate().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+          : '—:—';
+        outEl.textContent = attState.clockOut
+          ? attState.clockOut.toDate().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+          : '—:—';
+
+        if (attState.clockIn && !attState.clockOut) {
+          btn.textContent = 'Clock Out'; btn.className = 'att-btn out'; btn.disabled = false;
+          document.getElementById('statTodayStatus').textContent = 'Clocked In';
+        } else if (attState.clockIn && attState.clockOut) {
+          btn.textContent = 'Done for Today'; btn.className = 'att-btn done'; btn.disabled = true;
+          document.getElementById('statTodayStatus').textContent = 'Completed';
+        }
+      } else {
+        attState = null;
+        inEl.textContent = '—:—'; outEl.textContent = '—:—';
+        btn.textContent = 'Clock In'; btn.className = 'att-btn in'; btn.disabled = false;
+        document.getElementById('statTodayStatus').textContent = 'Not Clocked In';
+      }
+      attActionInProgress = false; // release guard after state confirmed
+    }, (err) => {
+      console.error('attendance onSnapshot error:', err);
+      showToast('Attendance error: ' + err.message, 'error');
+      attActionInProgress = false;
+    });
+
+    // ── Days present — individual doc reads, NO collection query ──
+    loadMonthCount();
+  }
+
+  // Reads each day's doc individually — no collection query needed, no permission error
+  async function loadMonthCount() {
+    const now = new Date();
+    const email = currentUser.email.toLowerCase();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = now.getFullYear();
+    const today = now.getDate();
+
+    const docRefs = [];
+    for (let i = 1; i <= today; i++) {
+      const dd = String(i).padStart(2, '0');
+      docRefs.push(getDoc(doc(db, 'attendance', `${email}_${yyyy}-${mm}-${dd}`)));
+    }
+
+    try {
+      const results = await Promise.all(docRefs);
+      const count = results.filter(s => s.exists() && s.data().clockIn).length;
+      document.getElementById('statDaysPresent').textContent = count;
+    } catch (e) {
+      console.error('month count error:', e);
+      document.getElementById('statDaysPresent').textContent = '—';
+    }
+  }
+
+  window.handleAttendance = async () => {
+    if (attActionInProgress) return; // double-click guard
+    attActionInProgress = true;
+
+    const btn = document.getElementById('attBtn');
+    btn.disabled = true;
+
+    try {
+      if (!attState || !attState.clockIn) {
+        await setDoc(doc(db, 'attendance', getAttId()), {
+          email: currentUser.email.toLowerCase(),
+          name: memberData.name || currentUser.email.split('@')[0],
+          date: todayStr(),
+          clockIn: serverTimestamp()
+        }, { merge: true });
+        showToast('Clocked in! Have a productive day 💪', 'success');
+        loadMonthCount(); // refresh count after clock in
+      } else if (attState.clockIn && !attState.clockOut) {
+        await updateDoc(doc(db, 'attendance', getAttId()), { clockOut: serverTimestamp() });
+        showToast('Clocked out. See you tomorrow!', 'success');
+      }
+      // button re-enable hoga onSnapshot se — yahan nahi
+    } catch (e) {
+      showToast('Error: ' + e.message, 'error');
+      btn.disabled = false;
+      attActionInProgress = false;
+    }
+  };
+
+  // ── WORK LOGS ──
+  window.submitWorkLog = async () => {
+    const date = document.getElementById('logDate').value;
+    const task = document.getElementById('logTask').value.trim();
+    const hours = parseFloat(document.getElementById('logHours').value);
+    const notes = document.getElementById('logNotes').value.trim();
+
+    if (!date || !task || isNaN(hours) || hours <= 0) {
+      showToast('Please fill date, task and valid hours.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('logSubmitBtn');
+    btn.disabled = true; btn.textContent = 'Submitting...';
+    try {
+      await addDoc(collection(db, 'worklogs'), {
+        email: currentUser.email.toLowerCase(),
+        name: memberData.name || currentUser.email.split('@')[0],
+        date, task, hours, notes,
+        createdAt: serverTimestamp()
+      });
+      showToast('Work log submitted!', 'success');
+      document.getElementById('logTask').value = '';
+      document.getElementById('logHours').value = '';
+      document.getElementById('logNotes').value = '';
+      document.getElementById('logDate').value = todayStr();
+    } catch (e) {
+      showToast('Error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Submit Log';
+    }
+  };
+
+  // NOTE: needs composite index — email ASC + createdAt DESC
+  // Create here: https://console.firebase.google.com/project/govindkr-dev/firestore/indexes
+  function loadLogs() {
+    const q = query(
+      collection(db, 'worklogs'),
+      where('email', '==', currentUser.email.toLowerCase()),
+      orderBy('createdAt', 'desc')
+    );
+    onSnapshot(q, (snap) => {
+      document.getElementById('statTotalLogs').textContent = snap.size;
+
+      const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+      const weekHours = snap.docs.reduce((sum, d) => {
+        const data = d.data();
+        return new Date(data.date) >= weekAgo ? sum + (data.hours || 0) : sum;
+      }, 0);
+      document.getElementById('statWeekHours').textContent = weekHours.toFixed(1);
+
+      const tbody = document.getElementById('logsBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">📝</div><p>No work logs yet. Submit your first one above!</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(d => {
+        const l = d.data();
+        const dateFmt = new Date(l.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        return `<tr>
+          <td><div class="td-name">${dateFmt}</div></td>
+          <td><div class="td-name">${escapeHtml(l.task)}</div></td>
+          <td>${l.hours} hrs</td>
+          <td><div style="max-width:280px;color:rgba(255,255,255,0.4);font-size:0.8rem;">${escapeHtml(l.notes || '—')}</div></td>
+          <td><div class="action-btns">
+            <button class="act-btn reject" onclick="deleteLog('${d.id}')">Delete</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }, (err) => {
+      console.error('worklogs onSnapshot error:', err);
+      document.getElementById('logsBody').innerHTML =
+        `<tr><td colspan="5"><div class="empty-state"><div class="empty-icon">⚠️</div>
+        <p>Could not load work logs (${escapeHtml(err.message)}).<br>
+        If a missing index is mentioned, open the link in the browser console to create it.</p>
+        </div></td></tr>`;
+    });
+  }
+
+  window.deleteLog = async (id) => {
+    if (!confirm('Delete this work log?')) return;
+    try {
+      await deleteDoc(doc(db, 'worklogs', id));
+      showToast('Work log deleted.', 'success');
+    } catch (e) {
+      showToast('Could not delete: ' + e.message, 'error');
+    }
+  };
+
+  function escapeHtml(str) {
+    return (str || '').toString()
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>

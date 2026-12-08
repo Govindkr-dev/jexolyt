@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore public projects shared by the JEXOLYT professional community.">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Projects | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { padding-top:104px; background:#fffafa; }
+    .projects-page { width:min(1120px,calc(100% - 40px)); margin:0 auto; padding:56px 0 84px; }
+    .projects-head { max-width:700px; margin-bottom:28px; }
+    .projects-head .section-label { color:var(--brand-primary); }
+    .projects-head h1 { margin:8px 0 10px; color:var(--text-strong); font:800 clamp(2.2rem,5vw,3.5rem)/1.05 var(--font-heading); letter-spacing:-.05em; }
+    .projects-head p { color:var(--text-light); line-height:1.65; }
+    .projects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .project-card { overflow:hidden; border:1px solid rgba(49,87,232,.13); border-radius:16px; background:#fff; box-shadow:0 10px 28px rgba(23,37,84,.06); }
+    .project-card img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover; background:#f7eeee; }
+    .project-card-body { padding:18px; }
+    .project-owner { color:var(--brand-dark); font-size:.7rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .project-card h2 { margin:7px 0; color:var(--text-strong); font:700 1rem var(--font-heading); }
+    .project-card p { color:var(--text-light); font-size:.83rem; line-height:1.55; }
+    .project-links { display:flex; flex-wrap:wrap; gap:12px; margin-top:15px; }
+    .project-links a { color:var(--brand-primary); font-size:.8rem; font-weight:700; text-decoration:none; }
+    .projects-state { padding:22px; border:1px solid var(--border); border-radius:14px; background:#fff; color:var(--text-light); line-height:1.6; }
+    .projects-state a { color:var(--brand-primary); font-weight:700; }
+    @media(max-width:850px) { .projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:600px) { body { padding-top:128px; } .projects-page { width:calc(100% - 28px); padding-top:38px; } .projects-grid { grid-template-columns:1fr; } }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+  <main class="projects-page">
+    <header class="projects-head">
+      <span class="section-label">SELECTED WORK</span>
+      <h1>Projects made by our community.</h1>
+      <p>Explore work that JEXOLYT professionals have chosen to share publicly.</p>
+    </header>
+    <p id="projectsState" class="projects-state" role="status" aria-live="polite">Loading public projects…</p>
+    <section class="projects-grid" id="projectsGrid" aria-label="Public projects"></section>
+  </main>
+  <script type="module">
+    import { db } from '../js/firebase-config.js';
+    import { injectNavbar } from '../js/navbar.js';
+    import { collection, doc, getDocs, limit, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    injectNavbar('projects');
+    const state = document.getElementById('projectsState');
+    const grid = document.getElementById('projectsGrid');
+
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function appendText(parent, tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    try {
+      const profiles = await getDocs(query(
+        collection(db, 'publicProfiles'),
+        where('publishState', '==', 'public'),
+        limit(50)
+      ));
+      const projectGroups = await Promise.all(profiles.docs.map(async profile => {
+        if (profile.data().showProjects !== true) return [];
+        try {
+          const projects = await getDocs(query(
+            collection(db, 'members', profile.id, 'projects'),
+            where('publishState', '==', 'public')
+          ));
+          return projects.docs.map(item => ({ item, ownerName: profile.data().name || 'JEXOLYT professional' }));
+        } catch (error) {
+          console.error(`Could not load public projects for profile ${profile.id}:`, error);
+          return [];
+        }
+      }));
+      const visibleProjects = projectGroups.flat();
+
+      if (!visibleProjects.length) {
+        state.replaceChildren(document.createTextNode('No public projects have been shared yet. Visit '));
+        const professionalsLink = document.createElement('a');
+        professionalsLink.href = './professionals.html';
+        professionalsLink.textContent = 'our professionals';
+        state.append(professionalsLink, document.createTextNode(' to meet the community.'));
+      } else {
+        state.hidden = true;
+        visibleProjects.forEach(({ item, ownerName }) => {
+          const project = item.data();
+          const card = document.createElement('article');
+          card.className = 'project-card';
+          if (safeHttpUrl(project.coverImage)) {
+            const image = document.createElement('img');
+            image.src = safeHttpUrl(project.coverImage);
+            image.alt = `${project.title || 'Project'} preview`;
+            image.loading = 'lazy';
+            card.append(image);
+          }
+          const content = document.createElement('div');
+          content.className = 'project-card-body';
+          appendText(content, 'span', 'project-owner', ownerName);
+          appendText(content, 'h2', '', project.title || 'Untitled project');
+          appendText(content, 'p', '', project.shortDescription || 'A project shared by the JEXOLYT community.');
+          const links = document.createElement('div');
+          links.className = 'project-links';
+          (Array.isArray(project.links) ? project.links : []).forEach(link => {
+            const href = safeHttpUrl(link.url);
+            if (!href) return;
+            const anchor = document.createElement('a');
+            anchor.href = href;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            anchor.textContent = `${link.label || 'View project'} ↗`;
+            links.append(anchor);
+          });
+          content.append(links);
+          card.append(content);
+          grid.append(card);
+        });
+      }
+    } catch (error) {
+      console.error('Could not load public JEXOLYT projects:', error);
+      state.textContent = 'Projects could not be loaded right now. Please try again later.';
+    }
+  </script>
+</body>
+</html>

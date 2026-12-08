@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>Admin Setup | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/admin-panel.css">
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body class="admin-page">
+  <main class="auth-gate">
+    <div class="auth-brand"><img src="../assets/jexolyt-icon-red.png" alt="" width="54" height="54"><span>JEXOLYT <b>ADMIN SETUP</b></span></div>
+    <section class="auth-card">
+      <span class="eyebrow">ONE-TIME SETUP</span>
+      <h1>Create Super Admin</h1>
+      <p>This setup is available only until the first Super Admin account is created.</p>
+      <div class="form-error" id="setupError" role="alert" hidden></div>
+      <form id="setupForm">
+        <label class="field-label" for="setupKey">One-time setup key</label>
+        <input class="form-control" id="setupKey" type="password" autocomplete="off" required>
+        <label class="field-label" for="setupName">Full name</label>
+        <input class="form-control" id="setupName" autocomplete="name" maxlength="100" required>
+        <label class="field-label" for="setupEmail">Admin email</label>
+        <input class="form-control" id="setupEmail" type="email" autocomplete="username" maxlength="254" required>
+        <label class="field-label" for="setupPassword">Password</label>
+        <input class="form-control" id="setupPassword" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
+        <button class="button button-primary auth-submit" id="setupSubmit" type="submit">Create Super Admin <span aria-hidden="true">→</span></button>
+      </form>
+      <a class="back-link" href="./admin-panel.html">← Back to admin sign in</a>
+    </section>
+    <p class="auth-footnote">The setup key is sent only to the backend and is never saved in this browser.</p>
+  </main>
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script type="module" src="../js/admin-setup.js"></script>
+</body>
+</html>

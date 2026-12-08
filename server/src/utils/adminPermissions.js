@@ -13,7 +13,8 @@ const MODULES = [
     "data",
     "integrations",
     "support",
-    "website"
+    "website",
+    "pricing"
 ];
 
 const ACTIONS = ["view", "create", "edit", "delete"];
@@ -27,7 +28,8 @@ const RECORD_STATUSES = {
     notifications: ["unread", "read"],
     integrations: ["connected", "not-configured", "error", "disabled"],
     support: ["open", "in-progress", "pending", "resolved", "closed"],
-    website: ["draft", "published", "unpublished", "new", "read", "in-review"]
+    website: ["draft", "published", "unpublished", "new", "read", "in-review"],
+    pricing: ["new", "in-review", "approved", "rejected", "quoted"]
 };
 const DEFAULT_STATUS = {
     projects: "planning",

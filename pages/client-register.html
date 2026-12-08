@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Create a JEXOLYT client account.">
+  <title>Create a Client Account | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { min-height:100vh; display:grid; place-items:center; padding:24px 16px; background:radial-gradient(circle at 15% 0,rgba(49,87,232,.18),transparent 36%),linear-gradient(145deg,#12090d,#210d14 58%,#10090c); color:#fff; }
+    .register-card { width:min(480px,100%); padding:clamp(22px,5vw,38px); border:1px solid rgba(255,255,255,.1); border-radius:22px; background:rgba(35,17,23,.9); box-shadow:0 24px 70px rgba(0,0,0,.32); }
+    .register-brand { display:flex; align-items:center; gap:10px; margin-bottom:30px; }
+    .register-brand img:first-child { width:42px; }
+    .register-brand img:last-child { width:150px; }
+    .register-card h1 { margin:0 0 8px; color:#fff; font-size:clamp(1.7rem,5vw,2.1rem); }
+    .register-intro { margin-bottom:24px; color:rgba(255,255,255,.62); line-height:1.55; }
+    .register-field { display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
+    .register-field label { color:rgba(255,255,255,.8); font-size:.84rem; font-weight:600; }
+    .register-field input { min-height:46px; padding:10px 13px; border:1px solid rgba(255,255,255,.13); border-radius:10px; background:rgba(255,255,255,.05); color:#fff; font:inherit; }
+    .register-field input:focus { outline:3px solid rgba(49,87,232,.2); border-color:#ef3444; }
+    .register-submit { width:100%; margin-top:5px; background:#b51f2d; }
+    .register-submit:hover { background:#d32637; }
+    .register-message { min-height:24px; margin-top:14px; color:#ffc0c5; line-height:1.5; }
+    .register-foot { margin-top:18px; color:rgba(255,255,255,.58); font-size:.84rem; line-height:1.8; }
+    .register-foot a { color:#7952E8; text-decoration:underline; text-underline-offset:3px; }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body class="auth-page signup-page client-signup-page">
+  <main class="client-register-layout">
+    <aside class="client-register-showcase" aria-labelledby="clientRegisterPitch">
+      <a class="register-brand" href="../index.html" aria-label="JEXOLYT home">
+        <img src="../assets/jexolyt-icon-red.png" alt="">
+        <img src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT">
+      </a>
+      <div class="client-register-showcase-content">
+        <span class="client-register-badge">JEXOLYT CLIENT ACCOUNT</span>
+        <h2 id="clientRegisterPitch">Your next project<br>starts with a <em>clear plan.</em></h2>
+        <p>Create an account to keep your client details together and stay connected with JEXOLYT.</p>
+        <ul class="client-register-highlights">
+          <li><span>01</span><div><strong>One client account</strong><small>Keep your account details together.</small></div></li>
+          <li><span>02</span><div><strong>Project support</strong><small>Reach out when you are ready for your next step.</small></div></li>
+          <li><span>03</span><div><strong>More tools ahead</strong><small>Payment and receipt tools are planned for later.</small></div></li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="client-register-panel" aria-labelledby="clientRegisterTitle">
+      <div class="register-card">
+        <span class="client-register-eyebrow">GET STARTED</span>
+        <h1 id="clientRegisterTitle">Create your client account</h1>
+        <p class="register-intro">Add a few details to create your JEXOLYT account.</p>
+        <p class="register-signin-prompt">
+          <span>Already have an account?</span>
+          <a id="clientSignInLink" data-client-sign-in-link href="./login.html">Sign in</a>
+        </p>
+        <form id="clientRegisterForm">
+          <div class="register-field">
+            <label for="clientName">Your name</label>
+            <input id="clientName" name="name" autocomplete="name" maxlength="100" required>
+          </div>
+          <div class="register-field">
+            <label for="clientEmail">Email address</label>
+            <input id="clientEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+          </div>
+          <div class="register-field">
+            <label for="clientPassword">Password</label>
+            <div class="register-password-wrap">
+              <input id="clientPassword" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="clientPasswordHint" required>
+              <button class="register-password-toggle" type="button" data-password-toggle="clientPassword" aria-controls="clientPassword" aria-label="Show password">Show</button>
+            </div>
+            <small class="register-password-hint" id="clientPasswordHint">Use at least 8 characters.</small>
+          </div>
+          <div class="register-field">
+            <label for="clientConfirmPassword">Confirm password</label>
+            <div class="register-password-wrap">
+              <input id="clientConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+              <button class="register-password-toggle" type="button" data-password-toggle="clientConfirmPassword" aria-controls="clientConfirmPassword" aria-label="Show confirm password">Show</button>
+            </div>
+          </div>
+          <button class="btn-primary register-submit" id="clientRegisterSubmit" type="submit">Create account</button>
+          <p class="register-message" id="clientRegisterMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="register-foot">
+          Want to work with us? <a href="./join.html">Apply to join the freelancer network</a><br>
+          <a href="../index.html">Back to JEXOLYT</a>
+        </p>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { auth, db, OWNER_EMAILS } from '../js/firebase-config.js';
+    import { createUserWithEmailAndPassword, onAuthStateChanged, sendEmailVerification, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    const form = document.getElementById('clientRegisterForm');
+    const button = document.getElementById('clientRegisterSubmit');
+    const message = document.getElementById('clientRegisterMessage');
+    document.querySelectorAll('[data-password-toggle]').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const input = document.getElementById(toggle.getAttribute('aria-controls'));
+        if (!(input instanceof HTMLInputElement)) {
+          throw new Error('Password visibility control does not point to an input.');
+        }
+        const isVisible = input.type === 'text';
+        input.type = isVisible ? 'password' : 'text';
+        toggle.textContent = isVisible ? 'Show' : 'Hide';
+        const label = input.id === 'clientPassword' ? 'password' : 'confirm password';
+        toggle.setAttribute('aria-label', `${isVisible ? 'Show' : 'Hide'} ${label}`);
+      });
+    });
+    const returnTo = new URLSearchParams(location.search).get('returnTo');
+    if (returnTo) {
+      const signInUrl = new URL('./login.html', location.href);
+      signInUrl.searchParams.set('returnTo', returnTo);
+      document.querySelectorAll('[data-client-sign-in-link]').forEach(link => {
+        link.href = `${signInUrl.pathname}${signInUrl.search}`;
+      });
+    }
+    let registrationInProgress = false;
+
+    async function routeExistingAccount(user) {
+      if (user.isAnonymous) return;
+      if (OWNER_EMAILS.some(email => email.toLowerCase() === (user.email || '').toLowerCase())) {
+        location.replace('./dashboard.html');
+        return;
+      }
+      const staffSnapshot = user.email
+        ? await getDoc(doc(db, 'team', user.email.toLowerCase()))
+        : null;
+      if (staffSnapshot?.exists() && staffSnapshot.data().active !== false) {
+        location.replace('./staff-dashboard.html');
+        return;
+      }
+      const memberSnapshot = await getDoc(doc(db, 'members', user.uid));
+      if (memberSnapshot.exists() && memberSnapshot.data().accountStatus === 'approved') {
+        location.replace('./member-dashboard.html');
+        return;
+      }
+      if (memberSnapshot.exists()) {
+        message.textContent = 'Your freelancer profile is awaiting approval. You can browse the website while the team reviews it.';
+        return;
+      }
+      location.replace('../index.html');
+    }
+
+    onAuthStateChanged(auth, user => {
+      if (!user || registrationInProgress) return;
+      routeExistingAccount(user).catch(error => {
+        console.error('Could not check the existing account:', error);
+        message.textContent = 'Could not verify your account. Please try signing in again.';
+      });
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const name = document.getElementById('clientName').value.trim();
+      const email = document.getElementById('clientEmail').value.trim();
+      const password = document.getElementById('clientPassword').value;
+      const confirmation = document.getElementById('clientConfirmPassword').value;
+      if (password !== confirmation) {
+        message.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      registrationInProgress = true;
+      button.disabled = true;
+      message.textContent = 'Creating your account…';
+      let createdUser = null;
+      let profileSaved = false;
+      let verificationSent = false;
+      try {
+        if (auth.currentUser?.isAnonymous) await signOut(auth);
+        const credential = await createUserWithEmailAndPassword(auth, email, password);
+        createdUser = credential.user;
+        await updateProfile(credential.user, { displayName: name });
+        await setDoc(doc(db, 'clients', credential.user.uid), {
+          uid: credential.user.uid,
+          email: credential.user.email,
+          name,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        profileSaved = true;
+        await sendEmailVerification(credential.user);
+        verificationSent = true;
+        await signOut(auth);
+        message.textContent = 'Your account was created. Verify your email address using the link we sent, then sign in to access your client account.';
+      } catch (error) {
+        console.error('Client account registration failed:', error);
+        if (createdUser) {
+          try {
+            await signOut(auth);
+          } catch (signOutError) {
+            console.error('Could not sign out after incomplete client registration:', signOutError);
+          }
+        }
+        message.textContent = error.code === 'auth/email-already-in-use'
+          ? 'An account already uses this email. Please sign in instead.'
+          : profileSaved
+            ? verificationSent
+              ? 'Your account and verification email are ready. Verify your email, then sign in to continue.'
+              : 'Your account was created, but the verification email could not be sent. Sign in and use the client account page to request another email.'
+          : error.code === 'permission-denied' || error.code === 'firestore/permission-denied'
+            ? 'Your account was created, but its profile could not be saved. Sign in again to finish setting it up.'
+            : 'Could not create your account. Please check your details and try again.';
+      } finally {
+        registrationInProgress = false;
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,11 @@ const EMAIL_PATTERN = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 const PHONE_PATTERN = /^\+[1-9]\d{9,14}$/;
 const DEFAULT_SUPPORT_INBOX = "govindsh.dev@gmail.com";
 const MAX_ESTIMATE_TOTAL = 10_000_000;
+const {
+    buildDefaultCatalog,
+    getServiceDepartmentId,
+    getServiceDepartmentName
+} = require("./pricingController");
 
 function validateProjectEstimate(body) {
     if (!body || typeof body !== "object" || Array.isArray(body)) return null;
@@ -29,27 +34,117 @@ function validateProjectEstimate(body) {
     };
 }
 
-function createProjectEstimateHandler({ fetchImpl = globalThis.fetch, env = process.env } = {}) {
-    return async function sendProjectEstimate(req, res) {
-        const estimate = validateProjectEstimate(req.body);
-        if (!estimate) {
+function createProjectEstimateHandler({
+    AdminRecord,
+    fetchImpl = globalThis.fetch,
+    env = process.env,
+    getCatalog = async () => buildDefaultCatalog()
+} = {}) {
+    return async function sendProjectEstimate(req, res, next) {
+        const submittedEstimate = validateProjectEstimate(req.body);
+        if (!submittedEstimate) {
             return res.status(400).json({
                 success: false,
                 message: "Enter a valid name, email, mobile number, selected services, and estimate."
             });
         }
 
-        const { RESEND_API_KEY, RESEND_FROM_EMAIL } = env;
-        if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+        let catalog;
+        try {
+            catalog = await getCatalog();
+        } catch (error) {
+            console.error("Could not load catalog for project estimate:", error.name);
             return res.status(503).json({
                 success: false,
-                message: "The estimate email service is not configured on the server."
+                message: "Current service pricing is unavailable. Please try again later."
+            });
+        }
+        const selected = submittedEstimate.services.map(name =>
+            catalog.services.find(service => service.enabled && service.name === name)
+        );
+        if (selected.some(service => !service) || new Set(selected.map(service => service.id)).size !== selected.length) {
+            return res.status(400).json({
+                success: false,
+                message: "Choose each available service once from the current JEXOLYT catalog."
+            });
+        }
+        const estimate = {
+            ...submittedEstimate,
+            oneTimeTotal: selected.filter(service => service.billing !== "monthly").reduce((total, service) => total + service.price, 0),
+            monthlyTotal: selected.filter(service => service.billing === "monthly").reduce((total, service) => total + service.price, 0)
+        };
+        if (typeof AdminRecord?.create !== "function") {
+            return res.status(503).json({
+                success: false,
+                message: "The inquiry service is unavailable. Please try again later."
+            });
+        }
+
+        const serviceItems = selected.map(service => ({
+            id: service.id,
+            name: service.name,
+            departmentId: getServiceDepartmentId(service)
+        }));
+        const departmentIds = [...new Set(serviceItems.map(service => service.departmentId).filter(Boolean))];
+        if (departmentIds.length !== new Set(serviceItems.map(service => service.departmentId)).size) {
+            return res.status(503).json({
+                success: false,
+                message: "A selected service is missing its department assignment. Please try again later."
+            });
+        }
+        const departmentNames = departmentIds.map(getServiceDepartmentName);
+        let inquiry;
+        try {
+            inquiry = await AdminRecord.create({
+                module: "pricing",
+                title: `${estimate.services.slice(0, 2).join(", ")}${estimate.services.length > 2 ? " and more" : ""} estimate from ${estimate.name}`.slice(0, 160),
+                status: "new",
+                data: {
+                    type: "pricing-request",
+                    source: "project-estimate",
+                    sourceLabel: "Project Planner",
+                    name: estimate.name,
+                    email: estimate.email,
+                    phone: estimate.phone,
+                    serviceIds: serviceItems.map(service => service.id),
+                    serviceItems,
+                    serviceName: estimate.services.join(", "),
+                    departmentId: departmentIds.length === 1 ? departmentIds[0] : null,
+                    departmentIds,
+                    departmentNames,
+                    packageId: "custom",
+                    packageName: "Project estimate",
+                    selectedFeatures: [],
+                    additionalServices: [],
+                    deliveryPreference: "standard",
+                    requirements: "Project Planner request for selected services.",
+                    estimatedOneTimeTotal: estimate.oneTimeTotal,
+                    estimatedMonthlyTotal: estimate.monthlyTotal,
+                    quotationRequired: false,
+                    read: false
+                },
+                createdBy: null,
+                updatedBy: null
+            });
+        } catch (error) {
+            return next(error);
+        }
+
+        const { RESEND_API_KEY, RESEND_FROM_EMAIL } = env;
+        if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+            console.error("Project estimate inquiry was saved but the email notification is not configured.");
+            return res.status(202).json({
+                success: true,
+                requestId: inquiry._id,
+                message: "Your inquiry was received. Email notifications are currently unavailable."
             });
         }
         if (typeof fetchImpl !== "function") {
-            return res.status(503).json({
-                success: false,
-                message: "The server email service is unavailable."
+            console.error("Project estimate inquiry was saved but the email service is unavailable.");
+            return res.status(202).json({
+                success: true,
+                requestId: inquiry._id,
+                message: "Your inquiry was received. Email notifications are currently unavailable."
             });
         }
 
@@ -89,18 +184,24 @@ function createProjectEstimateHandler({ fetchImpl = globalThis.fetch, env = proc
 
             if (!response.ok) {
                 console.error("Project estimate email provider rejected the request:", response.status);
-                return res.status(502).json({
-                    success: false,
-                    message: "Your estimate request could not be emailed. Please try again."
+                return res.status(202).json({
+                    success: true,
+                    requestId: inquiry._id,
+                    message: "Your inquiry was received. Email notification could not be sent."
                 });
             }
 
-            return res.status(202).json({ success: true, message: "Estimate request emailed to JEXOLYT." });
+            return res.status(202).json({
+                success: true,
+                requestId: inquiry._id,
+                message: "Your inquiry was received and forwarded to JEXOLYT."
+            });
         } catch (error) {
             console.error("Project estimate email delivery failed:", error.name);
-            return res.status(502).json({
-                success: false,
-                message: "Your estimate request could not be emailed. Please try again."
+            return res.status(202).json({
+                success: true,
+                requestId: inquiry._id,
+                message: "Your inquiry was received. Email notification could not be sent."
             });
         }
     };

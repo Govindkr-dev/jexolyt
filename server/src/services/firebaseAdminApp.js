@@ -45,7 +45,8 @@ function getFirebaseAdminApp() {
 
     return initializeApp({
         credential,
-        projectId
+        projectId,
+        ...(process.env.FIREBASE_STORAGE_BUCKET ? { storageBucket: process.env.FIREBASE_STORAGE_BUCKET } : {})
     }, APP_NAME);
 }
 

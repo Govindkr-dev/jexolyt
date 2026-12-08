@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "govindkr-dev"
+  },
+  "targets": {
+    "govindkr-dev": {
+      "hosting": {
+        "jexolyt": [
+          "jexolyt"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

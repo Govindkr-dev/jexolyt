@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage your Jexolyt profile and project portfolio.">
+  <title>Member dashboard — Jexolyt</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    :root {
+      --member-accent:#3157E8;
+      --member-accent-2:#ff6570;
+      --member-bg:#10090c;
+      --member-panel:#180b10;
+      --member-panel-2:#271018;
+      --member-border:rgba(255,255,255,.1);
+      --member-text:#f5eeee;
+      --member-muted:#b8aeb0;
+      color-scheme:dark;
+    }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:24px; }
+    body { min-height:100vh; padding:0; background:var(--member-bg); color:var(--member-text); }
+    .workspace-layout { min-height:100vh; display:grid; grid-template-columns:250px minmax(0,1fr); }
+    .workspace-sidebar {
+      position:sticky; top:0; height:100vh; padding:24px 16px 18px;
+      display:flex; flex-direction:column; gap:24px;
+      background:linear-gradient(180deg,#1b0c11 0%,#140a0e 62%,#260e14 100%);
+      border-right:1px solid var(--member-border);
+    }
+    .workspace-brand { display:flex; align-items:center; gap:8px; padding:0 8px; color:#fff; text-decoration:none; }
+    .workspace-brand .workspace-brand-icon { width:42px; height:auto; flex:none; }
+    .workspace-brand .workspace-brand-wordmark { width:108px; height:auto; flex:none; }
+    .workspace-menu-toggle { display:none; }
+    .workspace-nav { display:grid; gap:6px; }
+    .workspace-nav a {
+      display:flex; align-items:center; gap:11px; min-height:43px; padding:10px 12px;
+      border:1px solid transparent; border-radius:11px; color:#aeb9d5; text-decoration:none;
+      font-size:.86rem; font-weight:600; transition:background .18s,color .18s,border-color .18s;
+    }
+    .workspace-nav a:hover,.workspace-nav a:focus-visible {
+      color:#fff; background:rgba(49,87,232,.13); border-color:rgba(49,87,232,.3); outline:none;
+    }
+    .workspace-nav a.active { color:#fff; background:linear-gradient(100deg,rgba(49,87,232,.28),rgba(121,82,232,.12)); border-color:rgba(49,87,232,.38); }
+    .workspace-nav .nav-icon { display:grid; place-items:center; width:20px; color:var(--member-accent-2); }
+    .workspace-signout { min-height:40px; margin-top:12px; padding:9px 12px; border:1px solid var(--member-border); border-radius:10px; background:rgba(255,255,255,.04); color:#c4cce1; cursor:pointer; font:inherit; font-size:.78rem; font-weight:700; text-align:left; }
+    .workspace-signout:hover { border-color:rgba(49,87,232,.4); color:#fff; }
+    .sidebar-member { margin-top:auto; padding:13px; border:1px solid var(--member-border); border-radius:14px; background:rgba(255,255,255,.045); overflow:hidden; }
+    .sidebar-member strong,.sidebar-member span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sidebar-member strong { font-size:.83rem; color:#fff; }
+    .sidebar-member span { margin-top:4px; font-size:.72rem; color:var(--member-muted); }
+    .workspace-main { min-width:0; padding:22px clamp(16px,2.8vw,38px) 48px; }
+    .workspace-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; }
+    .workspace-kicker { color:var(--member-accent-2); font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .workspace-topbar h1 { margin-top:4px; color:#fff; font-size:clamp(1.45rem,2.6vw,2rem); }
+    .workspace-actions { display:flex; align-items:center; gap:9px; }
+    .workspace-link,.member-status {
+      display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 13px;
+      border:1px solid var(--member-border); border-radius:10px; color:#dce4ff; background:rgba(255,255,255,.045);
+      font-size:.78rem; font-weight:700; text-decoration:none;
+    }
+    .member-status { color:#ffc0c5; border-color:rgba(49,87,232,.3); background:rgba(49,87,232,.12); text-transform:capitalize; }
+    .welcome-hero {
+      position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:22px;
+      min-height:154px; padding:26px clamp(20px,3vw,34px); overflow:hidden; border-radius:18px;
+      border:1px solid rgba(49,87,232,.25);
+      background:radial-gradient(ellipse at 82% 10%,rgba(49,87,232,.3),transparent 36%),linear-gradient(110deg,#35151b,#211015 65%,#190d11);
+    }
+    .welcome-hero::after { content:""; position:absolute; z-index:-1; width:220px; height:220px; right:22%; bottom:-170px; border:1px solid rgba(255,255,255,.1); border-radius:50%; box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 58px rgba(255,255,255,.02); }
+    .welcome-hero h2 { color:#fff; font-size:clamp(1.2rem,2.5vw,1.85rem); }
+    .welcome-hero p { margin-top:7px; color:#c2cbe5; font-size:.85rem; }
+    .welcome-hero .workspace-link { margin-top:17px; color:#fff; border-color:transparent; background:linear-gradient(100deg,#3157E8,#7952E8); }
+    .hero-member { display:flex; align-items:center; gap:12px; min-width:210px; padding:12px 14px; border:1px solid rgba(255,255,255,.14); border-radius:15px; background:rgba(7,12,30,.32); }
+    .hero-member img { width:52px; height:52px; flex:none; object-fit:cover; border-radius:50%; border:2px solid rgba(255,101,112,.7); background:#35151b; }
+    .hero-member #photoInitial { display:grid; place-items:center; width:52px; height:52px; flex:none; border:2px solid rgba(255,101,112,.7); border-radius:50%; background:linear-gradient(145deg,#3157E8,#7952E8); color:#fff; font-size:1.15rem; font-weight:800; }
+    .hero-member div { min-width:0; }
+    .hero-member strong,.hero-member span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hero-member strong { color:#fff; font-size:.85rem; }
+    .hero-member span { margin-top:4px; color:#b1bdd9; font-size:.72rem; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 18px; }
+    .stat-card { min-width:0; padding:16px; border:1px solid var(--member-border); border-radius:15px; background:linear-gradient(145deg,var(--member-panel-2),var(--member-panel)); }
+    .stat-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .stat-icon { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:rgba(49,87,232,.15); color:var(--member-accent-2); font-size:.92rem; }
+    .stat-value { display:block; margin-top:11px; color:#fff; font-size:1.5rem; font-weight:800; line-height:1; }
+    .stat-label { display:block; margin-top:5px; color:var(--member-muted); font-size:.72rem; }
+    .member-notice { display:none; margin-bottom:16px; padding:13px 16px; border:1px solid rgba(245,184,78,.28); border-radius:12px; background:rgba(245,184,78,.08); color:#f5d894; font-size:.84rem; line-height:1.5; }
+    .workspace-grid { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(265px,.72fr); gap:16px; align-items:start; }
+    .workspace-primary,.workspace-aside { min-width:0; display:grid; gap:16px; }
+    .member-card { min-width:0; padding:clamp(17px,2vw,24px); border:1px solid var(--member-border); border-radius:16px; background:linear-gradient(150deg,rgba(39,16,24,.98),rgba(24,11,16,.98)); box-shadow:0 12px 36px rgba(0,0,0,.15); }
+    .member-card h2 { color:#f3f5ff; font-size:1.05rem; }
+    .member-card > p { margin:5px 0 17px; color:var(--member-muted); font-size:.82rem; line-height:1.55; overflow-wrap:anywhere; }
+    .member-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .member-fields .wide { grid-column:1/-1; }
+    .member-field { min-width:0; }
+    .member-field label { display:block; margin-bottom:6px; color:#c0cbe4; font-size:.75rem; font-weight:700; }
+    .member-field input,.member-field select,.member-field textarea {
+      width:100%; min-width:0; padding:11px 12px; border:1px solid rgba(255,255,255,.14); border-radius:10px;
+      background:#10090c; color:#f5eeee; font:inherit; font-size:.84rem;
+    }
+    .member-field input[type=file] { padding:9px; font-size:.76rem; }
+    .member-field input[type=file]::file-selector-button { margin-right:10px; padding:7px 10px; border:0; border-radius:7px; background:rgba(49,87,232,.2); color:#ffc0c5; cursor:pointer; }
+    .member-field textarea { min-height:98px; resize:vertical; }
+    .member-field input:focus,.member-field select:focus,.member-field textarea:focus { outline:2px solid rgba(49,87,232,.3); border-color:var(--member-accent); }
+    .member-field input[readonly] { color:#b8aeb0; background:#180b10; }
+    .member-save,.project-add {
+      min-height:42px; margin-top:14px; padding:10px 15px; border:1px solid transparent; border-radius:10px;
+      background:linear-gradient(100deg,#3157E8,#7952E8); color:#fff; font:inherit; font-size:.82rem; font-weight:750; cursor:pointer;
+    }
+    .project-add { background:rgba(255,255,255,.06); border-color:var(--member-border); }
+    .member-save:hover,.project-add:hover { filter:brightness(1.1); }
+    .member-save:disabled,.project-add:disabled { opacity:.55; cursor:wait; }
+    .member-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:15px; padding:13px; border:1px solid var(--member-border); border-radius:12px; background:rgba(255,255,255,.025); }
+    .member-checks label { display:flex; align-items:flex-start; gap:8px; color:#bdc8e0; font-size:.78rem; line-height:1.4; }
+    .member-checks input { flex:none; width:16px; height:16px; margin:1px 0 0; accent-color:var(--member-accent); }
+    .member-project-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .member-project { min-width:0; padding:14px; border:1px solid var(--member-border); border-radius:12px; background:rgba(255,255,255,.025); }
+    .member-project h3 { color:#f3f5ff; font-size:.94rem; }
+    .member-project p { margin:6px 0 10px; color:var(--member-muted); font-size:.8rem; line-height:1.5; overflow-wrap:anywhere; }
+    .member-project-image { width:100%; max-height:190px; object-fit:cover; border:1px solid var(--member-border); border-radius:9px; margin:0 0 12px; }
+    .project-links { display:flex; flex-wrap:wrap; gap:8px; }
+    .project-links a { color:#7952E8; font-size:.77rem; font-weight:700; }
+    .project-delete { float:none; margin:0 8px 10px 0; padding:6px 9px; border:1px solid var(--member-border); border-radius:8px; background:rgba(255,255,255,.04); color:#ccd5eb; cursor:pointer; font:inherit; font-size:.72rem; font-weight:700; }
+    .project-delete:hover:not(:disabled) { border-color:rgba(49,87,232,.4); color:#fff; }
+    .project-delete:disabled { opacity:.45; cursor:not-allowed; }
+    .profile-summary { text-align:center; }
+    .profile-summary img { display:block; width:92px; height:92px; margin:0 auto 13px; object-fit:cover; border:3px solid rgba(255,101,112,.55); border-radius:50%; background:#35151b; }
+    .profile-summary h2 { overflow-wrap:anywhere; }
+    .profile-summary .member-email { margin:5px 0 10px; color:var(--member-muted); font-size:.76rem; overflow-wrap:anywhere; }
+    .profile-detail { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--member-border); color:#aab7d3; font-size:.77rem; text-align:left; }
+    .profile-detail strong { color:#eef1ff; text-align:right; }
+    .member-message { min-height:20px; margin-top:10px; color:#b7c4df; font-size:.79rem; line-height:1.5; overflow-wrap:anywhere; }
+    .public-link { display:inline-flex; margin-top:12px; color:#c4b5fd; font-size:.8rem; font-weight:700; text-decoration:none; }
+    .public-link:hover { color:#fff; }
+    .overview-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:18px; }
+    .overview-action { display:flex; flex-direction:column; gap:8px; min-height:132px; padding:16px; border:1px solid var(--member-border); border-radius:13px; background:rgba(255,255,255,.025); color:#fff; text-decoration:none; transition:border-color .18s,transform .18s,background .18s; }
+    .overview-action:hover { transform:translateY(-2px); border-color:rgba(49,87,232,.4); background:rgba(49,87,232,.08); }
+    .overview-action span { color:var(--member-accent-2); font-size:1.1rem; }
+    .overview-action strong { font-size:.84rem; }
+    .overview-action small { color:var(--member-muted); font-size:.73rem; line-height:1.45; }
+    #memberLoading { width:min(680px,calc(100% - 32px)); margin:12vh auto 0; padding:28px; border:1px solid var(--member-border); border-radius:16px; background:var(--member-panel); color:#dce4ff; text-align:center; }
+    .loading-brand { display:flex; justify-content:center; align-items:center; gap:9px; margin-bottom:16px; color:#fff; font-weight:800; letter-spacing:.08em; }
+    .loading-brand .brand-lockup-icon { width:38px; }
+    .loading-brand .brand-lockup-wordmark { width:96px; }
+    [hidden] { display:none !important; }
+    @media(max-width:1050px) {
+      .workspace-layout { grid-template-columns:210px minmax(0,1fr); }
+      .workspace-sidebar { padding-right:12px; padding-left:12px; }
+      .workspace-grid { grid-template-columns:minmax(0,1.35fr) minmax(245px,.75fr); }
+      .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:780px) {
+      .workspace-layout { display:block; }
+      .workspace-sidebar { position:sticky; z-index:20; top:0; width:100%; height:auto; min-height:56px; padding:9px 12px; flex-direction:row; align-items:center; justify-content:space-between; gap:12px; border-right:0; border-bottom:1px solid var(--member-border); background:rgba(20,10,14,.96); backdrop-filter:blur(16px); }
+      .workspace-brand { flex:none; padding:0 4px; }
+      .workspace-brand .workspace-brand-icon { width:38px; }
+      .workspace-brand .workspace-brand-wordmark { width:100px; }
+      .workspace-menu-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:8px 12px; border:1px solid var(--member-border); border-radius:10px; background:rgba(255,255,255,.06); color:#eef1ff; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+      .workspace-menu-toggle:hover,.workspace-menu-toggle:focus-visible { border-color:rgba(49,87,232,.5); outline:none; }
+      .workspace-nav { position:absolute; top:100%; left:0; right:0; display:none; padding:10px 12px 12px; border-bottom:1px solid var(--member-border); background:rgba(20,10,14,.98); box-shadow:0 16px 25px rgba(0,0,0,.24); }
+      .workspace-nav.is-open { display:grid; }
+      .workspace-nav a { min-height:42px; padding:10px 12px; font-size:.82rem; }
+      .workspace-signout { min-height:42px; margin:4px 0 0; padding:10px 12px; font-size:.8rem; }
+      .sidebar-member { display:none; }
+      .workspace-main { padding:20px 16px 38px; }
+      .workspace-grid { grid-template-columns:minmax(0,1fr); }
+      .workspace-aside { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+      .profile-summary { grid-row:span 2; }
+    }
+    @media(max-width:560px) {
+      .workspace-sidebar { gap:8px; padding:8px; }
+      .workspace-brand { gap:6px; }
+      .workspace-brand .workspace-brand-icon { width:34px; }
+      .workspace-brand .workspace-brand-wordmark { width:88px; }
+      .workspace-menu-toggle { min-height:36px; padding:7px 10px; font-size:.74rem; }
+      .workspace-nav { gap:4px; padding:8px; }
+      .workspace-nav a { min-height:40px; gap:8px; padding:9px 10px; font-size:.78rem; }
+      .workspace-nav .nav-icon { width:20px; }
+      .workspace-main { padding:17px 11px 30px; }
+      .workspace-topbar { align-items:flex-start; margin-bottom:14px; }
+      .workspace-topbar h1 { font-size:1.35rem; }
+      .workspace-actions { flex-direction:column-reverse; align-items:stretch; gap:6px; }
+      .workspace-link,.member-status { min-height:34px; padding:7px 9px; font-size:.7rem; }
+      .welcome-hero { grid-template-columns:minmax(0,1fr); min-height:0; gap:16px; padding:20px 16px; }
+      .welcome-hero h2 { max-width:32ch; font-size:1.25rem; }
+      .hero-member { min-width:0; width:100%; }
+      .stats-grid { gap:8px; margin:10px 0 13px; }
+      .stat-card { padding:12px; border-radius:12px; }
+      .stat-icon { width:30px; height:30px; }
+      .stat-value { font-size:1.28rem; }
+      .stat-label { font-size:.67rem; }
+      .member-card { padding:16px 13px; }
+      .member-fields,.member-checks,.member-project-list { grid-template-columns:minmax(0,1fr); }
+      .member-fields .wide { grid-column:auto; }
+      .workspace-aside { grid-template-columns:minmax(0,1fr); }
+      .profile-summary { grid-row:auto; }
+      .overview-actions { grid-template-columns:minmax(0,1fr); }
+      .overview-action { min-height:0; }
+    }
+    @media(max-width:360px) {
+      .workspace-brand .workspace-brand-wordmark { width:82px; }
+      .workspace-menu-toggle { padding-right:8px; padding-left:8px; }
+      .workspace-main { padding-right:8px; padding-left:8px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+  <div id="memberLoading">
+    <div class="loading-brand"><img class="brand-lockup-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true"><img class="brand-lockup-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT"></div>
+    Loading your member workspace…
+  </div>
+  <main id="memberApp" class="workspace-layout" hidden>
+    <aside class="workspace-sidebar">
+      <a class="workspace-brand" href="../index.html" aria-label="Jexolyt home"><img class="workspace-brand-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true"><img class="workspace-brand-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT"></a>
+      <button class="workspace-menu-toggle" id="workspaceMenuToggle" type="button" aria-expanded="false" aria-controls="workspaceNav">
+        <span aria-hidden="true"><i class="fa-solid fa-bars"></i></span><span>More</span>
+      </button>
+      <nav class="workspace-nav" id="workspaceNav" aria-label="Member workspace">
+        <a data-view="overview" href="./member-dashboard.html?view=overview"><span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-house"></i></span>Dashboard</a>
+        <a data-view="profile" href="./member-dashboard.html?view=profile"><span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>My profile</a>
+        <a data-view="projects" href="./member-dashboard.html?view=projects"><span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>My projects</a>
+        <a data-view="settings" href="./member-dashboard.html?view=settings"><span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-camera"></i></span>Photo & privacy</a>
+        <a href="./professionals.html"><span class="nav-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>Directory</a>
+        <button class="workspace-signout" id="memberSignOut" type="button"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> &nbsp;Sign out</button>
+      </nav>
+      <div class="sidebar-member"><strong id="sidebarMemberName">Jexolyt member</strong><span id="sidebarMemberEmail"></span></div>
+    </aside>
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div><span class="workspace-kicker">Member workspace</span><h1 id="workspaceTitle">Your dashboard</h1></div>
+        <div class="workspace-actions"><a class="workspace-link" href="./professionals.html">Explore directory</a><span class="member-status" id="memberStatus">Member</span></div>
+      </header>
+      <section class="welcome-hero" id="welcomeHero">
+        <div><h2>Welcome back, <span id="welcomeName">Jexolyt member</span></h2><p>Build your profile, showcase your work, and grow with the Jexolyt community.</p><a class="workspace-link" href="./member-dashboard.html?view=projects">Manage your projects&nbsp; <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
+        <div class="hero-member"><img id="photoPreview" alt="Profile photo preview" hidden><div id="photoInitial" aria-hidden="true">J</div><div><strong id="heroMemberName">Jexolyt member</strong><span id="heroMemberCategory">Member profile</span></div></div>
+      </section>
+      <section class="stats-grid" id="memberStats" aria-label="Member overview">
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span></div><strong class="stat-value" id="statProjects">0</strong><span class="stat-label">Total projects</span></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></div><strong class="stat-value" id="statLiveProjects">0</strong><span class="stat-label">Public projects</span></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-award"></i></span></div><strong class="stat-value" id="statCertifications">0</strong><span class="stat-label">Certifications</span></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span></div><strong class="stat-value" id="statMemberStatus">Pending</strong><span class="stat-label">Account status</span></article>
+      </section>
+      <div id="approvalNotice" class="member-notice">
+        Your account is waiting for admin approval. You can complete your profile now; public visibility and project publishing will become available after approval.
+      </div>
+      <div class="workspace-grid">
+        <section class="workspace-primary">
+          <section class="member-card" id="workspaceOverview" hidden>
+            <h2>Make this space yours</h2>
+            <p>Keep your profile current, add work you are proud of, and choose what appears in the public directory.</p>
+            <div class="overview-actions">
+              <a class="overview-action" href="./member-dashboard.html?view=profile"><span aria-hidden="true"><i class="fa-solid fa-user-pen"></i></span><strong>Complete your profile</strong><small>Update your title, skills, experience, and public visibility.</small></a>
+              <a class="overview-action" href="./member-dashboard.html?view=projects"><span aria-hidden="true"><i class="fa-solid fa-images"></i></span><strong>Showcase your work</strong><small>Add projects and manage what visitors can see.</small></a>
+              <a class="overview-action" href="./member-dashboard.html?view=settings"><span aria-hidden="true"><i class="fa-solid fa-camera"></i></span><strong>Photo & privacy</strong><small>Update your photo and public photo preference.</small></a>
+            </div>
+          </section>
+          <form id="profileForm" class="member-card" hidden>
+            <h2>Professional profile</h2>
+            <p>This information powers your Jexolyt member profile.</p>
+            <div class="member-fields">
+              <div class="member-field"><label for="profileName">Full name</label><input id="profileName" maxlength="100" required></div>
+              <div class="member-field"><label for="profileUsername">Profile username</label><input id="profileUsername" minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" readonly required></div>
+              <div class="member-field"><label for="profileTitle">Professional title</label><input id="profileTitle" maxlength="100" placeholder="e.g. Full-stack developer"></div>
+              <div class="member-field"><label for="profileCategory">Primary category</label><select id="profileCategory" required><option value="">Loading categories…</option></select></div>
+              <div class="member-field wide"><label for="profileSkills">Skills (comma separated)</label><input id="profileSkills" maxlength="1000" placeholder="React, Figma, Node.js"></div>
+              <div class="member-field"><label for="profileExperience">Experience level</label><select id="profileExperience"><option value="">Select experience</option><option>Entry</option><option>Intermediate</option><option>Senior</option><option>Expert</option></select></div>
+              <div class="member-field"><label for="profilePortfolio">Portfolio website</label><input id="profilePortfolio" type="url" maxlength="500" placeholder="https://example.com"></div>
+              <div class="member-field wide"><label for="profileBio">About you</label><textarea id="profileBio" maxlength="2000" placeholder="Tell people what you do and what you care about."></textarea></div>
+              <div class="member-field wide"><label for="profileSocial">Social links (one URL per line)</label><textarea id="profileSocial" maxlength="3000" placeholder="https://github.com/username&#10;https://linkedin.com/in/username"></textarea></div>
+              <div class="member-field wide"><label for="profileEducation">Education (one entry per line)</label><textarea id="profileEducation" maxlength="2400" placeholder="B.Sc. Computer Science | Example University | 2024"></textarea></div>
+              <div class="member-field wide"><label for="profileCertifications">Certifications (one entry per line)</label><textarea id="profileCertifications" maxlength="2400" placeholder="Google UX Design | Google | 2025"></textarea></div>
+            </div>
+            <div class="member-checks">
+              <label><input type="checkbox" id="visibilityProfile"> Show profile publicly</label>
+              <label><input type="checkbox" id="visibilitySkills" checked> Show skills</label>
+              <label><input type="checkbox" id="visibilitySocial" checked> Show social links</label>
+              <label><input type="checkbox" id="visibilityProjects" checked> Show public projects</label>
+              <label><input type="checkbox" id="visibilityEducation" checked> Show education</label>
+              <label><input type="checkbox" id="visibilityCertifications" checked> Show certifications</label>
+            </div>
+            <button class="member-save" id="profileSave" type="submit">Save profile</button>
+            <div class="member-message" id="profileMessage" role="status"></div>
+          </form>
+
+          <section id="projectSection" class="member-card" hidden>
+            <h2>My projects</h2>
+            <p>Add work you want to showcase. Project ownership is restricted to your account.</p>
+            <form id="projectForm">
+              <input id="editingProjectId" type="hidden">
+              <div class="member-fields">
+                <div class="member-field"><label for="projectTitle">Project title</label><input id="projectTitle" maxlength="120" required></div>
+                <div class="member-field"><label for="projectStatus">Status</label><select id="projectStatus"><option value="planning">Planning</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="on_hold">On hold</option></select></div>
+                <div class="member-field"><label for="projectVisibility">Visibility</label><select id="projectVisibility"><option value="private">Private</option><option value="public">Public portfolio</option></select></div>
+                <div class="member-field wide"><label for="projectDescription">Short description</label><textarea id="projectDescription" maxlength="300" required></textarea></div>
+                <div class="member-field"><label for="projectTechnologies">Technologies (comma separated)</label><input id="projectTechnologies" maxlength="1000"></div>
+                <div class="member-field"><label for="projectLinks">Project links (one URL per line)</label><textarea id="projectLinks" maxlength="3000" placeholder="https://github.com/username/project"></textarea></div>
+                <div class="member-field wide"><label for="projectCover">Cover image (JPG, PNG, or WebP, max 5 MB)</label><input id="projectCover" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              </div>
+              <button class="project-add" id="projectAdd" type="submit">Add project</button>
+              <div class="member-message" id="projectMessage" role="status"></div>
+            </form>
+            <div id="projectList" class="member-project-list" style="margin-top:18px"></div>
+          </section>
+        </section>
+
+        <aside class="workspace-aside">
+          <section class="member-card profile-summary" id="profileSummary">
+            <h2>Account overview</h2>
+            <p class="member-email" id="memberEmail"></p>
+            <div class="profile-detail"><span>Professional category</span><strong id="memberCategory"></strong></div>
+            <div class="profile-detail"><span>Username</span><strong id="summaryUsername"></strong></div>
+            <a class="public-link" id="publicProfileLink" hidden>Preview public profile →</a>
+          </section>
+          <section id="photoSection" class="member-card" hidden>
+            <h2>Profile photo & privacy</h2>
+            <p>Upload a JPG, PNG, or WebP image up to 5 MB.</p>
+            <div class="member-field"><label for="profilePhoto">Choose image</label><input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp"></div>
+            <div class="member-checks"><label><input type="checkbox" id="visibilityPhoto" checked> Show photo publicly</label></div>
+            <button type="button" class="member-save" id="photoUpload">Upload photo</button>
+            <button type="button" class="project-add" id="photoRemove">Remove photo</button>
+            <div class="member-message" id="photoMessage" role="status"></div>
+          </section>
+          <section class="member-card" id="networkCard">
+            <h2>Grow your network</h2>
+            <p>Discover other Jexolyt professionals and explore what the community is building.</p>
+            <a href="./professionals.html" class="public-link">Explore professionals →</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { auth, db, storage, OWNER_EMAILS } from '../js/firebase-config.js';
+    import { parseExternalLink } from '../js/external-links.mjs';
+    import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import {
+      collection, deleteDoc, doc, getDoc, getDocs, orderBy,
+      query, serverTimestamp, setDoc, updateDoc, where, writeBatch
+    } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+    import {
+      deleteObject, getDownloadURL, ref, uploadBytesResumable
+    } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
+
+    const loading = document.getElementById('memberLoading');
+    const app = document.getElementById('memberApp');
+    let user;
+    let member;
+    let categories = [];
+    let unsubscribeProjects;
+    let saveInProgress = false;
+    const workspaceViews = {
+      overview: 'Your dashboard',
+      profile: 'Your profile',
+      projects: 'Your projects',
+      settings: 'Photo & privacy'
+    };
+
+    function applyWorkspaceView() {
+      const requestedView = new URLSearchParams(window.location.search).get('view');
+      const view = Object.hasOwn(workspaceViews, requestedView) ? requestedView : 'overview';
+      document.title = `${workspaceViews[view]} — Jexolyt`;
+      document.getElementById('workspaceTitle').textContent = workspaceViews[view];
+      document.getElementById('welcomeHero').hidden = view !== 'overview';
+      document.getElementById('memberStats').hidden = view !== 'overview';
+      document.getElementById('workspaceOverview').hidden = view !== 'overview';
+      document.getElementById('profileForm').hidden = view !== 'profile';
+      document.getElementById('projectSection').hidden = view !== 'projects';
+      document.getElementById('photoSection').hidden = view !== 'settings';
+      document.getElementById('networkCard').hidden = view !== 'overview';
+      document.getElementById('approvalNotice').style.display =
+        view === 'overview' && member.accountStatus !== 'approved' ? 'block' : 'none';
+
+      document.querySelectorAll('.workspace-nav a[data-view]').forEach(link => {
+        const isCurrent = link.dataset.view === view;
+        link.classList.toggle('active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    const workspaceNav = document.getElementById('workspaceNav');
+    const workspaceMenuToggle = document.getElementById('workspaceMenuToggle');
+    function closeWorkspaceMenu() {
+      workspaceNav.classList.remove('is-open');
+      workspaceMenuToggle.setAttribute('aria-expanded', 'false');
+    }
+    workspaceMenuToggle.addEventListener('click', () => {
+      const isOpen = workspaceMenuToggle.getAttribute('aria-expanded') === 'true';
+      workspaceMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+      workspaceNav.classList.toggle('is-open', !isOpen);
+    });
+    workspaceNav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeWorkspaceMenu));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeWorkspaceMenu();
+    });
+
+    function safeHttpUrl(value) {
+      return parseExternalLink(value)?.url || null;
+    }
+
+    function parseLinks(text) {
+      return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(value => {
+        const link = parseExternalLink(value);
+        if (!link) throw new Error(`Not a valid HTTP/HTTPS link: ${value}`);
+        return link;
+      });
+    }
+
+    function parseList(text, max = 30) {
+      return [...new Set(text.split(',').map(value => value.trim()).filter(Boolean))].slice(0, max);
+    }
+
+    function parseLineList(text, max = 12) {
+      return [...new Set(text.split(/\r?\n/).map(value => value.trim()).filter(Boolean))]
+        .map(value => value.slice(0, 200))
+        .slice(0, max);
+    }
+
+    function storageErrorMessage(error) {
+      if (error.code === 'storage/bucket-not-found') {
+        return 'Firebase Storage is not set up for this project yet. The site owner must create a Storage bucket in Firebase Console → Build → Storage, then deploy storage.rules.';
+      }
+      if (error.code === 'storage/unauthorized') {
+        return 'Storage denied this upload. Confirm the bucket exists, this account is approved, and the latest Storage rules are deployed.';
+      }
+      if (error.code === 'app/upload-timeout') {
+        return 'Upload timed out. Check your connection and confirm Firebase Storage is initialized, then try again.';
+      }
+      if (error.code === 'storage/retry-limit-exceeded' || error.code === 'storage/network-request-failed') {
+        return 'Upload could not reach Firebase Storage. Check your connection and Firebase Storage bucket setup, then try again.';
+      }
+      return error.message || 'An unexpected Storage error occurred.';
+    }
+
+    function uploadFileWithProgress(storagePath, file, message, label) {
+      const task = uploadBytesResumable(ref(storage, storagePath), file, {
+        contentType: file.type,
+        customMetadata: { uid: user.uid }
+      });
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (callback, value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          callback(value);
+        };
+        const timeout = setTimeout(() => {
+          const error = new Error('The upload did not finish within 90 seconds.');
+          error.code = 'app/upload-timeout';
+          finish(reject, error);
+          task.cancel();
+        }, 90000);
+
+        task.on('state_changed', snapshot => {
+          const percent = Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100);
+          message.textContent = `${label} ${percent}%…`;
+        }, error => finish(reject, error), async () => {
+          try {
+            finish(resolve, await getDownloadURL(task.snapshot.ref));
+          } catch (error) {
+            finish(reject, error);
+          }
+        });
+      });
+    }
+
+    async function loadCategories() {
+      const snapshot = await getDocs(query(collection(db, 'categories'), where('isActive', '==', true)));
+      categories = snapshot.docs.map(item => item.data()).filter(category => category.isActive)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const select = document.getElementById('profileCategory');
+      select.replaceChildren(new Option('Select a category', ''));
+      categories.forEach(category => select.add(new Option(category.name, category.slug)));
+    }
+
+    function populateProfile() {
+      document.getElementById('profileName').value = member.name || '';
+      document.getElementById('profileUsername').value = member.username || '';
+      document.getElementById('profileTitle').value = member.professionalTitle || '';
+      document.getElementById('profileCategory').value = member.primaryCategory || '';
+      document.getElementById('profileSkills').value = (member.skills || []).join(', ');
+      document.getElementById('profileExperience').value = member.experience || '';
+      document.getElementById('profilePortfolio').value = member.portfolioUrl || '';
+      document.getElementById('profileBio').value = member.bio || '';
+      document.getElementById('profileSocial').value = (member.socialLinks || []).map(link => link.url).join('\n');
+      document.getElementById('profileEducation').value = (member.education || []).join('\n');
+      document.getElementById('profileCertifications').value = (member.certifications || []).join('\n');
+      document.getElementById('visibilityProfile').checked = Boolean(member.visibility?.profile);
+      document.getElementById('visibilityPhoto').checked = member.visibility?.photo !== false;
+      document.getElementById('visibilitySkills').checked = member.visibility?.skills !== false;
+      document.getElementById('visibilitySocial').checked = member.visibility?.socialLinks !== false;
+      document.getElementById('visibilityProjects').checked = member.visibility?.projects !== false;
+      document.getElementById('visibilityEducation').checked = member.visibility?.education !== false;
+      document.getElementById('visibilityCertifications').checked = member.visibility?.certifications !== false;
+      document.getElementById('memberEmail').textContent = user.email || '';
+      document.getElementById('sidebarMemberEmail').textContent = user.email || '';
+      document.getElementById('sidebarMemberName').textContent = member.name || 'Jexolyt member';
+      document.getElementById('welcomeName').textContent = (member.name || 'Jexolyt member').split(/\s+/)[0];
+      document.getElementById('heroMemberName').textContent = member.name || 'Jexolyt member';
+      document.getElementById('summaryUsername').textContent = member.username ? `@${member.username}` : '—';
+      document.getElementById('memberStatus').textContent = member.accountStatus || 'pending';
+      document.getElementById('statMemberStatus').textContent = member.accountStatus || 'pending';
+      document.getElementById('statCertifications').textContent = (member.certifications || []).length;
+      document.getElementById('memberCategory').textContent = categories.find(item => item.slug === member.primaryCategory)?.name || 'Choose a professional category';
+      document.getElementById('heroMemberCategory').textContent = categories.find(item => item.slug === member.primaryCategory)?.name || 'Jexolyt member';
+      const photoPreview = document.getElementById('photoPreview');
+      if (member.profileImageUrl) {
+        photoPreview.src = member.profileImageUrl;
+        photoPreview.hidden = false;
+        document.getElementById('photoInitial').hidden = true;
+      } else {
+        photoPreview.removeAttribute('src');
+        photoPreview.hidden = true;
+        document.getElementById('photoInitial').hidden = false;
+        document.getElementById('photoInitial').textContent = (member.name || 'J').trim().charAt(0).toUpperCase();
+      }
+      if (member.primaryCategory) {
+        const category = categories.find(item => item.slug === member.primaryCategory);
+        if (category?.theme) {
+          document.documentElement.style.setProperty('--member-accent', category.theme.primary);
+        }
+      }
+      const publicLink = document.getElementById('publicProfileLink');
+      if (member.visibility?.profile && member.accountStatus === 'approved') {
+        publicLink.href = `./member-profile.html?uid=${encodeURIComponent(user.uid)}`;
+        publicLink.hidden = false;
+      } else {
+        publicLink.hidden = true;
+      }
+    }
+
+    function renderProjects(projects) {
+      const list = document.getElementById('projectList');
+      list.replaceChildren();
+      document.getElementById('statProjects').textContent = projects.length;
+      document.getElementById('statLiveProjects').textContent =
+        projects.filter(project => project.publishState === 'public').length;
+      if (!projects.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'No projects added yet.';
+        list.append(empty);
+        return;
+      }
+      projects.forEach(project => {
+        const card = document.createElement('article');
+        card.className = 'member-project';
+        const remove = document.createElement('button');
+        remove.className = 'project-delete';
+        remove.type = 'button';
+        remove.textContent = 'Delete';
+        remove.addEventListener('click', async () => {
+          if (!confirm(`Delete "${project.title}"?`)) return;
+          try {
+            await deleteDoc(doc(db, 'members', user.uid, 'projects', project.id));
+            if (project.coverImagePath) {
+              try {
+                await deleteObject(ref(storage, project.coverImagePath));
+              } catch (error) {
+                console.error('Project cover cleanup failed:', error);
+                document.getElementById('projectMessage').textContent =
+                  `Project deleted, but its cover file could not be removed: ${error.message}`;
+              }
+            }
+          } catch (error) {
+            document.getElementById('projectMessage').textContent = `Could not delete project: ${error.message}`;
+          }
+        });
+        const visibilityButton = document.createElement('button');
+        visibilityButton.className = 'project-delete';
+        visibilityButton.style.marginRight = '12px';
+        visibilityButton.type = 'button';
+        const canPublishProjects = member.visibility?.profile && member.visibility?.projects;
+        visibilityButton.textContent = project.publishState === 'public'
+          ? 'Make private'
+          : canPublishProjects ? 'Publish' : 'Hidden by profile privacy';
+        visibilityButton.disabled = project.publishState !== 'public' && !canPublishProjects;
+        visibilityButton.addEventListener('click', async () => {
+          const shouldPublish = project.publishState !== 'public';
+          if (shouldPublish && (!member.visibility?.profile || !member.visibility?.projects)) {
+            document.getElementById('projectMessage').textContent =
+              'Enable public profile and project visibility before publishing projects.';
+            return;
+          }
+          try {
+            await updateDoc(doc(db, 'members', user.uid, 'projects', project.id), {
+              visibility: shouldPublish ? 'public' : 'private',
+              publishState: shouldPublish ? 'public' : 'private',
+              updatedAt: serverTimestamp()
+            });
+            watchProjects();
+          } catch (error) {
+            document.getElementById('projectMessage').textContent = `Could not change project visibility: ${error.message}`;
+          }
+        });
+        const editButton = document.createElement('button');
+        editButton.className = 'project-delete';
+        editButton.style.marginRight = '12px';
+        editButton.type = 'button';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => {
+          document.getElementById('editingProjectId').value = project.id;
+          document.getElementById('projectTitle').value = project.title || '';
+          document.getElementById('projectDescription').value = project.shortDescription || '';
+          document.getElementById('projectStatus').value = project.status || 'planning';
+          document.getElementById('projectVisibility').value = project.visibility || 'private';
+          document.getElementById('projectTechnologies').value = (project.technologies || []).join(', ');
+          document.getElementById('projectLinks').value = (project.links || []).map(link => link.url).join('\n');
+          document.getElementById('projectCover').value = '';
+          document.getElementById('projectAdd').textContent = 'Save project changes';
+          document.getElementById('projectForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        const title = document.createElement('h3');
+        title.textContent = project.title;
+        if (project.coverImage) {
+          const image = document.createElement('img');
+          image.className = 'member-project-image';
+          image.src = project.coverImage;
+          image.alt = `${project.title} project cover`;
+          image.loading = 'lazy';
+          card.append(image);
+        }
+        const description = document.createElement('p');
+        description.textContent = project.shortDescription || '';
+        const links = document.createElement('div');
+        links.className = 'project-links';
+        (project.links || []).forEach(link => {
+          const href = safeHttpUrl(link.url);
+          if (!href) return;
+          const anchor = document.createElement('a');
+          anchor.href = href;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          anchor.append(
+            document.createTextNode(`${link.label || parseExternalLink(href)?.label || 'Open link'} `)
+          );
+          const externalIcon = document.createElement('i');
+          externalIcon.className = 'fa-solid fa-arrow-up-right-from-square';
+          externalIcon.setAttribute('aria-hidden', 'true');
+          anchor.append(externalIcon);
+          links.append(anchor);
+        });
+        card.append(remove, editButton, visibilityButton, title, description, links);
+        list.append(card);
+      });
+    }
+
+    function watchProjects() {
+      if (unsubscribeProjects) unsubscribeProjects();
+      const projectsQuery = query(
+        collection(db, 'members', user.uid, 'projects'),
+        orderBy('updatedAt', 'desc')
+      );
+      getDocs(projectsQuery).then(snapshot => {
+        renderProjects(snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
+      }).catch(error => {
+        document.getElementById('projectMessage').textContent = `Could not load projects: ${error.message}`;
+      });
+    }
+
+    async function syncProjectPublication(shouldPublish) {
+      const snapshot = await getDocs(collection(db, 'members', user.uid, 'projects'));
+      const changes = snapshot.docs.filter(projectDoc => {
+        const project = projectDoc.data();
+        const publishState = shouldPublish && project.visibility === 'public' ? 'public' : 'private';
+        return project.publishState !== publishState;
+      });
+      for (let offset = 0; offset < changes.length; offset += 450) {
+        const batch = writeBatch(db);
+        changes.slice(offset, offset + 450).forEach(projectDoc => {
+          const project = projectDoc.data();
+          batch.update(projectDoc.ref, {
+            publishState: shouldPublish && project.visibility === 'public' ? 'public' : 'private',
+            updatedAt: serverTimestamp()
+          });
+        });
+        await batch.commit();
+      }
+    }
+
+    onAuthStateChanged(auth, async currentUser => {
+      if (!currentUser) {
+        window.location.href = './login.html';
+        return;
+      }
+      user = currentUser;
+      if (OWNER_EMAILS.some(email => email.toLowerCase() === user.email?.toLowerCase())) {
+        window.location.href = './dashboard.html';
+        return;
+      }
+      try {
+        const staffSnapshot = user.email
+          ? await getDoc(doc(db, 'team', user.email.toLowerCase()))
+          : null;
+        if (staffSnapshot?.exists() && staffSnapshot.data().active !== false) {
+          window.location.replace('./staff-dashboard.html');
+          return;
+        }
+        const memberSnapshot = await getDoc(doc(db, 'members', user.uid));
+        if (!memberSnapshot.exists()) {
+          loading.textContent = 'Your member profile is not set up yet. Please register for the Jexolyt network.';
+          return;
+        }
+        member = memberSnapshot.data();
+        applyWorkspaceView();
+        await loadCategories();
+        populateProfile();
+        watchProjects();
+        loading.hidden = true;
+        app.hidden = false;
+      } catch (error) {
+        loading.textContent = `Could not load your profile: ${error.message}`;
+      }
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (saveInProgress) return;
+      saveInProgress = true;
+      const button = document.getElementById('profileSave');
+      const message = document.getElementById('profileMessage');
+      button.disabled = true;
+      message.textContent = '';
+      let projectSyncError = '';
+      try {
+        const username = document.getElementById('profileUsername').value.trim().toLowerCase();
+        if (username !== member.username) throw new Error('Username cannot be changed after registration.');
+        const socialLinks = parseLinks(document.getElementById('profileSocial').value)
+          .map(link => ({ label: link.label, url: link.url }));
+        const primaryCategory = document.getElementById('profileCategory').value;
+        const visibility = {
+          profile: document.getElementById('visibilityProfile').checked,
+            photo: document.getElementById('visibilityPhoto').checked,
+          skills: document.getElementById('visibilitySkills').checked,
+          socialLinks: document.getElementById('visibilitySocial').checked,
+          projects: document.getElementById('visibilityProjects').checked,
+          education: document.getElementById('visibilityEducation').checked,
+          certifications: document.getElementById('visibilityCertifications').checked,
+          experience: true,
+          contact: false
+        };
+        const values = {
+          name: document.getElementById('profileName').value.trim(),
+          professionalTitle: document.getElementById('profileTitle').value.trim(),
+          primaryCategory,
+          skills: parseList(document.getElementById('profileSkills').value, 40),
+          education: parseLineList(document.getElementById('profileEducation').value),
+          certifications: parseLineList(document.getElementById('profileCertifications').value),
+          experience: document.getElementById('profileExperience').value,
+          portfolioUrl: safeHttpUrl(document.getElementById('profilePortfolio').value.trim()) || '',
+          bio: document.getElementById('profileBio').value.trim(),
+          socialLinks,
+          visibility,
+          updatedAt: serverTimestamp()
+        };
+        const shouldPublishProjects = member.accountStatus === 'approved'
+          && visibility.profile && visibility.projects;
+        if (member.accountStatus === 'approved' && !shouldPublishProjects) {
+          await syncProjectPublication(false);
+        }
+        const memberRef = doc(db, 'members', user.uid);
+        const profileBatch = writeBatch(db);
+        profileBatch.update(memberRef, values);
+        if (member.accountStatus === 'approved') {
+          const selectedCategory = categories.find(category => category.slug === primaryCategory);
+          profileBatch.set(doc(db, 'publicProfiles', user.uid), {
+            uid: user.uid,
+            username: member.username,
+            name: values.name,
+            professionalTitle: values.professionalTitle,
+            bio: values.bio,
+            primaryCategory,
+            skills: visibility.skills ? values.skills : [],
+            education: visibility.education ? values.education : [],
+            certifications: visibility.certifications ? values.certifications : [],
+            socialLinks: visibility.socialLinks ? socialLinks : [],
+            portfolioUrl: visibility.profile ? values.portfolioUrl : '',
+            profileImageUrl: visibility.photo ? member.profileImageUrl || '' : '',
+            isPublic: visibility.profile,
+            showSkills: visibility.skills,
+            showSocialLinks: visibility.socialLinks,
+            showProjects: visibility.projects,
+            showEducation: visibility.education,
+            showCertifications: visibility.certifications,
+            showPhoto: visibility.photo,
+            featured: member.featured === true,
+            publishState: visibility.profile ? 'public' : 'private',
+            updatedAt: serverTimestamp()
+          });
+          member.categoryLabel = selectedCategory?.name || '';
+        }
+        await profileBatch.commit();
+        member = { ...member, ...values };
+        if (shouldPublishProjects) {
+          try {
+            await syncProjectPublication(true);
+          } catch (error) {
+            console.error('Public project visibility sync failed:', error);
+            projectSyncError = error.message;
+          }
+        }
+        populateProfile();
+        watchProjects();
+        message.textContent = projectSyncError
+          ? `Profile saved, but public projects could not be updated: ${projectSyncError}`
+          : member.accountStatus === 'approved'
+          ? 'Profile saved.'
+          : 'Profile saved. Public publishing will be available after approval.';
+      } catch (error) {
+        message.textContent = `Could not save your profile: ${error.message}`;
+      } finally {
+        saveInProgress = false;
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('photoUpload').addEventListener('click', async event => {
+      const file = document.getElementById('profilePhoto').files[0];
+      const message = document.getElementById('photoMessage');
+      const button = event.currentTarget;
+      if (!file) {
+        message.textContent = 'Choose a profile photo first.';
+        return;
+      }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        message.textContent = 'Choose a JPG, PNG, or WebP image smaller than 5 MB.';
+        return;
+      }
+      if (member.accountStatus !== 'approved') {
+        message.textContent = 'Profile-photo uploads are available after admin approval.';
+        return;
+      }
+      button.disabled = true;
+      message.textContent = 'Uploading 0%…';
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      const storagePath = `member-photos/${user.uid}/${Date.now()}.${extension}`;
+      const oldPath = member.profileImagePath;
+      try {
+        const downloadUrl = await uploadFileWithProgress(storagePath, file, message, 'Uploading photo');
+        await updateDoc(doc(db, 'members', user.uid), {
+          profileImageUrl: downloadUrl,
+          profileImagePath: storagePath,
+          updatedAt: serverTimestamp()
+        });
+        member.profileImageUrl = downloadUrl;
+        member.profileImagePath = storagePath;
+        populateProfile();
+        if (member.accountStatus === 'approved' && member.visibility?.profile) {
+          await updateDoc(doc(db, 'publicProfiles', user.uid), {
+            profileImageUrl: member.visibility.photo ? downloadUrl : '',
+            showPhoto: member.visibility.photo !== false,
+            updatedAt: serverTimestamp()
+          });
+        }
+        if (oldPath && oldPath !== storagePath) {
+          try {
+            await deleteObject(ref(storage, oldPath));
+          } catch (error) {
+            console.error('Previous profile photo cleanup failed:', error);
+          }
+        }
+        message.textContent = 'Profile photo updated.';
+      } catch (error) {
+        console.error('Profile photo upload failed:', error);
+        message.textContent = `Could not upload photo: ${storageErrorMessage(error)}`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('photoRemove').addEventListener('click', async () => {
+      const message = document.getElementById('photoMessage');
+      if (!member.profileImagePath) {
+        message.textContent = 'There is no uploaded profile photo to remove.';
+        return;
+      }
+      try {
+        const oldPath = member.profileImagePath;
+        await updateDoc(doc(db, 'members', user.uid), {
+          profileImageUrl: '',
+          profileImagePath: '',
+          updatedAt: serverTimestamp()
+        });
+        member.profileImageUrl = '';
+        member.profileImagePath = '';
+        populateProfile();
+        if (member.accountStatus === 'approved' && member.visibility?.profile) {
+          await updateDoc(doc(db, 'publicProfiles', user.uid), {
+            profileImageUrl: '',
+            updatedAt: serverTimestamp()
+          });
+        }
+        try {
+          await deleteObject(ref(storage, oldPath));
+        } catch (error) {
+          console.error('Profile photo file cleanup failed:', error);
+          message.textContent = `Photo is no longer shown, but its storage file could not be removed: ${error.message}`;
+          return;
+        }
+        message.textContent = 'Profile photo removed.';
+      } catch (error) {
+        console.error('Profile photo removal failed:', error);
+        message.textContent = `Could not remove photo: ${error.message}`;
+      }
+    });
+
+    document.getElementById('projectForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('projectAdd');
+      const message = document.getElementById('projectMessage');
+      if (member.accountStatus !== 'approved') {
+        message.textContent = 'Project management is available after admin approval.';
+        return;
+      }
+      const editingProjectId = document.getElementById('editingProjectId').value;
+      const coverFile = document.getElementById('projectCover').files[0];
+      button.disabled = true;
+      message.textContent = '';
+      let newlyUploadedPath = '';
+      try {
+        if (coverFile && (!['image/jpeg', 'image/png', 'image/webp'].includes(coverFile.type)
+          || coverFile.size > 5 * 1024 * 1024)) {
+          throw new Error('Choose a JPG, PNG, or WebP image smaller than 5 MB.');
+        }
+        const links = parseLinks(document.getElementById('projectLinks').value);
+        const projectRef = editingProjectId
+          ? doc(db, 'members', user.uid, 'projects', editingProjectId)
+          : doc(collection(db, 'members', user.uid, 'projects'));
+        const existingProject = editingProjectId ? await getDoc(projectRef) : null;
+        if (editingProjectId && !existingProject.exists()) {
+          throw new Error('This project no longer exists. Refresh the page and try again.');
+        }
+        let coverImage = existingProject?.data()?.coverImage || '';
+        let coverImagePath = existingProject?.data()?.coverImagePath || '';
+        if (coverFile) {
+          const extension = coverFile.type === 'image/jpeg' ? 'jpg' : coverFile.type.split('/')[1];
+          coverImagePath = `member-projects/${user.uid}/${projectRef.id}/${Date.now()}.${extension}`;
+          newlyUploadedPath = coverImagePath;
+          coverImage = await uploadFileWithProgress(coverImagePath, coverFile, message, 'Uploading cover');
+        }
+        const project = {
+          title: document.getElementById('projectTitle').value.trim(),
+          shortDescription: document.getElementById('projectDescription').value.trim(),
+          description: '',
+          coverImage,
+          coverImagePath,
+          category: member.primaryCategory || '',
+          technologies: parseList(document.getElementById('projectTechnologies').value),
+          tools: [],
+          skillsUsed: [],
+          status: document.getElementById('projectStatus').value,
+          startedAt: null,
+          completedAt: null,
+          links,
+          visibility: document.getElementById('projectVisibility').value,
+          publishState: document.getElementById('projectVisibility').value === 'public'
+            && member.visibility?.profile && member.visibility?.projects ? 'public' : 'private',
+          featured: false,
+          sortOrder: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        if (editingProjectId) {
+          delete project.createdAt;
+          await updateDoc(projectRef, project);
+        } else {
+          await setDoc(projectRef, project);
+        }
+        newlyUploadedPath = '';
+        const oldCoverPath = existingProject?.data()?.coverImagePath;
+        if (oldCoverPath && oldCoverPath !== coverImagePath) {
+          try {
+            await deleteObject(ref(storage, oldCoverPath));
+          } catch (error) {
+            console.error('Previous project cover cleanup failed:', error);
+            message.textContent = `Project saved, but the previous cover file could not be removed: ${error.message}`;
+          }
+        }
+        event.currentTarget.reset();
+        button.textContent = 'Add project';
+        message.textContent = editingProjectId ? 'Project updated.' : 'Project added.';
+        watchProjects();
+      } catch (error) {
+        console.error('Project save failed:', error);
+        message.textContent = `Could not add project: ${error.code?.startsWith('storage/') || error.code === 'app/upload-timeout'
+          ? storageErrorMessage(error)
+          : error.message}`;
+        if (newlyUploadedPath) {
+          try {
+            await deleteObject(ref(storage, newlyUploadedPath));
+          } catch (cleanupError) {
+            console.error('Unattached project cover cleanup failed:', cleanupError);
+            message.textContent += ` The uploaded cover also could not be cleaned up: ${cleanupError.message}`;
+          }
+        }
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('memberSignOut').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        window.location.href = './login.html';
+      } catch (error) {
+        console.error('Member sign-out failed:', error);
+        document.getElementById('profileMessage').textContent = `Could not sign out: ${error.message}`;
+      }
+    });
+
+  </script>
+</body>
+</html>

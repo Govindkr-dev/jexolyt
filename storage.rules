@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn()
+        && request.auth.token.email in [
+          'govindsh.dev@gmail.com',
+          'Gkraja82110@gmail.com',
+          'gkraja82110@gmail.com'
+        ];
+    }
+
+    function approvedMember(uid) {
+      return firestore.get(/databases/(default)/documents/members/$(uid)).data.accountStatus == 'approved';
+    }
+
+    match /member-photos/{uid}/{fileName} {
+      allow read: if isOwner() || signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && approvedMember(uid)
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if signedIn() && request.auth.uid == uid || isOwner();
+    }
+
+    match /member-projects/{uid}/{projectId}/{fileName} {
+      allow read: if isOwner() || signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && approvedMember(uid)
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if signedIn() && request.auth.uid == uid || isOwner();
+    }
+  }
+}

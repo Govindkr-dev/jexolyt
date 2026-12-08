@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Manage your JEXOLYT client account.">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>My Client Account | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .client-account-page { min-height:calc(100vh - 104px); padding:138px 20px 56px; background:radial-gradient(ellipse at 85% 4%,rgba(49,87,232,.08),transparent 36%),#fffaf9; }
+    .client-account-shell { width:min(1050px,100%); margin:0 auto; }
+    .client-account-heading { margin-bottom:24px; }
+    .client-account-heading .section-label { color:#7952E8; }
+    .client-account-heading h1 { margin:0 0 8px; color:#172554; font-size:clamp(2rem,4vw,2.7rem); }
+    .client-account-heading p { max-width:620px; color:#64748B; line-height:1.6; }
+    .client-account-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .client-account-card { min-width:0; padding:24px; border:1px solid rgba(121,82,232,.14); border-radius:17px; background:#fff; box-shadow:0 12px 32px rgba(23,37,84,.055); }
+    .client-account-card h2 { margin:0 0 8px; color:#172554; font-size:1.15rem; }
+    .client-account-card p { color:#64748B; line-height:1.55; }
+    .client-account-value { margin-top:14px; padding:13px 15px; border-radius:11px; background:#F4F3FF; color:#172554; font-size:.88rem; line-height:1.55; }
+    .client-account-card button[disabled] { opacity:.62; cursor:not-allowed; }
+    .client-account-error { margin-top:14px; color:#a51e2c; line-height:1.5; }
+    .client-orders { margin:22px 0; }
+    .client-order-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .client-order-form .wide { grid-column:1/-1; }
+    .client-order-field { display:flex; flex-direction:column; gap:7px; color:#51474b; font-size:.86rem; font-weight:600; }
+    .client-order-field input,.client-order-field select,.client-order-field textarea { width:100%; min-height:42px; padding:10px 12px; border:1px solid #e8dadd; border-radius:9px; background:#fff; color:#32272a; font:inherit; font-weight:400; }
+    .client-order-field textarea { min-height:100px; resize:vertical; }
+    .client-order-form button { justify-self:start; }
+    .client-order-options { display:grid; gap:7px; padding:10px; border:1px solid #f0e2e4; border-radius:9px; }
+    .client-order-options label { display:flex; gap:8px; align-items:flex-start; color:#64748B; font-size:.84rem; font-weight:400; }
+    .client-order-options input { margin-top:3px; accent-color:#3157E8; }
+    .client-order-list { display:grid; gap:14px; margin-top:18px; }
+    .client-order-card { padding:18px; border:1px solid rgba(121,82,232,.14); border-radius:14px; background:#fff; }
+    .client-order-heading { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .client-order-heading h3 { margin:0; color:#172554; font-size:1rem; }
+    .client-order-heading p,.client-order-copy { color:#64748B; font-size:.88rem; line-height:1.55; overflow-wrap:anywhere; }
+    .client-order-timeline { display:grid; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+    .client-order-timeline li { padding:9px 11px; border-left:3px solid #3157E8; background:#F4F3FF; color:#64748B; font-size:.82rem; }
+    .client-order-form-status { grid-column:1/-1; min-height:1.5em; color:#7952E8; font-size:.9rem; }
+    .client-order-card button { margin-top:10px; }
+    @media(max-width:680px) { .client-account-page { padding:148px 14px 36px; } .client-account-grid { grid-template-columns:1fr; } }
+    @media(max-width:540px) { .client-order-form { grid-template-columns:1fr; } .client-order-form .wide { grid-column:auto; } .client-order-form button { width:100%; } }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+  <main class="page-body client-account-page">
+    <div class="client-account-shell">
+      <header class="client-account-heading">
+        <div class="section-label">Client account</div>
+        <h1>Welcome, <span id="clientAccountName">client</span></h1>
+        <p>Review your service requests and quotations here. A secure payment option will appear only after a final quotation is accepted and payment processing is configured.</p>
+      </header>
+      <section class="client-account-card client-orders" aria-labelledby="clientOrdersTitle">
+        <h2 id="clientOrdersTitle">Request a service</h2>
+        <p>Submit your project details for review. You will not be charged by submitting a request.</p>
+        <form class="client-order-form" id="clientOrderForm">
+          <label class="client-order-field" for="clientOrderService">Service
+            <select id="clientOrderService" required disabled><option value="">Loading services…</option></select>
+          </label>
+          <label class="client-order-field" for="clientOrderPackage">Package
+            <select id="clientOrderPackage" required disabled></select>
+          </label>
+          <fieldset class="client-order-options wide" id="clientOrderFeatures" disabled>
+            <legend>Optional features</legend><p>Select a service to see its available options.</p>
+          </fieldset>
+          <label class="client-order-field wide" for="clientOrderAdditional">Additional JEXOLYT services (optional)
+            <select id="clientOrderAdditional" multiple size="4" disabled aria-describedby="clientOrderAdditionalHelp"></select>
+            <small id="clientOrderAdditionalHelp">Use Ctrl or Command to select more than one service.</small>
+          </label>
+          <label class="client-order-field" for="clientOrderPhone">Mobile number
+            <input id="clientOrderPhone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" pattern="^\+[1-9][0-9]{9,14}$" required>
+          </label>
+          <label class="client-order-field" for="clientOrderDelivery">Delivery preference
+            <select id="clientOrderDelivery"><option value="standard">Standard</option><option value="priority">Priority (confirm availability)</option><option value="flexible">Flexible schedule</option></select>
+          </label>
+          <label class="client-order-field wide" for="clientOrderRequirements">Project requirements
+            <textarea id="clientOrderRequirements" maxlength="5000" placeholder="Describe your goals, desired deliverables, and any important requirements." required></textarea>
+          </label>
+          <button class="btn-primary" id="clientOrderSubmit" type="submit" disabled>Submit project request</button>
+          <p class="client-order-form-status" id="clientOrderStatus" role="status" aria-live="polite"></p>
+        </form>
+        <h2 style="margin-top:24px" id="clientOrderHistoryTitle">My orders & quotations</h2>
+        <div class="client-order-list" id="clientOrderList" aria-live="polite"><p>Loading your orders…</p></div>
+      </section>
+      <div class="client-account-grid">
+        <section class="client-account-card">
+          <h2>Account details</h2>
+          <p>These details identify your client sign-in.</p>
+          <div class="client-account-value"><strong>Email</strong><br><span id="clientAccountEmail">Loading…</span></div>
+        </section>
+        <section class="client-account-card">
+          <h2>Payments</h2>
+          <p>Payments are not collected until a final quote is issued and accepted.</p>
+          <div class="client-account-value">No payment is taken when you submit a request.</div>
+          <button class="btn-primary" type="button" disabled aria-disabled="true">Payment not available</button>
+        </section>
+        <section class="client-account-card">
+          <h2>Payment history</h2>
+          <p>Your invoices and verified transactions will appear here after payment processing is configured.</p>
+          <div class="client-account-value">No payment history is connected yet.</div>
+        </section>
+        <section class="client-account-card">
+          <h2>Downloadable slips</h2>
+          <p>Receipts and payment slips will be available after the secure payment workflow is configured.</p>
+          <div class="client-account-value">No slips are available yet.</div>
+          <button class="btn-outline" type="button" disabled aria-disabled="true">Downloads coming soon</button>
+        </section>
+      </div>
+      <p class="client-account-error" id="clientAccountError" role="status" aria-live="polite"></p>
+      <button class="btn-outline" id="verifyClientEmail" type="button" hidden>Resend verification email</button>
+    </div>
+  </main>
+  <script type="module">
+    import { injectNavbar } from '../js/navbar.js';
+    import { auth, db, OWNER_EMAILS } from '../js/firebase-config.js';
+    import { onAuthStateChanged, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+    injectNavbar('client-account');
+    const apiBase = document.querySelector('meta[name="jexolyt-api-url"]')?.content.trim().replace(/\/+$/, '');
+    const orderForm = document.getElementById('clientOrderForm');
+    const orderStatus = document.getElementById('clientOrderStatus');
+    let activeClientUser = null;
+    let clientServices = [];
+    let idempotencyKey = crypto.randomUUID();
+    const verificationButton = document.getElementById('verifyClientEmail');
+    verificationButton.addEventListener('click', async () => {
+      if (!activeClientUser) return;
+      verificationButton.disabled = true;
+      try {
+        await sendEmailVerification(activeClientUser);
+        document.getElementById('clientAccountError').textContent = 'Verification email sent. Verify your address, then sign in again.';
+      } catch (error) {
+        console.error('Could not send client email verification:', error);
+        document.getElementById('clientAccountError').textContent = 'Could not send a verification email. Please try again later.';
+      } finally {
+        verificationButton.disabled = false;
+      }
+    });
+
+    function appendOption(select, value, label) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+
+    function orderFormatINR(amount) {
+      return `₹${Number(amount || 0).toLocaleString('en-IN')}`;
+    }
+
+    let razorpayCheckoutPromise;
+    function loadRazorpayCheckout() {
+      if (window.Razorpay) return Promise.resolve();
+      if (razorpayCheckoutPromise) return razorpayCheckoutPromise;
+      razorpayCheckoutPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = () => window.Razorpay
+          ? resolve()
+          : reject(new Error('Secure payment checkout could not be initialized.'));
+        script.onerror = () => reject(new Error('Secure payment checkout could not be loaded.'));
+        document.head.append(script);
+      });
+      return razorpayCheckoutPromise;
+    }
+
+    async function clientRequest(path, options = {}) {
+      if (!apiBase || !activeClientUser) throw new Error('Client services are not configured. Please refresh or contact JEXOLYT.');
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${await activeClientUser.getIdToken()}`);
+      if (options.body) headers.set('Content-Type', 'application/json');
+      const response = await fetch(`${apiBase}${path}`, {
+        ...options,
+        headers,
+        credentials: 'omit',
+        cache: 'no-store'
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.message || `Request failed (${response.status}).`);
+      return result;
+    }
+
+    function renderOrderOptions() {
+      const serviceSelect = document.getElementById('clientOrderService');
+      const packageSelect = document.getElementById('clientOrderPackage');
+      const featureFieldset = document.getElementById('clientOrderFeatures');
+      const additionalSelect = document.getElementById('clientOrderAdditional');
+      const previousService = serviceSelect.value;
+      const requestedService = new URLSearchParams(location.search).get('service');
+      serviceSelect.replaceChildren();
+      appendOption(serviceSelect, '', 'Select a service');
+      clientServices.forEach(service => appendOption(serviceSelect, service.id, service.name));
+      serviceSelect.value = clientServices.some(service => service.id === previousService)
+        ? previousService
+        : clientServices.some(service => service.id === requestedService)
+          ? requestedService
+          : clientServices[0]?.id || '';
+      serviceSelect.disabled = clientServices.length === 0;
+      packageSelect.replaceChildren();
+      featureFieldset.replaceChildren();
+      const legend = document.createElement('legend');
+      legend.textContent = 'Optional features';
+      featureFieldset.append(legend);
+      additionalSelect.replaceChildren();
+      const activeService = clientServices.find(service => service.id === serviceSelect.value);
+      if (!activeService) {
+        packageSelect.disabled = true;
+        featureFieldset.disabled = true;
+        additionalSelect.disabled = true;
+        appendOption(packageSelect, '', 'No services available');
+        return;
+      }
+
+      const packages = activeService.packages || {};
+      ['basic', 'standard', 'premium', 'custom'].forEach(id => {
+        const tier = packages[id];
+        const name = id === 'custom' ? 'Custom package' : tier?.name || id;
+        const price = id === 'custom'
+          ? 'Quotation required'
+          : id === 'basic' || tier?.approved && Number.isSafeInteger(tier.price)
+            ? orderFormatINR(id === 'basic' ? activeService.price : tier.price)
+            : 'Quotation required';
+        appendOption(packageSelect, id, `${name} — ${price}`);
+      });
+      packageSelect.disabled = false;
+
+      const addons = Array.isArray(activeService.addons) ? activeService.addons : [];
+      if (!addons.length) {
+        const empty = document.createElement('p');
+        empty.textContent = 'No additional features listed for this service.';
+        featureFieldset.append(empty);
+      }
+      addons.forEach(addon => {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'clientOrderFeature';
+        checkbox.value = addon.id;
+        const priceText = addon.approved && Number.isSafeInteger(addon.price)
+          ? ` — ${orderFormatINR(addon.price)}${addon.billing === 'monthly' ? '/month' : ''}`
+          : ' — final quote required';
+        label.append(checkbox, document.createTextNode(`${addon.name}${priceText}`));
+        featureFieldset.append(label);
+      });
+      featureFieldset.disabled = false;
+
+      clientServices.filter(service => service.id !== activeService.id).forEach(service => {
+        appendOption(additionalSelect, service.id, `${service.name} — starts at ${orderFormatINR(service.price)}${service.billing === 'monthly' ? '/month' : ''}`);
+      });
+      additionalSelect.disabled = false;
+    }
+
+    function renderClientOrders(orders) {
+      const container = document.getElementById('clientOrderList');
+      container.replaceChildren();
+      if (!orders.length) {
+        const empty = document.createElement('p');
+        empty.className = 'client-order-copy';
+        empty.textContent = 'You have not submitted any service requests yet.';
+        container.append(empty);
+        return;
+      }
+      orders.forEach(order => {
+        const card = document.createElement('article');
+        card.className = 'client-order-card';
+        const heading = document.createElement('div');
+        heading.className = 'client-order-heading';
+        const title = document.createElement('div');
+        const headingText = document.createElement('h3');
+        headingText.textContent = `${order.serviceName} · ${order.packageName}`;
+        const orderId = document.createElement('p');
+        orderId.textContent = `${order.orderId} · ${order.status.replaceAll('-', ' ')}`;
+        title.append(headingText, orderId);
+        const total = document.createElement('strong');
+        total.textContent = `Estimate: ${orderFormatINR(order.estimate?.oneTimeTotal)} one-time · ${orderFormatINR(order.estimate?.monthlyTotal)}/month`;
+        heading.append(title, total);
+        card.append(heading);
+
+        const requirements = document.createElement('p');
+        requirements.className = 'client-order-copy';
+        requirements.textContent = order.requirements || 'No additional requirements.';
+        card.append(requirements);
+
+        if (order.status === 'quoted' && order.quotation?.issuedAt) {
+          const quote = document.createElement('div');
+          quote.className = 'client-account-value';
+          const scope = document.createElement('p');
+          scope.textContent = `Approved scope: ${order.quotation.scope}`;
+          const price = document.createElement('p');
+          price.textContent = `Final quotation: ${orderFormatINR(order.quotation.oneTimeTotal)} one-time · ${orderFormatINR(order.quotation.monthlyTotal)}/month`;
+          const terms = document.createElement('p');
+          terms.textContent = `Delivery: ${order.quotation.deliveryDays} days · Revisions: ${order.quotation.revisions} · Support: ${order.quotation.support}`;
+          const paymentTerms = document.createElement('p');
+          paymentTerms.textContent = `Payment terms: ${order.quotation.paymentTerms}`;
+          quote.append(scope, price, terms, paymentTerms);
+          const accept = document.createElement('button');
+          accept.className = 'btn-primary';
+          accept.type = 'button';
+          accept.textContent = 'Accept final quotation';
+          accept.addEventListener('click', async () => {
+            if (!confirm('Accept this final quotation? This records your acceptance; it does not charge you.')) return;
+            accept.disabled = true;
+            try {
+              await clientRequest(`/api/client/orders/${encodeURIComponent(order.orderId)}/accept-quotation`, { method: 'POST' });
+              orderStatus.textContent = 'Quotation accepted. Payment is not yet available; JEXOLYT will contact you about the next step.';
+              try {
+                await loadClientOrders();
+              } catch (refreshError) {
+                console.error('Quotation accepted but the order list could not be refreshed:', refreshError);
+                orderStatus.textContent = 'Your quotation was accepted, but your order list could not be refreshed. Reload the page to confirm the status.';
+              }
+            } catch (error) {
+              orderStatus.textContent = error.message;
+              accept.disabled = false;
+            }
+          });
+          quote.append(accept);
+          card.append(quote);
+        } else if (order.status === 'quote-accepted') {
+          const note = document.createElement('p');
+          note.className = 'client-account-value';
+          note.textContent = order.paymentStatus === 'paid'
+            ? 'Razorpay has confirmed payment capture.'
+            : `Quotation accepted · Payment status: ${order.paymentStatus}.`;
+          card.append(note);
+          if (order.paymentStatus !== 'paid' && order.paymentStatus !== 'refunded' &&
+              Number(order.quotation?.oneTimeTotal) > 0 &&
+              Number(order.quotation?.monthlyTotal) === 0) {
+            const pay = document.createElement('button');
+            pay.className = 'btn-primary';
+            pay.type = 'button';
+            pay.textContent = `Pay ${orderFormatINR(order.quotation.oneTimeTotal)} securely`;
+            pay.addEventListener('click', async () => {
+              pay.disabled = true;
+              orderStatus.textContent = 'Preparing a secure payment session…';
+              try {
+                await loadRazorpayCheckout();
+                const result = await clientRequest(`/api/client/orders/${encodeURIComponent(order.orderId)}/payments`, {
+                  method: 'POST'
+                });
+                const checkout = new window.Razorpay({
+                  key: result.keyId,
+                  amount: result.payment.amountPaise,
+                  currency: result.payment.currency,
+                  name: 'JEXOLYT',
+                  description: `${order.serviceName} · ${order.packageName}`,
+                  order_id: result.payment.razorpayOrderId,
+                  prefill: result.customer,
+                  theme: { color: '#b51f2d' },
+                  handler: async paymentResponse => {
+                    try {
+                      const verification = await clientRequest(`/api/client/orders/${encodeURIComponent(order.orderId)}/payments/verify`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          razorpayOrderId: paymentResponse.razorpay_order_id,
+                          razorpayPaymentId: paymentResponse.razorpay_payment_id,
+                          razorpaySignature: paymentResponse.razorpay_signature
+                        })
+                      });
+                      orderStatus.textContent = verification.message;
+                      await loadClientOrders();
+                    } catch (error) {
+                      orderStatus.textContent = `Payment confirmation could not be verified: ${error.message}. Do not retry until you check the order status or contact JEXOLYT.`;
+                    }
+                  },
+                  modal: {
+                    ondismiss: () => {
+                      orderStatus.textContent = 'Checkout closed. If you completed payment, wait for the verified payment status before retrying.';
+                      pay.disabled = false;
+                    }
+                  }
+                });
+                checkout.on('payment.failed', failure => {
+                  orderStatus.textContent = failure.error?.description || 'Payment was not completed. You may retry after checking your order status.';
+                  pay.disabled = false;
+                });
+                checkout.open();
+              } catch (error) {
+                orderStatus.textContent = error.message;
+                pay.disabled = false;
+              }
+            });
+            card.append(pay);
+          } else if (order.paymentStatus !== 'paid' && Number(order.quotation?.monthlyTotal) > 0) {
+            const note = document.createElement('p');
+            note.className = 'client-order-copy';
+            note.textContent = 'This quotation includes recurring monthly fees. Online recurring payments are not enabled; contact JEXOLYT to confirm an authorized payment schedule.';
+            card.append(note);
+          }
+        }
+
+        const timeline = document.createElement('ol');
+        timeline.className = 'client-order-timeline';
+        (order.timeline || []).forEach(event => {
+          const item = document.createElement('li');
+          const date = event.createdAt ? new Date(event.createdAt).toLocaleString() : '';
+          item.textContent = `${event.status.replaceAll('-', ' ')}${date ? ` · ${date}` : ''} — ${event.note}`;
+          timeline.append(item);
+        });
+        card.append(timeline);
+        container.append(card);
+      });
+    }
+
+    async function loadClientOrders() {
+      const result = await clientRequest('/api/client/orders');
+      renderClientOrders(result.orders || []);
+    }
+
+    async function loadServiceCatalog() {
+      const response = await fetch(`${apiBase}/api/public/pricing`, { cache: 'no-store', credentials: 'omit' });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success || !Array.isArray(result.services)) {
+        throw new Error(result?.message || 'Could not load available services.');
+      }
+      clientServices = result.services;
+      renderOrderOptions();
+      document.getElementById('clientOrderSubmit').disabled = !clientServices.length;
+    }
+
+    document.getElementById('clientOrderService').addEventListener('change', renderOrderOptions);
+    orderForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!orderForm.reportValidity()) return;
+      const submit = document.getElementById('clientOrderSubmit');
+      submit.disabled = true;
+      orderStatus.textContent = 'Submitting your request…';
+      const body = {
+        phone: document.getElementById('clientOrderPhone').value.trim(),
+        serviceId: document.getElementById('clientOrderService').value,
+        packageId: document.getElementById('clientOrderPackage').value,
+        featureIds: [...document.querySelectorAll('input[name="clientOrderFeature"]:checked')].map(input => input.value),
+        additionalServiceIds: [...document.getElementById('clientOrderAdditional').selectedOptions].map(option => option.value),
+        deliveryPreference: document.getElementById('clientOrderDelivery').value,
+        requirements: document.getElementById('clientOrderRequirements').value.trim()
+      };
+      try {
+        const result = await clientRequest('/api/client/orders', {
+          method: 'POST',
+          headers: { 'Idempotency-Key': idempotencyKey },
+          body: JSON.stringify(body)
+        });
+        idempotencyKey = crypto.randomUUID();
+        orderStatus.textContent = `${result.message} Order ID: ${result.order.orderId}`;
+        document.getElementById('clientOrderRequirements').value = '';
+        document.querySelectorAll('input[name="clientOrderFeature"]:checked').forEach(input => { input.checked = false; });
+        document.querySelectorAll('#clientOrderAdditional option:checked').forEach(option => { option.selected = false; });
+        try {
+          await loadClientOrders();
+        } catch (refreshError) {
+          console.error('Order submitted but the list could not be refreshed:', refreshError);
+          orderStatus.textContent = `Your request was submitted as ${result.order.orderId}, but your order list could not be refreshed. Reload the page to try again.`;
+        }
+      } catch (error) {
+        orderStatus.textContent = error.message;
+      } finally {
+        submit.disabled = !clientServices.length;
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (!user || user.isAnonymous) {
+        const accountUrl = new URL('./client-account.html', location.href);
+        const requestedService = new URLSearchParams(location.search).get('service');
+        if (requestedService && /^[a-z0-9][a-z0-9-]{0,59}$/i.test(requestedService)) {
+          accountUrl.searchParams.set('service', requestedService);
+        }
+        const loginUrl = new URL('./login.html', location.href);
+        loginUrl.searchParams.set('returnTo', `${accountUrl.pathname}${accountUrl.search}`);
+        location.replace(loginUrl.href);
+        return;
+      }
+
+      try {
+        if (OWNER_EMAILS.some(email => email.toLowerCase() === (user.email || '').toLowerCase())) {
+          location.replace('./dashboard.html');
+          return;
+        }
+        const staffSnapshot = user.email
+          ? await getDoc(doc(db, 'team', user.email.toLowerCase()))
+          : null;
+        if (staffSnapshot?.exists() && staffSnapshot.data().active !== false) {
+          location.replace('./staff-dashboard.html');
+          return;
+        }
+        const memberSnapshot = await getDoc(doc(db, 'members', user.uid));
+        if (memberSnapshot.exists()) {
+          if (memberSnapshot.data().accountStatus === 'approved') location.replace('./member-dashboard.html');
+          else location.replace('./login.html');
+          return;
+        }
+
+        activeClientUser = user;
+        const apiBase = document.querySelector('meta[name="jexolyt-api-url"]')?.content.trim().replace(/\/+$/, '');
+        if (!apiBase) throw new Error('Client account service is not configured.');
+        const response = await fetch(`${apiBase}/api/client/me`, {
+          headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+          credentials: 'omit',
+          cache: 'no-store'
+        });
+        const result = await response.json().catch(() => null);
+        if (response.status === 403 && /does not have a JEXOLYT client profile/i.test(result?.message || '')) {
+          location.replace('../index.html');
+          return;
+        }
+        if (!response.ok || !result?.success || !result.client) {
+          throw new Error(result?.message || 'Could not verify your client account.');
+        }
+        document.getElementById('clientAccountName').textContent =
+          result.client.name || user.displayName || 'client';
+        document.getElementById('clientAccountEmail').textContent = result.client.email || 'Not provided';
+        await Promise.all([loadServiceCatalog(), loadClientOrders()]);
+      } catch (error) {
+        console.error('Could not load the client account:', error);
+        const verificationRequired = /verify your email/i.test(error.message);
+        document.getElementById('clientAccountError').textContent = verificationRequired
+          ? error.message
+          : 'Could not load your account details. Please refresh the page or sign in again.';
+        verificationButton.hidden = !verificationRequired;
+      }
+    });
+  </script>
+</body>
+</html>

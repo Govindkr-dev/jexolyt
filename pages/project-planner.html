@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choose Jexolyt services and create a quick project estimate.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>Plan Your Project | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { padding-top:104px; background:#fffafa; }
+    .planner-page { width:min(1120px,calc(100% - 40px)); margin:0 auto; padding:52px 0 84px; }
+    .planner-head { max-width:700px; margin-bottom:26px; }
+    .planner-head .section-label { color:var(--brand-primary); }
+    .planner-head h1 { margin:8px 0 10px; color:var(--text-strong); font:800 clamp(2.1rem,5vw,3.35rem)/1.08 var(--font-heading); letter-spacing:-.05em; }
+    .planner-head p { color:var(--text-light); line-height:1.65; }
+    .planner-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr); gap:22px; align-items:start; }
+    .planner-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .planner-option { display:flex; align-items:center; gap:11px; min-height:72px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#fff; color:var(--text-strong); text-align:left; cursor:pointer; }
+    .planner-option[aria-pressed="true"] { border-color:var(--brand-primary); background:#fff4f4; box-shadow:0 0 0 2px rgba(49,87,232,.08); }
+    .planner-option-icon { display:grid; flex:0 0 38px; place-items:center; width:38px; height:38px; border-radius:11px; background:var(--brand-light); font-size:1.15rem; }
+    .planner-option-copy { min-width:0; flex:1; }
+    .planner-option-copy strong,.planner-option-copy small { display:block; }
+    .planner-option-copy strong { font-size:.8rem; }
+    .planner-option-copy small { margin-top:4px; color:var(--text-light); font-size:.7rem; }
+    .planner-check { color:var(--brand-primary); font-weight:800; }
+    .planner-summary { position:sticky; top:122px; padding:22px; border:1px solid rgba(49,87,232,.15); border-radius:17px; background:#fff; box-shadow:0 14px 36px rgba(23,37,84,.08); }
+    .planner-summary h2 { margin:0 0 15px; color:var(--text-strong); font:700 1.15rem var(--font-heading); }
+    .planner-totals { display:grid; gap:8px; padding:14px 0; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft); }
+    .planner-total-row { display:flex; justify-content:space-between; gap:12px; color:var(--text-light); font-size:.82rem; }
+    .planner-total-row strong { color:var(--text-strong); }
+    .planner-selected { display:grid; gap:7px; max-height:220px; overflow:auto; margin:14px 0; padding:0; list-style:none; }
+    .planner-selected li { display:flex; justify-content:space-between; gap:10px; color:var(--text-light); font-size:.76rem; }
+    .planner-selected strong { color:var(--text-strong); white-space:nowrap; }
+    .planner-name { width:100%; min-height:43px; margin:5px 0 10px; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font:inherit; }
+    .planner-discuss { width:100%; min-height:46px; }
+    .planner-note { margin:11px 0 0; color:var(--muted); font-size:.7rem; line-height:1.5; }
+    .planner-status { min-height:1.4em; margin:10px 0 0; color:var(--text-light); font-size:.78rem; line-height:1.5; }
+    @media(max-width:820px) { .planner-layout { grid-template-columns:1fr; } .planner-summary { position:static; } }
+    @media(max-width:600px) {
+      body { padding-top:128px; }
+      .planner-page { width:calc(100% - 28px); padding-top:38px; }
+      .planner-options { grid-template-columns:1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body>
+  <main class="planner-page">
+    <header class="planner-head">
+      <span class="section-label">PROJECT PLANNER</span>
+      <h1>Build an estimate around your goals.</h1>
+      <p>Select the services you need to see a starting estimate. Send your package and contact details to JEXOLYT by email. Use chat for support questions; final scope and pricing are confirmed together.</p>
+    </header>
+    <div class="planner-layout">
+      <section class="planner-options" id="plannerOptions" aria-label="Select services"></section>
+      <aside class="planner-summary" aria-live="polite">
+        <h2>Your project estimate</h2>
+        <div class="planner-totals">
+          <div class="planner-total-row"><span>One-time starting total</span><strong id="plannerOneTime">₹0</strong></div>
+          <div class="planner-total-row"><span>Recurring per month</span><strong id="plannerMonthly">₹0</strong></div>
+          <div class="planner-total-row"><span>Selected services</span><strong id="plannerCount">0</strong></div>
+        </div>
+        <ul class="planner-selected" id="plannerSelected"><li>Select a service to begin.</li></ul>
+        <label class="sr-only" for="plannerName">Your name</label>
+        <input class="planner-name" id="plannerName" maxlength="100" autocomplete="name" placeholder="Your name" required>
+        <label class="sr-only" for="plannerEmail">Your email</label>
+        <input class="planner-name" id="plannerEmail" type="email" maxlength="254" autocomplete="email" placeholder="Your email address" required>
+        <label class="sr-only" for="plannerPhone">Your mobile number</label>
+        <input class="planner-name" id="plannerPhone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="Mobile number (e.g. +91 98765 43210)" required>
+        <button class="btn-primary planner-discuss" id="plannerDiscuss" type="button">Email this estimate →</button>
+        <p class="planner-note">This is an initial estimate, not a final quote. Your selected services and contact details will be emailed to JEXOLYT.</p>
+        <p class="planner-status" id="plannerStatus" role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+  </main>
+  <script type="module">
+    import { injectNavbar } from '../js/navbar.js';
+    import { displayPrice, loadPricingCatalog } from '../js/pricing-client.js';
+
+    injectNavbar('project-planner');
+    const catalog = await loadPricingCatalog('../pricing-catalog.json');
+    const SERVICES = catalog.services;
+    const options = document.getElementById('plannerOptions');
+    const selected = new Set();
+    const requestedService = new URLSearchParams(location.search).get('service');
+    if (SERVICES.some(service => service.id === requestedService)) selected.add(requestedService);
+
+    SERVICES.forEach(service => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'planner-option';
+      button.dataset.serviceId = service.id;
+      button.setAttribute('aria-pressed', 'false');
+      const icon = document.createElement('span');
+      icon.className = 'planner-option-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = service.icon;
+      const copy = document.createElement('span');
+      copy.className = 'planner-option-copy';
+      const name = document.createElement('strong');
+      name.textContent = service.name;
+      const price = document.createElement('small');
+      price.textContent = `Starting at ${displayPrice(service)}`;
+      copy.append(name, price);
+      const check = document.createElement('span');
+      check.className = 'planner-check';
+      button.append(icon, copy, check);
+      button.addEventListener('click', () => {
+        if (selected.has(service.id)) selected.delete(service.id);
+        else selected.add(service.id);
+        renderSummary();
+      });
+      options.append(button);
+    });
+
+    function renderSummary() {
+      const chosen = SERVICES.filter(service => selected.has(service.id));
+      const oneTime = chosen.filter(service => service.billing !== 'monthly').reduce((total, service) => total + service.price, 0);
+      const monthly = chosen.filter(service => service.billing === 'monthly').reduce((total, service) => total + service.price, 0);
+      document.getElementById('plannerOneTime').textContent = `₹${oneTime.toLocaleString('en-IN')}`;
+      document.getElementById('plannerMonthly').textContent = `₹${monthly.toLocaleString('en-IN')}`;
+      document.getElementById('plannerCount').textContent = String(chosen.length);
+      const list = document.getElementById('plannerSelected');
+      list.replaceChildren();
+      if (!chosen.length) {
+        const empty = document.createElement('li');
+        empty.textContent = 'Select a service to begin.';
+        list.append(empty);
+      }
+      chosen.forEach(service => {
+        const row = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = `${service.icon} ${service.name}`;
+        const price = document.createElement('strong');
+        price.textContent = displayPrice(service);
+        row.append(label, price);
+        list.append(row);
+      });
+      options.querySelectorAll('[data-service-id]').forEach(button => {
+        const active = selected.has(button.dataset.serviceId);
+        button.setAttribute('aria-pressed', String(active));
+        button.querySelector('.planner-check').textContent = active ? '✓' : '+';
+      });
+    }
+
+    function normalizePhone(value) {
+      const input = value.trim();
+      if (!/^\+?[\d\s()-]+$/.test(input)) return null;
+      let digits = input.replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      if (digits.length === 10 && /^[6-9]/.test(digits)) return `+91${digits}`;
+      if (digits.length >= 11 && digits.length <= 15 && /^[1-9]/.test(digits)) return `+${digits}`;
+      return null;
+    }
+
+    document.getElementById('plannerDiscuss').addEventListener('click', async event => {
+      const status = document.getElementById('plannerStatus');
+      const name = document.getElementById('plannerName').value.trim();
+      const email = document.getElementById('plannerEmail').value.trim();
+      const phone = normalizePhone(document.getElementById('plannerPhone').value);
+      if (!selected.size) {
+        status.textContent = 'Select at least one service to continue.';
+        options.querySelector('button')?.focus();
+        return;
+      }
+      if (!name) {
+        status.textContent = 'Enter your name to email this estimate.';
+        document.getElementById('plannerName').focus();
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        status.textContent = 'Enter a valid email address.';
+        document.getElementById('plannerEmail').focus();
+        return;
+      }
+      if (!phone) {
+        status.textContent = 'Enter a valid mobile number with country code if needed.';
+        document.getElementById('plannerPhone').focus();
+        return;
+      }
+      const chosen = SERVICES.filter(service => selected.has(service.id));
+      const oneTime = chosen.filter(service => service.billing !== 'monthly').reduce((total, service) => total + service.price, 0);
+      const monthly = chosen.filter(service => service.billing === 'monthly').reduce((total, service) => total + service.price, 0);
+      const button = event.currentTarget;
+      button.disabled = true;
+      status.textContent = 'Sending your estimate request…';
+      try {
+        const apiBase = document.querySelector('meta[name="jexolyt-api-url"]')?.content.trim().replace(/\/+$/, '') || location.origin;
+        const response = await fetch(`${apiBase}/api/public/project-estimate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            services: chosen.map(service => service.name),
+            oneTimeTotal: oneTime,
+            monthlyTotal: monthly
+          })
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(result?.message || `Estimate email failed (${response.status}).`);
+        status.textContent = 'Your estimate request has been emailed to JEXOLYT. We’ll contact you using the details provided.';
+      } catch (error) {
+        console.error('Could not email the project estimate:', error);
+        status.textContent = error.message || 'Your estimate could not be sent. Please try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    renderSummary();
+  </script>
+</body>
+</html>

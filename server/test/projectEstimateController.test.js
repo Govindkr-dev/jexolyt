@@ -26,6 +26,19 @@ function createResponse() {
     };
 }
 
+function createStore() {
+    const records = [];
+    return {
+        records,
+        AdminRecord: {
+            create: async input => {
+                records.push(input);
+                return { _id: "estimate-request-id" };
+            }
+        }
+    };
+}
+
 test("project estimate validation requires client details and selected services", () => {
     assert.deepEqual(validateProjectEstimate(validEstimate), validEstimate);
     assert.equal(validateProjectEstimate({ ...validEstimate, phone: "98765" }), null);
@@ -35,7 +48,9 @@ test("project estimate validation requires client details and selected services"
 
 test("project estimate emails service and contact details to the support inbox", async () => {
     let emailRequest;
+    const store = createStore();
     const handler = createProjectEstimateHandler({
+        AdminRecord: store.AdminRecord,
         env: {
             RESEND_API_KEY: "test-key",
             RESEND_FROM_EMAIL: "JEXOLYT <estimates@example.com>",
@@ -59,23 +74,72 @@ test("project estimate emails service and contact details to the support inbox",
     assert.match(email.text, /Mobile: \+919876543210/);
     assert.match(email.text, /Website Development/);
     assert.match(email.text, /₹19,598/);
+    assert.equal(store.records[0].module, "pricing");
+    assert.equal(store.records[0].data.source, "project-estimate");
+    assert.deepEqual(store.records[0].data.departmentIds, ["technology", "creativity"]);
 });
 
-test("project estimate reports missing email configuration", async () => {
-    const handler = createProjectEstimateHandler({ env: {} });
+test("project estimate uses server catalog prices instead of submitted totals", async () => {
+    let emailText;
+    const store = createStore();
+    const handler = createProjectEstimateHandler({
+        AdminRecord: store.AdminRecord,
+        env: {
+            RESEND_API_KEY: "test-key",
+            RESEND_FROM_EMAIL: "JEXOLYT <estimates@example.com>"
+        },
+        fetchImpl: async (url, options) => {
+            emailText = JSON.parse(options.body).text;
+            return { ok: true, status: 200 };
+        }
+    });
+    const response = createResponse();
+
+    await handler({ body: { ...validEstimate, oneTimeTotal: 1, monthlyTotal: 10_000_000 } }, response);
+
+    assert.equal(response.statusCode, 202);
+    assert.match(emailText, /Estimated one-time starting total: ₹19,598/);
+    assert.match(emailText, /Recurring per month: ₹0/);
+});
+
+test("project estimate rejects services outside the enabled catalog", async () => {
+    const handler = createProjectEstimateHandler({
+        AdminRecord: createStore().AdminRecord,
+        getCatalog: async () => ({ services: [] })
+    });
     const response = createResponse();
 
     await handler({ body: validEstimate }, response);
 
-    assert.equal(response.statusCode, 503);
-    assert.match(response.body.message, /not configured/i);
+    assert.equal(response.statusCode, 400);
+    assert.match(response.body.message, /current JEXOLYT catalog/i);
 });
 
-test("project estimate does not report success when email delivery fails", async () => {
+test("project estimate is stored when email notifications are not configured", async () => {
+    const store = createStore();
+    const handler = createProjectEstimateHandler({ AdminRecord: store.AdminRecord, env: {} });
+    const response = createResponse();
     const originalError = console.error;
     console.error = () => {};
     try {
+        await handler({ body: validEstimate }, response);
+    } finally {
+        console.error = originalError;
+    }
+
+    assert.equal(response.statusCode, 202);
+    assert.equal(response.body.success, true);
+    assert.equal(store.records.length, 1);
+    assert.match(response.body.message, /email notifications are currently unavailable/i);
+});
+
+test("project estimate remains available in the inquiry queue if email delivery fails", async () => {
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+        const store = createStore();
         const handler = createProjectEstimateHandler({
+            AdminRecord: store.AdminRecord,
             env: {
                 RESEND_API_KEY: "test-key",
                 RESEND_FROM_EMAIL: "JEXOLYT <estimates@example.com>"
@@ -86,8 +150,10 @@ test("project estimate does not report success when email delivery fails", async
 
         await handler({ body: validEstimate }, response);
 
-        assert.equal(response.statusCode, 502);
-        assert.match(response.body.message, /could not be emailed/i);
+        assert.equal(response.statusCode, 202);
+        assert.equal(response.body.success, true);
+        assert.equal(store.records.length, 1);
+        assert.match(response.body.message, /email notification could not be sent/i);
     } finally {
         console.error = originalError;
     }

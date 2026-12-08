@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Studio Dashboard — Jexolyt</title>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>
+    /* ── RESET FOR DASHBOARD ── */
+    body { background: #0f0d0b; min-height: 100vh; }
+    .page-body { padding-top: 0; }
+
+    /* ── DASHBOARD LAYOUT ── */
+    .dash-root {
+      display: flex; min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .dash-sidebar {
+      width: 220px; flex-shrink: 0;
+      background: #151210;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      padding: 28px 14px;
+      display: flex; flex-direction: column; gap: 4px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-label {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: rgba(255,255,255,0.2);
+      padding: 4px 12px; margin: 10px 0 4px;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500;
+      color: rgba(255,255,255,0.45);
+      cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left; transition: all 0.18s;
+      font-family: var(--font-body);
+    }
+    .sidebar-item:hover { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+    .sidebar-item.active {
+      background: rgba(200,169,110,0.12);
+      color: var(--accent-warm);
+      border: 1px solid rgba(200,169,110,0.2);
+    }
+    .sidebar-item .s-badge {
+      margin-left: auto; background: var(--accent-warm);
+      color: var(--white); border-radius: 20px; padding: 1px 7px;
+      font-size: 0.65rem; font-weight: 700;
+    }
+    .sidebar-item.active .s-badge { background: rgba(200,169,110,0.3); color: var(--accent-warm); }
+
+    .admin-brand {
+      display:flex; align-items:center; gap:9px; padding:0 9px 16px;
+      border-bottom:1px solid rgba(255,255,255,.07); color:#fff; text-decoration:none;
+    }
+    .admin-brand .admin-brand-icon { width:42px; height:auto; flex:none; }
+    .admin-brand .admin-brand-wordmark { width:98px; height:auto; flex:none; }
+    .admin-brand small { margin-left:auto; color:var(--accent-warm); font-size:.58rem; font-weight:800; letter-spacing:.12em; }
+    .admin-mobile-toggle { display:none; }
+    .admin-nav { display:contents; }
+    .admin-signout { margin-top:auto; }
+
+    .sidebar-owner {
+      margin-top: auto; padding: 12px;
+      background: rgba(200,169,110,0.08);
+      border: 1px solid rgba(200,169,110,0.15);
+      border-radius: 12px;
+    }
+    .so-avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent-warm);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-heading); font-size: 1rem;
+      font-weight: 700; color: var(--white); margin-bottom: 8px;
+    }
+    .so-name { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .so-role { font-size: 0.7rem; color: rgba(255,255,255,0.3); margin-top: 1px; }
+
+    /* ── MAIN CONTENT ── */
+    .dash-main { flex: 1; min-width:0; padding: 32px 36px; overflow-x: hidden; }
+
+    /* ── TOP BAR ── */
+    .dash-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .dt-title { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 700; color: rgba(255,255,255,0.92); }
+    .dt-subtitle { font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-top: 3px; }
+    .dt-greeting {
+      background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.2);
+      border-radius: 20px; padding: 7px 16px;
+      font-size: 0.8rem; font-weight: 600; color: var(--accent-warm);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .dt-greeting::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-warm); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+    /* ── STAT CARDS ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #1a1612;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 20px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .stat-card:hover { border-color: rgba(200,169,110,0.25); transform: translateY(-2px); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%; opacity: 0.05;
+      transform: translate(20px, -20px);
+    }
+    .stat-card.sc-1::before { background: #4285F4; }
+    .stat-card.sc-2::before { background: #34A853; }
+    .stat-card.sc-3::before { background: #c8a96e; }
+    .stat-card.sc-4::before { background: #9b59b6; }
+    .sc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sc-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .sc-icon-1 { background: rgba(66,133,244,0.12); }
+    .sc-icon-2 { background: rgba(52,168,83,0.12); }
+    .sc-icon-3 { background: rgba(200,169,110,0.12); }
+    .sc-icon-4 { background: rgba(155,89,182,0.12); }
+    .sc-trend {
+      font-size: 0.7rem; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .sc-trend.up { background: rgba(52,168,83,0.12); color: #4ade80; }
+    .sc-trend.neu { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); }
+    .sc-num {
+      font-family: var(--font-heading);
+      font-size: 2rem; font-weight: 700;
+      color: rgba(255,255,255,0.92); line-height: 1;
+    }
+    .sc-label { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin-top: 5px; letter-spacing: 0.03em; }
+
+    /* ── TABS ── */
+    .dash-tabs {
+      display: flex; gap: 2px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; padding: 4px;
+      width: fit-content; margin-bottom: 20px;
+    }
+    .dash-tab {
+      padding: 8px 18px; border-radius: 9px; border: none;
+      background: transparent; font-family: var(--font-body);
+      font-size: 0.81rem; font-weight: 500;
+      color: rgba(255,255,255,0.4); cursor: pointer;
+      transition: all 0.18s; display: flex; align-items: center; gap: 7px;
+    }
+    .dash-tab:hover { color: rgba(255,255,255,0.7); }
+    .dash-tab.active {
+      background: var(--accent-warm);
+      color: var(--white); font-weight: 700;
+      box-shadow: 0 4px 16px rgba(200,169,110,0.25);
+    }
+    .tab-pill {
+      background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7);
+      border-radius: 20px; padding: 1px 7px; font-size: 0.65rem; font-weight: 700;
+    }
+    .dash-tab.active .tab-pill { background: rgba(255,255,255,0.2); color: var(--white); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── TABLE ── */
+    .data-table {
+      background: #1a1612; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; overflow: hidden;
+    }
+    .data-table table { width: 100%; border-collapse: collapse; }
+    .data-table thead th {
+      padding: 13px 18px; text-align: left;
+      font-size: 0.68rem; font-weight: 700;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .data-table tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.15s;
+    }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .data-table tbody td {
+      padding: 14px 18px; font-size: 0.83rem;
+      color: rgba(255,255,255,0.65); vertical-align: top;
+    }
+    .td-name { font-weight: 600; color: rgba(255,255,255,0.88); }
+    .td-sub { font-size: 0.74rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+    .td-msg {
+      max-width: 240px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; color: rgba(255,255,255,0.4); font-size: 0.8rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
+    }
+    .badge-pending { background: rgba(234,179,8,0.12); color: #fbbf24; border: 1px solid rgba(234,179,8,0.2); }
+    .badge-new { background: rgba(99,102,241,0.12); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.2); }
+    .badge-read { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.08); }
+    .badge-accepted { background: rgba(52,168,83,0.12); color: #4ade80; border: 1px solid rgba(52,168,83,0.2); }
+    .badge-rejected { background: rgba(220,38,38,0.1); color: #f87171; border: 1px solid rgba(220,38,38,0.15); }
+
+    /* Action buttons */
+    .action-btns { display: flex; gap: 5px; }
+    .act-btn {
+      padding: 5px 11px; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.55);
+      transition: all 0.15s; font-family: var(--font-body);
+    }
+    .act-btn:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+    .act-btn.accept { border-color: rgba(52,168,83,0.25); color: #4ade80; }
+    .act-btn.accept:hover { background: rgba(52,168,83,0.1); }
+    .act-btn.reject { border-color: rgba(220,38,38,0.2); color: #f87171; }
+    .act-btn.reject:hover { background: rgba(220,38,38,0.08); }
+    .act-btn.reply { border-color: rgba(99,102,241,0.25); color: #a5b4fc; }
+    .act-btn.reply:hover { background: rgba(99,102,241,0.1); }
+
+    .empty-state { text-align: center; padding: 52px 24px; }
+    .empty-state .empty-icon { font-size: 2.2rem; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state p { font-size: 0.85rem; color: rgba(255,255,255,0.25); }
+
+    /* ── NOTIFICATIONS ── */
+    .notif-list { display: flex; flex-direction: column; gap: 8px; }
+    .notif-item {
+      background: #1a1612; border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+      transition: border-color 0.18s;
+    }
+    .notif-item.unread { border-left: 3px solid var(--accent-warm); }
+    .notif-item:hover { border-color: rgba(200,169,110,0.2); }
+    .notif-dot { width: 7px; height: 7px; background: var(--accent-warm); border-radius: 50%; flex-shrink: 0; }
+    .notif-dot.read { background: rgba(255,255,255,0.12); }
+    .notif-msg { font-size: 0.84rem; color: rgba(255,255,255,0.65); flex: 1; }
+    .notif-time { font-size: 0.72rem; color: rgba(255,255,255,0.25); white-space: nowrap; }
+
+    .loading-row { text-align: center; padding: 32px; color: rgba(255,255,255,0.2); font-size: 0.85rem; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      z-index: 200; align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #1e1a16; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 32px; max-width: 480px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative;
+    }
+    .modal-box h3 {
+      font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700;
+      color: rgba(255,255,255,0.9); margin-bottom: 6px;
+    }
+    .modal-box p { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 0; line-height: 1.7; }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.5); transition: all 0.15s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); }
+
+    .dash-root { width:100%; }
+    .dash-sidebar { z-index:20; }
+    .dash-main { min-width:0; max-width:1680px; }
+    .dash-tabs { max-width:100%; overflow-x:auto; scrollbar-width:none; }
+    .dash-tabs::-webkit-scrollbar,.data-table::-webkit-scrollbar { display:none; height:0; }
+    .dash-tab { white-space:nowrap; }
+    .data-table { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+    .data-table table { min-width:720px; }
+    .data-table:focus-within { outline:2px solid rgba(200,169,110,.45); outline-offset:2px; }
+    .dash-sidebar button:focus-visible,.dash-tab:focus-visible,.act-btn:focus-visible,.submit-btn:focus-visible {
+      outline:2px solid var(--accent-warm); outline-offset:2px;
+    }
+    #tab-team > div[style*="grid-template-columns"] { grid-template-columns:repeat(2,minmax(0,1fr)) auto !important; }
+    #tab-categories .form-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    #tab-categories .form-grid.full { grid-template-columns:1fr; }
+    #tab-categories input,#tab-categories textarea { max-width:100%; box-sizing:border-box; }
+
+    @media(max-width:1100px) {
+      .dash-sidebar { width:196px; }
+      .dash-main { padding:28px 22px; }
+      .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:820px) {
+      .page-body { padding-top:0; }
+      .dash-root { display:block; min-height:100vh; }
+      .dash-sidebar {
+        position:sticky; top:0; width:100%; height:auto; min-height:56px;
+        flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px; padding:8px 12px;
+        border-right:0; border-bottom:1px solid rgba(255,255,255,.08);
+        overflow:visible;
+        background:rgba(21,18,16,.97); backdrop-filter:blur(14px);
+      }
+      .sidebar-label,.sidebar-owner { display:none; }
+      .admin-brand { flex:1; padding:0 5px; border:0; }
+      .admin-brand small { display:none; }
+      .admin-mobile-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:38px; padding:8px 12px; border:1px solid rgba(255,255,255,.12); border-radius:9px; background:rgba(255,255,255,.06); color:rgba(255,255,255,.86); font:inherit; font-size:.77rem; font-weight:700; cursor:pointer; }
+      .admin-mobile-toggle:focus-visible { outline:2px solid var(--accent-warm); outline-offset:2px; }
+      .admin-nav { display:none; flex-basis:100%; width:100%; padding:8px 0 2px; border-top:1px solid rgba(255,255,255,.08); }
+      .admin-nav.is-open { display:grid; gap:3px; }
+      .sidebar-item { display:none; width:100%; min-height:42px; padding:9px 12px; }
+      .admin-nav.is-open .sidebar-item { display:flex; }
+      .admin-signout { margin-top:5px; }
+      .dash-main { padding:24px 18px 36px; }
+      .dash-tabs { width:100%; }
+      .dash-tab { padding:9px 13px; }
+      #tab-team > div[style*="grid-template-columns"] { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    }
+    @media(max-width:560px) {
+      .dash-sidebar { padding:7px 9px; }
+      .sidebar-item { min-height:40px; padding:8px 10px; font-size:.78rem; }
+      .admin-brand { gap:6px; }
+      .admin-brand .admin-brand-icon { width:36px; }
+      .admin-brand .admin-brand-wordmark { width:84px; }
+      .dash-main { padding:19px 12px 30px; }
+      .dash-topbar { align-items:flex-start; gap:12px; margin-bottom:20px; }
+      .dt-title { font-size:1.35rem; }
+      .dt-subtitle { max-width:65vw; overflow-wrap:anywhere; }
+      .dt-greeting { padding:6px 10px; font-size:.72rem; white-space:nowrap; }
+      .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-bottom:20px; }
+      .stat-card { padding:14px 12px; border-radius:13px; }
+      .sc-top { margin-bottom:10px; }
+      .sc-icon { width:34px; height:34px; font-size:1rem; }
+      .sc-num { font-size:1.65rem; }
+      .sc-label { font-size:.68rem; line-height:1.35; }
+      .dash-tabs { gap:3px; margin-bottom:14px; padding:3px; border-radius:10px; }
+      .dash-tab { flex:0 0 auto; padding:8px 10px; font-size:.75rem; }
+      .data-table { border-radius:12px; }
+      .data-table table { min-width:680px; }
+      .data-table thead th { padding:11px 12px; }
+      .data-table tbody td { padding:12px; }
+      .form-card { padding:18px 14px; }
+      #tab-categories .form-grid,#tab-categories .form-grid.full { grid-template-columns:1fr; }
+      #tab-team > div[style*="grid-template-columns"] { grid-template-columns:1fr !important; }
+      .modal-box { width:calc(100% - 28px); padding:24px 18px; }
+    }
+    @media(max-width:360px) {
+      .dash-main { padding-right:9px; padding-left:9px; }
+      .stats-grid { gap:7px; }
+      .stat-card { padding:12px 10px; }
+      .dt-greeting { font-size:.67rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <style>
+    html {
+      color-scheme: dark;
+      scrollbar-color: #7952E8 #080F2D;
+    }
+
+    body.studio-dashboard {
+      background: #080F2D !important;
+      background-image: none !important;
+      color: #E2E8FF !important;
+    }
+
+    body.studio-dashboard .dash-root,
+    body.studio-dashboard .dash-main {
+      background:
+        radial-gradient(ellipse at 86% 4%, rgba(49, 87, 232, .16), transparent 34%),
+        #080F2D !important;
+      color: #E2E8FF !important;
+      box-shadow: none !important;
+    }
+
+    body.studio-dashboard .dash-sidebar {
+      border-color: rgba(165, 180, 252, .2) !important;
+      background: linear-gradient(155deg, #111A46 0%, #0B1231 58%, #080E25 100%) !important;
+      color: #E2E8FF !important;
+      box-shadow: 12px 0 38px rgba(2, 8, 35, .28) !important;
+    }
+
+    body.studio-dashboard .admin-brand {
+      border-color: rgba(165, 180, 252, .16) !important;
+      background: transparent !important;
+      color: #F8FAFC !important;
+    }
+
+    @media (min-width: 821px) {
+      body.studio-dashboard .dash-sidebar {
+        overflow-x: hidden;
+      }
+
+      body.studio-dashboard .admin-brand small {
+        display: none !important;
+      }
+    }
+
+    @media (min-width: 561px) and (max-width: 1400px) {
+      body.studio-dashboard .dash-tabs {
+        flex-wrap: wrap;
+        overflow: visible;
+      }
+    }
+
+    body.studio-dashboard .sidebar-label {
+      color: #A9B6E9 !important;
+    }
+
+    body.studio-dashboard .sidebar-item {
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      color: #CBD5F5 !important;
+    }
+
+    body.studio-dashboard .sidebar-item:hover {
+      background: rgba(255, 255, 255, .07) !important;
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .sidebar-item.active {
+      border-color: rgba(125, 211, 252, .28) !important;
+      background: linear-gradient(105deg, rgba(121, 82, 232, .42), rgba(49, 87, 232, .38)) !important;
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .sidebar-item .s-badge {
+      border: 1px solid rgba(165, 180, 252, .2) !important;
+      background: rgba(49, 87, 232, .25) !important;
+      color: #E2E8FF !important;
+    }
+
+    body.studio-dashboard .sidebar-item.active .s-badge {
+      background: rgba(125, 211, 252, .18) !important;
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .sidebar-owner {
+      border-color: rgba(165, 180, 252, .2) !important;
+      background: rgba(9, 20, 57, .72) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+    }
+
+    body.studio-dashboard .so-name {
+      color: #F8FAFC !important;
+    }
+
+    body.studio-dashboard .so-role {
+      color: #B8C6F0 !important;
+    }
+
+    body.studio-dashboard .dash-topbar {
+      border: 1px solid rgba(165, 180, 252, .22) !important;
+      border-radius: 16px;
+      background: rgba(8, 15, 45, .78) !important;
+      color: #E2E8FF !important;
+      box-shadow: 0 14px 36px rgba(2, 8, 35, .22) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(145%);
+    }
+
+    body.studio-dashboard .dt-title {
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .dt-subtitle {
+      color: #B8C6F0 !important;
+    }
+
+    body.studio-dashboard .dt-greeting {
+      border-color: rgba(56, 189, 248, .25) !important;
+      background: rgba(49, 87, 232, .2) !important;
+      color: #BAE6FD !important;
+    }
+
+    body.studio-dashboard .stat-card,
+    body.studio-dashboard .data-table,
+    body.studio-dashboard .form-card,
+    body.studio-dashboard .modal-box {
+      border-color: rgba(165, 180, 252, .24) !important;
+      background: linear-gradient(135deg, rgba(42, 63, 135, .42), rgba(13, 25, 68, .94) 62%, rgba(8, 17, 50, .98)) !important;
+      color: #E2E8FF !important;
+      box-shadow: 0 16px 38px rgba(2, 8, 35, .3), inset 0 1px 0 rgba(255, 255, 255, .07) !important;
+    }
+
+    body.studio-dashboard .sc-num,
+    body.studio-dashboard .td-name {
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .sc-label,
+    body.studio-dashboard .td-sub,
+    body.studio-dashboard .td-msg {
+      color: #CBD5F5 !important;
+    }
+
+    body.studio-dashboard .data-table table {
+      background: transparent !important;
+      color: #E2E8FF !important;
+    }
+
+    body.studio-dashboard .data-table :is(th, td) {
+      border-color: rgba(165, 180, 252, .18) !important;
+      background: transparent !important;
+      color: #E2E8FF !important;
+    }
+
+    body.studio-dashboard .data-table thead th {
+      border-bottom-color: rgba(165, 180, 252, .22) !important;
+      background: rgba(7, 16, 48, .82) !important;
+      color: #B8C6F0 !important;
+    }
+
+    body.studio-dashboard .data-table tbody tr:hover {
+      background: rgba(49, 87, 232, .14) !important;
+    }
+
+    body.studio-dashboard .td-sub {
+      overflow-wrap: anywhere;
+    }
+
+    body.studio-dashboard .td-msg {
+      max-width: 100%;
+      color: #CBD5F5 !important;
+    }
+
+    body.studio-dashboard .action-btns {
+      flex-wrap: wrap;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    body.studio-dashboard .act-btn {
+      border-color: rgba(165, 180, 252, .26) !important;
+      background: rgba(9, 20, 57, .78) !important;
+      color: #CBD5F5 !important;
+      box-shadow: none !important;
+      white-space: nowrap;
+    }
+
+    body.studio-dashboard .act-btn.accept {
+      border-color: rgba(74, 222, 128, .28) !important;
+      color: #86EFAC !important;
+    }
+
+    body.studio-dashboard .act-btn.reject {
+      border-color: rgba(248, 113, 113, .28) !important;
+      color: #FCA5A5 !important;
+    }
+
+    body.studio-dashboard .act-btn.reply {
+      border-color: rgba(125, 211, 252, .28) !important;
+      color: #BAE6FD !important;
+    }
+
+    body.studio-dashboard :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+      border-color: rgba(165, 180, 252, .3) !important;
+      background: rgba(7, 16, 48, .78) !important;
+      color: #F8FAFC !important;
+      color-scheme: dark !important;
+    }
+
+    body.studio-dashboard :is(input, textarea, select)::placeholder {
+      color: #A5B4FC !important;
+    }
+
+    body.studio-dashboard .submit-btn,
+    body.studio-dashboard .admin-mobile-toggle {
+      border-color: rgba(125, 211, 252, .28) !important;
+      background: linear-gradient(110deg, #7952E8, #3157E8 66%, #38BDF8) !important;
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .data-table {
+      container-name: studio-table;
+      container-type: inline-size;
+    }
+
+    @container studio-table (min-width: 580px) and (max-width: 900px) {
+      body.studio-dashboard .data-table table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+      }
+
+      body.studio-dashboard .data-table th,
+      body.studio-dashboard .data-table td {
+        min-width: 0;
+        padding-right: 8px;
+        padding-left: 8px;
+        overflow-wrap: anywhere;
+      }
+
+      body.studio-dashboard .action-btns {
+        gap: 4px;
+      }
+
+      body.studio-dashboard .act-btn {
+        padding: 5px 7px;
+      }
+    }
+  </style>
+</head>
+<body class="studio-dashboard">
+<div class="page-body">
+  <div class="dash-root">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="dash-sidebar">
+      <a class="admin-brand" href="../index.html" aria-label="Jexolyt admin home">
+        <img class="admin-brand-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
+        <img class="admin-brand-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="" aria-hidden="true"><small>ADMIN</small>
+      </a>
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-expanded="false" aria-controls="adminNav"><span aria-hidden="true">☰</span><span>More</span></button>
+      <div class="admin-nav" id="adminNav">
+      <div class="sidebar-label">Overview</div>
+      <button class="sidebar-item active" onclick="switchTab('contacts', this)">
+        📩 Contacts <span class="s-badge" id="sbContacts">0</span>
+      </button>
+      <button class="sidebar-item" onclick="switchTab('applications', this)">
+        👥 Applications <span class="s-badge" id="sbApps">0</span>
+      </button>
+      <button class="sidebar-item" onclick="switchTab('notifications', this)">
+        🔔 Notifications <span class="s-badge" id="sbNotifs">0</span>
+      </button>
+      <button class="sidebar-item" onclick="switchTab('team', this)">
+        🧑‍💻 Team <span class="s-badge" id="sbTeam">0</span>
+      </button>
+
+      <div class="sidebar-label">Quick Links</div>
+      <button class="sidebar-item" onclick="window.location.href='../pages/your-contact.html'">
+        📋 Project Enquiries
+      </button>
+      <button class="sidebar-item" onclick="window.location.href='../pages/chat%20-%20Copy.html'">
+        💬 Client Chats
+      </button>
+      <button class="sidebar-item" onclick="window.location.href='../pages/admin-panel.html'">
+        ◈ JEXOLYT Admin Panel
+      </button>
+      <button class="sidebar-item admin-signout" id="adminSignOut" type="button">
+        ↪ Sign out
+      </button>
+      </div>
+
+      <!-- Owner card at bottom -->
+      <div class="sidebar-owner" style="margin-top: 24px;">
+        <div class="so-avatar" id="sidebarAvatar">G</div>
+        <div class="so-name" id="sidebarName">Owner</div>
+        <div class="so-role">Admin Access</div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ── -->
+    <main class="dash-main">
+
+      <!-- Top Bar -->
+      <div class="dash-topbar">
+        <div>
+          <div class="dt-title">Dashboard</div>
+          <div class="dt-subtitle" id="dashSubtitle">Loading...</div>
+        </div>
+        <div class="dt-greeting" id="dashGreeting">Live</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card sc-1">
+          <div class="sc-top">
+            <div class="sc-icon sc-icon-1">📩</div>
+            <span class="sc-trend neu">Contacts</span>
+          </div>
+          <div class="sc-num" id="statContacts">—</div>
+          <div class="sc-label">Total Messages</div>
+        </div>
+        <div class="stat-card sc-2">
+          <div class="sc-top">
+            <div class="sc-icon sc-icon-2">👥</div>
+            <span class="sc-trend up">Applications</span>
+          </div>
+          <div class="sc-num" id="statApps">—</div>
+          <div class="sc-label">Team Applications</div>
+        </div>
+        <div class="stat-card sc-3">
+          <div class="sc-top">
+            <div class="sc-icon sc-icon-3">🔔</div>
+            <span class="sc-trend neu">Alerts</span>
+          </div>
+          <div class="sc-num" id="statNotifs">—</div>
+          <div class="sc-label">Unread Notifications</div>
+        </div>
+        <div class="stat-card sc-4">
+          <div class="sc-top">
+            <div class="sc-icon sc-icon-4">💬</div>
+            <span class="sc-trend neu">Chat</span>
+          </div>
+          <div class="sc-num" id="statChats">—</div>
+          <div class="sc-label">Client Conversations</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="dash-tabs">
+        <button class="dash-tab active" id="tabBtn-contacts" onclick="switchTab('contacts', this)">📩 Contacts <span class="tab-pill" id="tp-contacts">0</span></button>
+        <button class="dash-tab" id="tabBtn-applications" onclick="switchTab('applications', this)">👥 Applications <span class="tab-pill" id="tp-applications">0</span></button>
+        <button class="dash-tab" id="tabBtn-notifications" onclick="switchTab('notifications', this)">🔔 Notifications <span class="tab-pill" id="tp-notifications">0</span></button>
+        <button class="dash-tab" id="tabBtn-team" onclick="switchTab('team', this)">🧑‍💻 Team <span class="tab-pill" id="tp-team">0</span></button>
+        <button class="dash-tab" id="tabBtn-projects" onclick="switchTab('projects', this)">🗂️ Projects</button>
+        <button class="dash-tab" id="tabBtn-categories" onclick="switchTab('categories', this)">🎨 Categories & Themes</button>
+        <button class="dash-tab" id="tabBtn-activity" onclick="switchTab('activity', this)">📋 Activity</button>
+      </div>
+
+      <!-- Contacts Tab -->
+      <div class="tab-panel active" id="tab-contacts">
+        <div class="data-table">
+          <table>
+            <thead><tr><th>Name / Email</th><th>Service</th><th>Budget</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="contactsBody"><tr><td colspan="6" class="loading-row">Loading contacts...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Applications Tab -->
+      <div class="tab-panel" id="tab-applications">
+        <div class="data-table">
+          <table>
+            <thead><tr><th>Name / Email</th><th>Role</th><th>Skills</th><th>Portfolio</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="appsBody"><tr><td colspan="6" class="loading-row">Loading applications...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Notifications Tab -->
+      <div class="tab-panel" id="tab-notifications">
+        <div class="notif-list" id="notifList"><div class="loading-row">Loading notifications...</div></div>
+      </div>
+
+      <div class="tab-panel" id="tab-projects">
+        <div class="form-card">
+          <h3>Project moderation</h3>
+          <p style="color:rgba(255,255,255,0.42);font-size:0.8rem;margin:-8px 0 16px;">Review projects across member portfolios, remove public visibility, or feature selected work.</p>
+          <div class="data-table">
+            <table>
+              <thead><tr><th>Project</th><th>Owner UID</th><th>Status</th><th>Visibility</th><th>Actions</th></tr></thead>
+              <tbody id="adminProjectsBody"><tr><td colspan="5" class="loading-row">Loading projects...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-categories">
+        <div class="form-card">
+          <h3 id="categoryFormTitle">Add professional category</h3>
+          <div class="form-grid">
+            <div class="form-field"><label for="categoryName">Name</label><input id="categoryName" maxlength="80" placeholder="Product Designer"></div>
+            <div class="form-field"><label for="categorySlug">Slug</label><input id="categorySlug" maxlength="60" placeholder="product-designer"></div>
+            <div class="form-field"><label for="categoryIcon">Icon</label><input id="categoryIcon" maxlength="20" placeholder="🎨"></div>
+          </div>
+          <div class="form-grid full">
+            <div class="form-field"><label for="categoryDescription">Description</label><textarea id="categoryDescription" maxlength="500"></textarea></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-field"><label for="themePrimary">Primary color</label><input id="themePrimary" type="color" value="#2563eb"></div>
+            <div class="form-field"><label for="themeSecondary">Secondary color</label><input id="themeSecondary" type="color" value="#0f172a"></div>
+            <div class="form-field"><label for="themeAccent">Accent color</label><input id="themeAccent" type="color" value="#38bdf8"></div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,0.65);font-size:0.82rem;margin:10px 0;"><input id="categoryActive" type="checkbox" checked> Active category</label>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button class="submit-btn" id="categorySave" type="button" onclick="saveCategory()">Save category</button>
+            <button class="act-btn reply" id="categoryCancel" type="button" onclick="resetCategoryForm()" hidden>Cancel edit</button>
+          </div>
+          <div class="member-message" id="categoryMessage" role="status"></div>
+        </div>
+        <div class="data-table">
+          <table>
+            <thead><tr><th>Category</th><th>Slug</th><th>Theme</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="categoriesBody"><tr><td colspan="5" class="loading-row">Loading categories...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-activity">
+        <div class="form-card">
+          <h3>Admin activity</h3>
+          <p style="color:rgba(255,255,255,0.42);font-size:0.8rem;margin:-8px 0 16px;">Recent moderation, category, and portfolio actions by owner accounts.</p>
+          <div class="data-table">
+            <table>
+              <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+              <tbody id="adminActivityBody"><tr><td colspan="5" class="loading-row">Loading activity...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Tab -->
+      <div class="tab-panel" id="tab-team">
+        <!-- Add Member -->
+        <div style="background:#1a1612;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:20px;margin-bottom:20px;">
+          <h3 style="font-family:var(--font-heading);font-size:1.05rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:14px;">➕ Add Staff Account</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) auto;gap:10px;">
+            <input type="email" id="newMemberEmail" placeholder="Email" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
+            <input type="text" id="newMemberName" placeholder="Name" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
+            <input type="text" id="newMemberRole" placeholder="Designation (e.g. Frontend Developer)" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
+            <select id="newMemberDepartment" aria-label="Department" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
+              <option value="">Select department</option><option>Technology</option><option>Video Editing &amp; Design</option><option>Digital Marketing</option><option>Operations</option><option>Website Maintenance</option>
+            </select>
+            <select id="newMemberAccessRole" aria-label="Access role" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
+              <option value="employee">Employee</option><option value="team_leader">Team Leader</option><option value="department_head">Department Head</option><option value="admin">Admin</option>
+            </select>
+            <button class="act-btn accept" style="padding:10px 18px;" onclick="addTeamMember()">Add</button>
+          </div>
+          <p style="font-size:0.72rem;color:rgba(255,255,255,0.42);margin-top:10px;">Add an existing Firebase Auth email, then assign a department and least-privilege role. Employees sign in at <code>/pages/login.html</code> and open <code>/pages/staff-dashboard.html</code>.</p>
+        </div>
+
+        <!-- Members Table -->
+        <div class="data-table" style="margin-bottom:24px;">
+          <table>
+            <thead><tr><th>Name / Email</th><th>Designation / Department</th><th>Access role</th><th>Status</th><th>Added</th><th>Actions</th></tr></thead>
+            <tbody id="teamBody"><tr><td colspan="6" class="loading-row">Loading team members...</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="form-card" style="margin-bottom:20px;">
+          <h3>🧑‍💻 Member profile approvals</h3>
+          <p style="color:rgba(255,255,255,0.42);font-size:0.8rem;margin:-8px 0 16px;">Review Firestore member accounts. Approval status is enforced by Firestore rules.</p>
+          <div class="data-table">
+            <table>
+              <thead><tr><th>Name / Email</th><th>Profession</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody id="memberProfilesBody"><tr><td colspan="5" class="loading-row">Loading member profiles...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub tabs for Attendance / Work Logs -->
+        <div class="dash-tabs" style="margin-bottom:16px;">
+          <button class="dash-tab active" id="teamSubBtn-attendance" onclick="switchTeamSub('attendance')">📅 Attendance</button>
+          <button class="dash-tab" id="teamSubBtn-logs" onclick="switchTeamSub('logs')">📝 Work Logs</button>
+        </div>
+
+        <div id="teamSub-attendance">
+          <div class="data-table">
+            <table>
+              <thead><tr><th>Name / Email</th><th>Date</th><th>Clock In</th><th>Clock Out</th></tr></thead>
+              <tbody id="attendanceBody"><tr><td colspan="4" class="loading-row">Loading attendance...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="teamSub-logs" style="display:none;">
+          <div class="data-table">
+            <table>
+              <thead><tr><th>Name / Email</th><th>Date</th><th>Task</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead>
+              <tbody id="worklogsBody"><tr><td colspan="6" class="loading-row">Loading work logs...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Message Modal -->
+<div class="modal-overlay" id="msgModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle">Full Message</h3>
+    <p id="modalBody"></p>
+  </div>
+</div>
+
+<script type="module">
+  import { showToast } from '../js/navbar.js';
+  import { auth, db, OWNER_EMAILS } from '../js/firebase-config.js';
+  import { parseExternalLink } from '../js/external-links.mjs';
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    collection, query, orderBy, onSnapshot,
+    addDoc, collectionGroup, doc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, where, serverTimestamp, writeBatch
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const contactRecords = new Map();
+  const applicationRecords = new Map();
+  let editingCategoryId = '';
+  const adminNav = document.getElementById('adminNav');
+  const adminMenuToggle = document.getElementById('adminMenuToggle');
+  adminMenuToggle.addEventListener('click', () => {
+    const isOpen = adminMenuToggle.getAttribute('aria-expanded') === 'true';
+    adminMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+    adminNav.classList.toggle('is-open', !isOpen);
+  });
+  adminNav.querySelectorAll('.sidebar-item').forEach(item => {
+    item.addEventListener('click', () => {
+      adminNav.classList.remove('is-open');
+      adminMenuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      adminNav.classList.remove('is-open');
+      adminMenuToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.getElementById('adminSignOut').addEventListener('click', async () => {
+    try {
+      await signOut(auth);
+      window.location.href = './login.html';
+    } catch (error) {
+      console.error('Admin sign-out failed:', error);
+      showToast(`Could not sign out: ${error.message}`, 'error');
+    }
+  });
+
+  // ── AUTH GUARD ── Only owners
+  onAuthStateChanged(auth, async (user) => {
+    if (!user || !OWNER_EMAILS.map(e=>e.toLowerCase()).includes(user.email.toLowerCase())) {
+      window.location.href = './login.html'; return;
+    }
+    const name = user.email.split('@')[0];
+    const initial = user.email.charAt(0).toUpperCase();
+    document.getElementById('dashGreeting').textContent = `● Live`;
+    document.getElementById('dashSubtitle').textContent = `Logged in as ${user.email}`;
+    document.getElementById('sidebarAvatar').textContent = initial;
+    document.getElementById('sidebarName').textContent = name;
+    try {
+      await initializeCategories();
+      loadAll();
+    } catch (error) {
+      console.error('Admin dashboard initialization failed:', error);
+      showToast(`Could not initialize dashboard: ${error.message}`, 'error');
+    }
+  });
+
+  async function initializeCategories() {
+    const categories = await import('../js/professional-categories.js');
+    for (const category of categories.DEFAULT_CATEGORIES) {
+      const categoryRef = doc(db, 'categories', category.slug);
+      const snapshot = await getDoc(categoryRef);
+      if (!snapshot.exists()) {
+        await setDoc(categoryRef, {
+          ...category,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
+    }
+  }
+
+  function loadAll() {
+    loadContacts();
+    loadApplications();
+    loadNotifications();
+    loadTeam();
+    loadMemberProfiles();
+    loadAdminProjects();
+    loadCategories();
+    loadAdminActivity();
+    loadAttendance();
+    loadWorkLogs();
+  }
+
+  function loadCategories() {
+    const q = query(collection(db, 'categories'), orderBy('name'));
+    onSnapshot(q, (snap) => {
+      const tbody = document.getElementById('categoriesBody');
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No categories found.</p></div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(item => {
+        const category = item.data();
+        const color = value => /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#64748b';
+        const primary = color(category.theme?.primary);
+        const secondary = color(category.theme?.secondary);
+        const accent = color(category.theme?.accent);
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(category.icon || '')} ${escapeHtml(category.name || item.id)}</div><div class="td-sub">${escapeHtml(category.description || '')}</div></td>
+          <td>${escapeHtml(item.id)}</td>
+          <td><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${primary};vertical-align:middle;"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${secondary};vertical-align:middle;"></span> <span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${accent};vertical-align:middle;"></span></td>
+          <td><span class="badge ${category.isActive ? 'badge-accepted' : 'badge-rejected'}">${category.isActive ? 'Active' : 'Inactive'}</span></td>
+          <td><div class="action-btns">
+            <button class="act-btn reply" onclick="editCategory('${item.id}')">Edit</button>
+            <button class="act-btn ${category.isActive ? 'reject' : 'accept'}" onclick="toggleCategory('${item.id}', ${category.isActive === true})">${category.isActive ? 'Deactivate' : 'Activate'}</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }, error => {
+      console.error('Category list failed:', error);
+      document.getElementById('categoriesBody').innerHTML =
+        `<tr><td colspan="5"><div class="empty-state"><p>Could not load categories: ${escapeHtml(error.message)}</p></div></td></tr>`;
+    });
+  }
+
+  function loadAdminProjects() {
+    const q = query(collectionGroup(db, 'projects'));
+    onSnapshot(q, snap => {
+      const tbody = document.getElementById('adminProjectsBody');
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No member projects yet.</p></div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(projectDoc => {
+        const project = projectDoc.data();
+        const ownerUid = projectDoc.ref.parent.parent?.id || '';
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(project.title || 'Untitled project')}</div><div class="td-sub">${escapeHtml(project.shortDescription || '')}</div></td>
+          <td>${escapeHtml(ownerUid)}</td>
+          <td>${escapeHtml(project.status || '—')}${project.featured ? ' · Featured' : ''}</td>
+          <td><span class="badge ${project.publishState === 'public' ? 'badge-accepted' : 'badge-rejected'}">${project.publishState === 'public' ? 'public' : 'private'}</span></td>
+          <td><div class="action-btns">
+            <button class="act-btn reply" data-project-action="feature" data-project-id="${escapeHtml(projectDoc.id)}" data-owner-uid="${escapeHtml(ownerUid)}" data-featured="${project.featured === true}">${project.featured ? 'Unfeature' : 'Feature'}</button>
+            <button class="act-btn ${project.publishState === 'public' ? 'reject' : 'accept'}" data-project-action="visibility" data-project-id="${escapeHtml(projectDoc.id)}" data-owner-uid="${escapeHtml(ownerUid)}" data-visibility="${project.publishState === 'public' ? 'public' : 'private'}">${project.publishState === 'public' ? 'Make private' : 'Make public'}</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+      tbody.querySelectorAll('[data-project-action]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (button.dataset.projectAction === 'feature') {
+            window.toggleProjectFeatured(button.dataset.projectId, button.dataset.ownerUid, button.dataset.featured === 'true');
+          } else {
+            window.toggleProjectVisibility(button.dataset.projectId, button.dataset.ownerUid, button.dataset.visibility);
+          }
+        });
+      });
+    }, error => {
+      console.error('Admin project moderation list failed:', error);
+      document.getElementById('adminProjectsBody').innerHTML =
+        `<tr><td colspan="5"><div class="empty-state"><p>Could not load projects: ${escapeHtml(error.message)}</p></div></td></tr>`;
+    });
+  }
+
+  function loadAdminActivity() {
+    const activityQuery = query(collection(db, 'adminActivity'), orderBy('createdAt', 'desc'));
+    onSnapshot(activityQuery, snapshot => {
+      const tbody = document.getElementById('adminActivityBody');
+      if (snapshot.empty) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No admin actions recorded yet.</p></div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = snapshot.docs.slice(0, 100).map(item => {
+        const activity = item.data();
+        const date = activity.createdAt?.toDate
+          ? activity.createdAt.toDate().toLocaleString('en-IN')
+          : '—';
+        return `<tr>
+          <td>${escapeHtml(date)}</td>
+          <td>${escapeHtml(activity.actorEmail || 'Owner')}</td>
+          <td>${escapeHtml(activity.action || '')}</td>
+          <td>${escapeHtml(`${activity.targetType || ''} ${activity.targetId || ''}`.trim())}</td>
+          <td>${escapeHtml(activity.summary || '')}</td>
+        </tr>`;
+      }).join('');
+    }, error => {
+      console.error('Admin activity log failed:', error);
+      document.getElementById('adminActivityBody').innerHTML =
+        `<tr><td colspan="5"><div class="empty-state"><p>Could not load admin activity: ${escapeHtml(error.message)}</p></div></td></tr>`;
+    });
+  }
+
+  async function recordAdminActivity(action, targetType, targetId, summary) {
+    try {
+      await addDoc(collection(db, 'adminActivity'), {
+        actorEmail: auth.currentUser?.email || '',
+        action,
+        targetType,
+        targetId: String(targetId).slice(0, 200),
+        summary: String(summary).slice(0, 300),
+        createdAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error('Admin activity event could not be recorded:', error);
+      showToast(`Change saved, but its activity log failed: ${error.message}`, 'error');
+    }
+  }
+
+  window.editCategory = async (slug) => {
+    try {
+      const snapshot = await getDoc(doc(db, 'categories', slug));
+      if (!snapshot.exists()) throw new Error('Category no longer exists.');
+      const category = snapshot.data();
+      editingCategoryId = slug;
+      document.getElementById('categoryName').value = category.name || '';
+      document.getElementById('categorySlug').value = slug;
+      document.getElementById('categorySlug').readOnly = true;
+      document.getElementById('categoryIcon').value = category.icon || '';
+      document.getElementById('categoryDescription').value = category.description || '';
+      document.getElementById('themePrimary').value = category.theme?.primary || '#2563eb';
+      document.getElementById('themeSecondary').value = category.theme?.secondary || '#0f172a';
+      document.getElementById('themeAccent').value = category.theme?.accent || '#38bdf8';
+      document.getElementById('categoryActive').checked = category.isActive === true;
+      document.getElementById('categoryFormTitle').textContent = `Edit ${category.name || slug}`;
+      document.getElementById('categorySave').textContent = 'Update category';
+      document.getElementById('categoryCancel').hidden = false;
+      document.getElementById('categoryMessage').textContent = '';
+      document.getElementById('categoryName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (error) {
+      showToast(`Could not load category: ${error.message}`, 'error');
+    }
+  };
+
+  window.resetCategoryForm = () => {
+    editingCategoryId = '';
+    document.getElementById('categoryFormTitle').textContent = 'Add professional category';
+    document.getElementById('categorySave').textContent = 'Save category';
+    document.getElementById('categoryCancel').hidden = true;
+    document.getElementById('categorySlug').readOnly = false;
+    document.getElementById('categoryName').value = '';
+    document.getElementById('categorySlug').value = '';
+    document.getElementById('categoryIcon').value = '';
+    document.getElementById('categoryDescription').value = '';
+    document.getElementById('categoryActive').checked = true;
+    document.getElementById('themePrimary').value = '#2563eb';
+    document.getElementById('themeSecondary').value = '#0f172a';
+    document.getElementById('themeAccent').value = '#38bdf8';
+    document.getElementById('categoryMessage').textContent = '';
+  };
+
+  window.saveCategory = async () => {
+    const name = document.getElementById('categoryName').value.trim();
+    const slug = document.getElementById('categorySlug').value.trim().toLowerCase();
+    const message = document.getElementById('categoryMessage');
+    if (!name || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      message.textContent = 'Enter a category name and a slug using lowercase letters, numbers, and hyphens.';
+      return;
+    }
+    const categoryRef = doc(db, 'categories', slug);
+    try {
+      const existing = await getDoc(categoryRef);
+      if (existing.exists() && slug !== editingCategoryId) {
+        message.textContent = 'That category slug is already in use.';
+        return;
+      }
+      const previous = existing.exists() ? existing.data() : {};
+      await setDoc(categoryRef, {
+        ...previous,
+        name,
+        slug,
+        icon: document.getElementById('categoryIcon').value.trim(),
+        description: document.getElementById('categoryDescription').value.trim(),
+        theme: {
+          primary: document.getElementById('themePrimary').value,
+          secondary: document.getElementById('themeSecondary').value,
+          accent: document.getElementById('themeAccent').value
+        },
+        isActive: document.getElementById('categoryActive').checked,
+        createdAt: previous.createdAt || serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      await recordAdminActivity(existing.exists() ? 'category.updated' : 'category.created', 'category', slug, name);
+      showToast(`Category ${existing.exists() ? 'updated' : 'created'}.`, 'success');
+      window.resetCategoryForm();
+    } catch (error) {
+      console.error('Category save failed:', error);
+      message.textContent = `Could not save category: ${error.message}`;
+    }
+  };
+
+  window.toggleCategory = async (slug, currentlyActive) => {
+    try {
+      await updateDoc(doc(db, 'categories', slug), {
+        isActive: !currentlyActive,
+        updatedAt: serverTimestamp()
+      });
+      await recordAdminActivity('category.status_changed', 'category', slug, !currentlyActive ? 'Activated' : 'Deactivated');
+      showToast(`Category ${currentlyActive ? 'deactivated' : 'activated'}.`, 'success');
+    } catch (error) {
+      console.error('Category status update failed:', error);
+      showToast(`Could not update category: ${error.message}`, 'error');
+    }
+  };
+
+  window.toggleProjectFeatured = async (projectId, uid, featured) => {
+    try {
+      await updateDoc(doc(db, 'members', uid, 'projects', projectId), {
+        featured: !featured,
+        updatedAt: serverTimestamp()
+      });
+      await recordAdminActivity('project.feature_changed', 'project', projectId, !featured ? 'Featured' : 'Unfeatured');
+      showToast(`Project ${featured ? 'unfeatured' : 'featured'}.`, 'success');
+    } catch (error) {
+      console.error('Project feature update failed:', error);
+      showToast(`Could not update project: ${error.message}`, 'error');
+    }
+  };
+
+  window.toggleProjectVisibility = async (projectId, uid, visibility) => {
+    const nextVisibility = visibility === 'public' ? 'private' : 'public';
+    try {
+      if (nextVisibility === 'public') {
+        const [memberSnapshot, profileSnapshot] = await Promise.all([
+          getDoc(doc(db, 'members', uid)),
+          getDoc(doc(db, 'publicProfiles', uid))
+        ]);
+        if (!memberSnapshot.exists() || memberSnapshot.data().accountStatus !== 'approved'
+          || memberSnapshot.data().visibility?.profile !== true
+          || memberSnapshot.data().visibility?.projects !== true
+          || !profileSnapshot.exists() || profileSnapshot.data().publishState !== 'public') {
+          showToast('The member must enable public profile and project visibility before this project can be published.', 'error');
+          return;
+        }
+      }
+      await updateDoc(doc(db, 'members', uid, 'projects', projectId), {
+        visibility: nextVisibility,
+        publishState: nextVisibility,
+        updatedAt: serverTimestamp()
+      });
+      await recordAdminActivity('project.visibility_changed', 'project', projectId, `Visibility set to ${nextVisibility}`);
+      showToast(`Project is now ${nextVisibility}.`, 'success');
+    } catch (error) {
+      console.error('Project visibility update failed:', error);
+      showToast(`Could not update project: ${error.message}`, 'error');
+    }
+  };
+
+  // ── CONTACTS ──
+  function loadContacts() {
+    const q = query(collection(db, 'contacts'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      const total = snap.size;
+      const unread = snap.docs.filter(d => !d.data().read).length;
+      document.getElementById('statContacts').textContent = total;
+      document.getElementById('tp-contacts').textContent = unread;
+      document.getElementById('sbContacts').textContent = unread;
+
+      const tbody = document.getElementById('contactsBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📭</div><p>No contact messages yet.</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(d => {
+        const c = d.data();
+        const date = c.createdAt?.toDate().toLocaleDateString('en-IN') || 'N/A';
+        contactRecords.set(d.id, c);
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(c.name)}</div><div class="td-sub">${escapeHtml(c.email)}</div><div class="td-sub">${date}</div></td>
+          <td><span style="color:rgba(255,255,255,0.55);font-size:0.8rem;">${escapeHtml(c.service || '—')}</span></td>
+          <td><span style="color:rgba(255,255,255,0.55);font-size:0.8rem;">${escapeHtml(c.budget || '—')}</span></td>
+          <td><button class="td-msg" onclick="openContactMessage('${d.id}')" style="cursor:pointer;border:0;background:transparent;text-align:left;" title="Click to read">${escapeHtml(c.message || '—')}</button></td>
+          <td><span class="badge ${c.read ? 'badge-read' : 'badge-new'}">${c.read ? 'Read' : 'New'}</span></td>
+          <td><div class="action-btns">
+            <button class="act-btn reply" onclick="markRead('contacts','${d.id}')">✓ Read</button>
+            <button class="act-btn reply" onclick="replyToContact('${d.id}')">Reply</button>
+            <button class="act-btn reject" onclick="deleteEntry('contacts','${d.id}')">Delete</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    });
+  }
+
+  // ── APPLICATIONS ──
+  function loadApplications() {
+    const q = query(collection(db, 'applications'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      const pending = snap.docs.filter(d => d.data().status === 'pending').length;
+      document.getElementById('statApps').textContent = snap.size;
+      document.getElementById('tp-applications').textContent = pending;
+      document.getElementById('sbApps').textContent = pending;
+
+      const tbody = document.getElementById('appsBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📭</div><p>No applications yet.</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(d => {
+        const a = d.data();
+        const date = a.createdAt?.toDate().toLocaleDateString('en-IN') || 'N/A';
+        const statusClass = { pending:'badge-pending', accepted:'badge-accepted', rejected:'badge-rejected' }[a.status] || 'badge-pending';
+        const portfolioUrl = safeExternalUrl(a.portfolio);
+        applicationRecords.set(d.id, a);
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(a.name)}</div><div class="td-sub">${escapeHtml(a.email)}</div><div class="td-sub">${date}</div></td>
+          <td><span style="color:rgba(255,255,255,0.55);font-size:0.8rem;">${escapeHtml(a.role || '—')}</span></td>
+          <td><span style="color:rgba(255,255,255,0.55);font-size:0.8rem;">${escapeHtml(a.skills || '—')}</span></td>
+          <td>${portfolioUrl ? `<a href="${escapeHtml(portfolioUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-warm);font-size:0.78rem;">View →</a>` : '—'}</td>
+          <td><span class="badge ${statusClass}">${escapeHtml(a.status)}</span></td>
+          <td><div class="action-btns">
+            <button class="act-btn accept" onclick="updateStatus('applications','${d.id}','accepted')">Accept</button>
+            <button class="act-btn reject" onclick="updateStatus('applications','${d.id}','rejected')">Reject</button>
+            <button class="act-btn reply" onclick="openApplicationReason('${d.id}')">Why</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    });
+  }
+
+  // ── NOTIFICATIONS ──
+  function loadNotifications() {
+    const q = query(collection(db, 'notifications'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      const unread = snap.docs.filter(d => !d.data().read).length;
+      document.getElementById('statNotifs').textContent = unread;
+      document.getElementById('tp-notifications').textContent = unread;
+      document.getElementById('sbNotifs').textContent = unread;
+
+      const list = document.getElementById('notifList');
+      if (snap.empty) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔔</div><p>No notifications yet.</p></div>`;
+        return;
+      }
+      list.innerHTML = snap.docs.map(d => {
+        const n = d.data();
+        const time = n.createdAt?.toDate().toLocaleString('en-IN') || '';
+        return `<div class="notif-item ${!n.read ? 'unread' : ''}">
+          <span class="notif-dot ${n.read ? 'read' : ''}"></span>
+          <span class="notif-msg">${escapeHtml(n.message)}</span>
+          <span class="notif-time">${time}</span>
+          ${!n.read ? `<button class="act-btn" onclick="markRead('notifications','${d.id}')">Mark read</button>` : ''}
+        </div>`;
+      }).join('');
+    });
+
+    getDocs(collection(db, 'chats')).then(s => {
+      document.getElementById('statChats').textContent = s.size;
+    });
+  }
+
+  // ── TEAM MEMBERS ──
+  function loadTeam() {
+    const q = query(collection(db, 'team'), orderBy('addedAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      document.getElementById('sbTeam').textContent = snap.size;
+      document.getElementById('tp-team').textContent = snap.size;
+      snap.docs.forEach(async memberDoc => {
+        const member = memberDoc.data();
+        try {
+          const directoryRef = doc(db, 'staffDirectory', memberDoc.id);
+          const directorySnapshot = await getDoc(directoryRef);
+          if (!directorySnapshot.exists()) {
+            await setDoc(directoryRef, {
+              email: memberDoc.id,
+              name: member.name || '',
+              department: member.department || '',
+              designation: member.designation || member.role || '',
+              accessRole: member.accessRole || 'employee',
+              active: member.active !== false,
+              addedAt: member.addedAt || new Date(),
+              updatedAt: serverTimestamp()
+            });
+          }
+        } catch (error) {
+          console.error('Could not initialize staff directory entry:', error);
+        }
+      });
+
+      const tbody = document.getElementById('teamBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🧑‍💻</div><p>No team members added yet.</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(d => {
+        const m = d.data();
+        const date = m.addedAt?.toDate().toLocaleDateString('en-IN') || 'N/A';
+        const active = m.active !== false;
+        const roleOptions = [
+          ['employee', 'Employee'], ['team_leader', 'Team Leader'],
+          ['department_head', 'Department Head'], ['admin', 'Admin']
+        ];
+        const departmentOptions = [
+          'Technology', 'Video Editing & Design', 'Digital Marketing',
+          'Operations', 'Website Maintenance'
+        ];
+        const selectedRole = m.accessRole || 'employee';
+        const roleSelect = `<select data-team-field="accessRole" style="padding:6px;border-radius:7px;background:#100d0b;color:#eee;border:1px solid rgba(255,255,255,.12);">${roleOptions.map(([value, label]) => `<option value="${value}" ${selectedRole === value ? 'selected' : ''}>${label}</option>`).join('')}</select>`;
+        const departmentSelect = `<select data-team-field="department" style="padding:6px;border-radius:7px;background:#100d0b;color:#eee;border:1px solid rgba(255,255,255,.12);"><option value="">Unassigned</option>${departmentOptions.map(value => `<option value="${escapeHtml(value)}" ${m.department === value ? 'selected' : ''}>${escapeHtml(value)}</option>`).join('')}</select>`;
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(m.name || '—')}</div><div class="td-sub">${d.id}</div></td>
+          <td><div style="display:grid;gap:6px;"><span style="color:rgba(255,255,255,0.55);font-size:0.76rem;">${escapeHtml(m.designation || m.role || '—')}</span>${departmentSelect}</div></td>
+          <td>${roleSelect}</td>
+          <td><span class="badge ${active ? 'badge-accepted' : 'badge-rejected'}">${active ? 'Active' : 'Inactive'}</span></td>
+          <td><span style="color:rgba(255,255,255,0.4);font-size:0.78rem;">${date}</span></td>
+          <td><div class="action-btns">
+            <button class="act-btn reply" onclick="saveTeamAssignment(this)">Save access</button>
+            <button class="act-btn ${active ? 'reject' : 'accept'}" onclick="toggleMember('${d.id}', ${active})">${active ? 'Deactivate' : 'Activate'}</button>
+            <button class="act-btn reject" onclick="removeMember('${d.id}')">Delete</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    });
+  }
+
+  function loadMemberProfiles() {
+    const q = query(collection(db, 'members'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      const tbody = document.getElementById('memberProfilesBody');
+      if (snap.empty) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No member profiles yet.</p></div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = snap.docs.map(d => {
+        const member = d.data();
+        const status = member.accountStatus || 'pending';
+        const statusClass = status === 'approved' ? 'badge-accepted' : status === 'rejected' || status === 'suspended' ? 'badge-rejected' : 'badge-pending';
+        const joined = member.createdAt?.toDate ? member.createdAt.toDate().toLocaleDateString('en-IN') : '—';
+        const category = escapeHtml(member.primaryCategory || '—');
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(member.name || '—')}</div><div class="td-sub">${escapeHtml(member.email || '')}</div></td>
+          <td>${category}</td>
+          <td><span class="badge ${statusClass}">${escapeHtml(status)}</span></td>
+          <td>${joined}</td>
+          <td><div class="action-btns">
+            <button class="act-btn reply" onclick="toggleMemberFeatured('${d.id}', ${member.featured === true})">${member.featured ? 'Unfeature' : 'Feature'}</button>
+            ${status !== 'approved' ? `<button class="act-btn accept" onclick="setMemberStatus('${d.id}','approved')">Approve</button>` : ''}
+            ${status !== 'rejected' ? `<button class="act-btn reject" onclick="setMemberStatus('${d.id}','rejected')">Reject</button>` : ''}
+            ${status !== 'suspended' ? `<button class="act-btn reply" onclick="setMemberStatus('${d.id}','suspended')">Suspend</button>` : ''}
+            ${status === 'suspended' ? `<button class="act-btn accept" onclick="setMemberStatus('${d.id}','approved')">Reactivate</button>` : ''}
+          </div></td>
+        </tr>`;
+      }).join('');
+    }, (error) => {
+      console.error('Member profile list failed:', error);
+      document.getElementById('memberProfilesBody').innerHTML =
+        `<tr><td colspan="5"><div class="empty-state"><p>Could not load member profiles: ${escapeHtml(error.message)}</p></div></td></tr>`;
+    });
+  }
+
+  window.setMemberStatus = async (uid, accountStatus) => {
+    if (!['approved', 'rejected', 'suspended'].includes(accountStatus)) return;
+    try {
+      if (accountStatus !== 'approved') await privatizeMemberProjects(uid);
+      const memberRef = doc(db, 'members', uid);
+      const publicProfileRef = doc(db, 'publicProfiles', uid);
+      const [memberSnapshot, publicProfileSnapshot] = await Promise.all([
+        getDoc(memberRef),
+        getDoc(publicProfileRef)
+      ]);
+      if (!memberSnapshot.exists()) throw new Error('Member account no longer exists.');
+      const batch = writeBatch(db);
+      const currentVisibility = memberSnapshot.data().visibility || {};
+      const visibility = accountStatus === 'approved'
+        ? currentVisibility
+        : { ...currentVisibility, profile: false };
+      batch.update(memberRef, { accountStatus, visibility, updatedAt: serverTimestamp() });
+      if (publicProfileSnapshot.exists()) {
+        const keepPublic = accountStatus === 'approved'
+          && publicProfileSnapshot.data().publishState === 'public'
+          && visibility.profile === true;
+        batch.update(publicProfileRef, {
+          isPublic: keepPublic,
+          publishState: keepPublic ? 'public' : 'private',
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      await recordAdminActivity('member.status_changed', 'member', uid, `Status set to ${accountStatus}`);
+      showToast(`Member ${accountStatus}.`, 'success');
+    } catch (error) {
+      console.error('Member status update failed:', error);
+      showToast(`Could not update member: ${error.message}`, 'error');
+    }
+  };
+
+  async function privatizeMemberProjects(uid) {
+    const snapshot = await getDocs(collection(db, 'members', uid, 'projects'));
+    const publicProjects = snapshot.docs.filter(project => project.data().publishState === 'public'
+      || project.data().visibility === 'public');
+    for (let offset = 0; offset < publicProjects.length; offset += 450) {
+      const batch = writeBatch(db);
+      publicProjects.slice(offset, offset + 450).forEach(project => {
+        batch.update(project.ref, {
+          visibility: 'private',
+          publishState: 'private',
+          updatedAt: serverTimestamp()
+        });
+      });
+      await batch.commit();
+    }
+  }
+
+  window.toggleMemberFeatured = async (uid, featured) => {
+    try {
+      const profileRef = doc(db, 'publicProfiles', uid);
+      const profileSnapshot = await getDoc(profileRef);
+      const batch = writeBatch(db);
+      const nextFeatured = !featured;
+      batch.update(doc(db, 'members', uid), {
+        featured: nextFeatured,
+        updatedAt: serverTimestamp()
+      });
+      if (profileSnapshot.exists()) {
+        batch.update(profileRef, {
+          featured: nextFeatured,
+          updatedAt: serverTimestamp()
+        });
+      }
+      await batch.commit();
+      await recordAdminActivity('member.feature_changed', 'member', uid, nextFeatured ? 'Featured' : 'Unfeatured');
+      showToast(`Member ${nextFeatured ? 'featured' : 'unfeatured'}.`, 'success');
+    } catch (error) {
+      console.error('Member feature update failed:', error);
+      showToast(`Could not update member: ${error.message}`, 'error');
+    }
+  };
+
+  window.addTeamMember = async () => {
+    const email = document.getElementById('newMemberEmail').value.trim().toLowerCase();
+    const name = document.getElementById('newMemberName').value.trim();
+    const role = document.getElementById('newMemberRole').value.trim();
+    const department = document.getElementById('newMemberDepartment').value;
+    const accessRole = document.getElementById('newMemberAccessRole').value;
+    if (!email || !name) { showToast('Email and name are required.', 'error'); return; }
+    if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      showToast('Enter a valid staff email address.', 'error');
+      return;
+    }
+    try {
+      await setDoc(doc(db, 'team', email), {
+        name, email, role: role || 'Team Member', designation: role || 'Team Member',
+        department, accessRole,
+        active: true, addedAt: new Date()
+      }, { merge: true });
+      await setDoc(doc(db, 'staffDirectory', email), {
+        email, name, department, designation: role || 'Team Member',
+        accessRole, active: true, addedAt: new Date(), updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast('Team member added!', 'success');
+      document.getElementById('newMemberEmail').value = '';
+      document.getElementById('newMemberName').value = '';
+      document.getElementById('newMemberRole').value = '';
+      document.getElementById('newMemberDepartment').value = '';
+      document.getElementById('newMemberAccessRole').value = 'employee';
+    } catch (e) {
+      showToast('Error: ' + e.message, 'error');
+    }
+  };
+
+  window.saveTeamAssignment = async (button) => {
+    const row = button.closest('tr');
+    const email = row?.querySelector('.td-sub')?.textContent?.trim().toLowerCase();
+    const accessRole = row?.querySelector('[data-team-field="accessRole"]')?.value;
+    const department = row?.querySelector('[data-team-field="department"]')?.value || '';
+    if (!email || !accessRole) {
+      showToast('Could not read the team assignment fields.', 'error');
+      return;
+    }
+    button.disabled = true;
+    try {
+      await updateDoc(doc(db, 'team', email), {
+        accessRole, department, updatedAt: serverTimestamp()
+      });
+      const teamSnapshot = await getDoc(doc(db, 'team', email));
+      const member = teamSnapshot.data() || {};
+      await setDoc(doc(db, 'staffDirectory', email), {
+        email,
+        name: member.name || '',
+        department,
+        designation: member.designation || member.role || '',
+        accessRole,
+        active: member.active !== false,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast('Team role and department updated.', 'success');
+    } catch (error) {
+      console.error('Team assignment update failed:', error);
+      showToast(`Could not update team access: ${error.message}`, 'error');
+    } finally {
+      button.disabled = false;
+    }
+  };
+
+  window.toggleMember = async (id, currentlyActive) => {
+    try {
+      await updateDoc(doc(db, 'team', id), { active: !currentlyActive });
+      await setDoc(doc(db, 'staffDirectory', id), {
+        active: !currentlyActive, updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast(`Member ${currentlyActive ? 'deactivated' : 'activated'}.`, 'success');
+    } catch (error) {
+      console.error('Could not change staff status:', error);
+      showToast(`Could not change staff status: ${error.message}`, 'error');
+    }
+  };
+
+  window.removeMember = async (id) => {
+    if (!confirm(`Remove ${id} from the team?`)) return;
+    try {
+      await deleteDoc(doc(db, 'team', id));
+      await deleteDoc(doc(db, 'staffDirectory', id));
+      showToast('Team member removed.', 'success');
+    } catch (error) {
+      console.error('Could not remove staff member:', error);
+      showToast(`Could not remove team member: ${error.message}`, 'error');
+    }
+  };
+
+  // ── ATTENDANCE ──
+  function loadAttendance() {
+    const q = query(collection(db, 'attendance'), orderBy('date', 'desc'));
+    onSnapshot(q, (snap) => {
+      const tbody = document.getElementById('attendanceBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📅</div><p>No attendance records yet.</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.slice(0, 100).map(d => {
+        const a = d.data();
+        const inT = a.clockIn ? a.clockIn.toDate().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
+        const outT = a.clockOut ? a.clockOut.toDate().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—';
+        const dateFmt = new Date(a.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(a.name || a.email)}</div><div class="td-sub">${escapeHtml(a.email)}</div></td>
+          <td>${dateFmt}</td>
+          <td>${inT}</td>
+          <td>${outT}</td>
+        </tr>`;
+      }).join('');
+    });
+  }
+
+  // ── WORK LOGS ──
+  function loadWorkLogs() {
+    const q = query(collection(db, 'worklogs'), orderBy('createdAt', 'desc'));
+    onSnapshot(q, (snap) => {
+      const tbody = document.getElementById('worklogsBody');
+      if (snap.empty) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📝</div><p>No work logs submitted yet.</p></div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = snap.docs.slice(0, 100).map(d => {
+        const l = d.data();
+        const dateFmt = new Date(l.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        return `<tr>
+          <td><div class="td-name">${escapeHtml(l.name || l.email)}</div><div class="td-sub">${escapeHtml(l.email)}</div></td>
+          <td>${dateFmt}</td>
+          <td><div class="td-name" style="font-weight:500;">${escapeHtml(l.task)}</div></td>
+          <td>${l.hours} hrs</td>
+          <td><div class="td-msg" onclick="openModal('Work log: ${escapeHtml(l.task)}','${(l.notes||'').replace(/'/g,"&#39;")}');" style="cursor:pointer;" title="Click to read">${escapeHtml(l.notes || '—')}</div></td>
+          <td><div class="action-btns">
+            <button class="act-btn reject" onclick="deleteEntry('worklogs','${d.id}')">Delete</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    });
+  }
+
+  window.switchTeamSub = (sub) => {
+    document.getElementById('teamSub-attendance').style.display = sub === 'attendance' ? 'block' : 'none';
+    document.getElementById('teamSub-logs').style.display = sub === 'logs' ? 'block' : 'none';
+    document.getElementById('teamSubBtn-attendance').classList.toggle('active', sub === 'attendance');
+    document.getElementById('teamSubBtn-logs').classList.toggle('active', sub === 'logs');
+  };
+
+  function escapeHtml(str) {
+    return (str || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function safeExternalUrl(value) {
+    return parseExternalLink(value)?.url || '';
+  }
+
+  window.openContactMessage = (id) => {
+    const contact = contactRecords.get(id);
+    if (contact) window.openModal(`Message from ${contact.name || 'visitor'}`, contact.message || '');
+  };
+  window.replyToContact = (id) => {
+    const contact = contactRecords.get(id);
+    if (!contact || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.email || '')) {
+      showToast('This contact does not have a valid email address.', 'error');
+      return;
+    }
+    const subject = encodeURIComponent('Re: Your enquiry with Jexolyt');
+    const body = encodeURIComponent(`Hi ${contact.name || ''},\n\nThank you for reaching out to Jexolyt.\n\nBest,\nJexolyt Studio`);
+    window.open(`mailto:${encodeURIComponent(contact.email)}?subject=${subject}&body=${body}`);
+  };
+  window.openApplicationReason = (id) => {
+    const application = applicationRecords.get(id);
+    if (application) window.openModal(`Why ${application.name || 'applicant'} wants to join`, application.why || '');
+  };
+
+  window.markRead = async (col, id) => {
+    await updateDoc(doc(db, col, id), { read: true });
+    showToast('Marked as read', 'success');
+  };
+  window.updateStatus = async (col, id, status) => {
+    await updateDoc(doc(db, col, id), { status });
+    showToast(`Application ${status}!`, 'success');
+  };
+  window.deleteEntry = async (col, id) => {
+    if (!confirm('Delete this entry?')) return;
+    await deleteDoc(doc(db, col, id));
+    showToast('Deleted.', 'success');
+  };
+  window.replyEmail = (email, name) => {
+    window.open(`mailto:${email}?subject=Re: Your enquiry with Jexolyt&body=Hi ${name},%0D%0A%0D%0AThank you for reaching out to Jexolyt.%0D%0A%0D%0ABest,%0D%0AJexolyt Studio`);
+  };
+
+  // ── TABS ──
+  window.switchTab = (tab, btn) => {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.dash-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${tab}`).classList.add('active');
+    // Activate top tab button
+    const topBtn = document.getElementById(`tabBtn-${tab}`);
+    if (topBtn) topBtn.classList.add('active');
+    // Activate sidebar button if clicked from sidebar
+    if (btn) btn.classList.add('active');
+  };
+
+  // ── MODAL ──
+  window.openModal = (title, body) => {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = body;
+    document.getElementById('msgModal').classList.add('open');
+  };
+  window.closeModal = () => document.getElementById('msgModal').classList.remove('open');
+</script>
+</body>
+</html>

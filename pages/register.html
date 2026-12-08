@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Team Account — Jexolyt</title>
+    <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+    <link rel="stylesheet" href="../css/main.css?v=20261206">
+  <style>
+    :root{
+  --bg:#0f1117;
+  --card-bg:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --input-bg:rgba(255,255,255,0.05);
+  --gold:#3157E8;
+  --text:#ffffff;
+  --muted:rgba(255,255,255,0.55);
+}
+
+body{
+  background:#0f1117;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:24px 16px;
+  overflow-x:hidden;
+  color:white;
+  font-family:'Manrope',sans-serif;
+  background:
+    radial-gradient(circle at 50% 0,rgba(49,87,232,.18) 0%,transparent 38%),
+    linear-gradient(135deg,#0f1117,#131926 55%,#0f1117);
+}
+
+h1,h2,h3,h4,h5,h6{font-family:'Sora',sans-serif}
+
+.login-container{
+  width:100%;
+  max-width:520px;
+  padding:12px;
+  box-sizing:border-box;
+  position:relative;
+  z-index:2;
+}
+
+.login-brand{
+  text-align:center;
+  margin-bottom:24px;
+}
+
+.logo-mark{
+  display:block;
+  width:56px;
+  height:auto;
+  margin:auto;
+  filter:drop-shadow(0 8px 18px rgba(49,87,232,.24));
+}
+
+.login-brand h1{
+  margin-top:18px;
+}
+
+.login-brand h1 img{display:block;width:min(240px,70vw);height:auto;margin:auto}
+
+.login-brand p{
+  color:var(--muted);
+  margin-top:8px;
+}
+
+.login-card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+  border-radius:22px;
+  padding:clamp(20px,5vw,36px);
+  box-shadow:0 25px 60px rgba(0,0,0,.25);
+}
+
+.form-group{
+  margin-bottom:22px;
+}
+
+.form-group label{
+  display:block;
+  color:rgba(255,255,255,.8);
+  margin-bottom:10px;
+  font-weight:600;
+  font-size:15px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+  width:100%;
+  min-height:54px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.1);
+  background:var(--input-bg);
+  color:white;
+  padding:0 18px;
+  font-size:15px;
+  outline:none;
+  transition:.3s;
+  box-sizing:border-box;
+}
+
+.form-group textarea{
+  min-height:100px;
+  padding:14px 18px;
+  resize:vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 4px rgba(49,87,232,.12);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder{
+  color:rgba(255,255,255,.3);
+}
+
+.login-btn{
+  width:100%;
+  height:48px;
+  border:none;
+  border-radius:14px;
+  background:var(--gold);
+  color:white;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.login-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 30px rgba(49,87,232,.25);
+}
+
+.divider{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:24px 0;
+}
+
+.divider::before,
+.divider::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:rgba(255,255,255,.08);
+}
+
+.divider span{
+  color:rgba(255,255,255,.4);
+}
+
+.google-btn{
+  width:100%;
+  min-height:52px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);
+  color:white;
+  cursor:pointer;
+  font:inherit;
+  font-weight:600;
+  transition:background .18s,border-color .18s;
+}
+.google-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(49,87,232,.45)}
+.google-btn:disabled,.login-btn:disabled{opacity:.62;cursor:wait}
+.register-form [hidden]{display:none!important}
+#registerMessage{line-height:1.55;overflow-wrap:anywhere}
+.form-group select{color-scheme:dark}
+.form-group input[readonly]{opacity:.75}
+
+.login-footer-text{
+  text-align:center;
+  margin-top:22px;
+  color:rgba(255,255,255,.45);
+}
+
+.login-footer-text a{
+  color:var(--gold);
+  text-decoration:none;
+}
+
+@media(max-width:600px){
+  body{align-items:flex-start;padding:20px 10px 28px}
+  .login-container{max-width:460px;padding:4px}
+  .login-brand{margin-bottom:18px}
+  .logo-mark{width:48px;height:auto}
+  .login-brand h1{font-size:clamp(34px,10vw,42px);margin-top:10px}
+  .login-brand p{font-size:.92rem}
+  .login-card{border-radius:18px;padding:20px 16px}
+  .form-group{margin-bottom:17px}
+  .form-group label{font-size:14px;margin-bottom:8px}
+  .form-group input,.form-group select,.form-group textarea{min-height:50px;padding-left:14px;padding-right:14px;font-size:16px}
+  .form-group textarea{min-height:92px;padding-top:12px}
+  .login-btn{min-height:50px;height:auto;font-size:16px}
+  .divider{margin:18px 0}
+  .google-btn{min-height:50px}
+  .login-footer-text{font-size:.9rem;line-height:1.6;margin-top:18px}
+}
+
+@media(max-width:360px){
+  .login-card{padding:18px 13px}
+  .form-group input,.form-group select,.form-group textarea{padding-left:12px;padding-right:12px}
+}
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body class="auth-page signup-page team-signup-page">
+<div class="bg-pattern"></div>
+<div class="bg-lines"></div>
+
+<div class="register-layout">
+  <aside class="register-showcase" aria-label="JEXOLYT freelancer account">
+    <a class="register-showcase-brand" href="../index.html" aria-label="JEXOLYT home">
+      <img src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
+      <img src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT">
+    </a>
+    <div class="register-showcase-content">
+      <span class="register-showcase-badge">JEXOLYT member access</span>
+      <h1>Good work<br><em>starts</em><br>together.</h1>
+      <p>Create your profile, share your skills, and join projects in the JEXOLYT freelancer network.</p>
+      <div class="register-showcase-stats">
+        <div><strong>01</strong><span>Skills</span></div>
+        <div><strong>02</strong><span>Projects</span></div>
+        <div><strong>03</strong><span>Teamwork</span></div>
+      </div>
+    </div>
+  </aside>
+
+<div class="login-container">
+
+    <div class="login-brand">
+        <img class="logo-mark" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
+        <h1><img src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT"></h1>
+        <p>Create your Jexolyt team account</p>
+    </div>
+
+    <div class="login-card">
+
+        <form class="register-form">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" maxlength="100" placeholder="Enter your full name" autocomplete="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="your-name" pattern="[a-z0-9][a-z0-9._-]{2,29}" minlength="3" maxlength="30" required>
+            </div>
+
+            <div class="form-group">
+                <label for="primaryCategory">Primary Professional Category</label>
+                <select id="primaryCategory" required>
+                    <option value="">Loading categories…</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills</label>
+                <input type="text" id="skills" maxlength="1000" placeholder="React, Figma, Node.js">
+            </div>
+
+            <div class="form-group">
+                <label for="bio">Professional Bio</label>
+                <textarea id="bio" maxlength="2000" placeholder="Tell us about your professional work." rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="your@email.com" autocomplete="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create password" minlength="8" autocomplete="new-password" required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Confirm password" minlength="8" autocomplete="new-password" required>
+            </div>
+
+            <p id="registerMessage" role="status" aria-live="polite" style="color:#e2c99a;margin:0 0 16px;"></p>
+            <button type="submit" class="login-btn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="divider">
+            <span>or</span>
+        </div>
+
+       <button class="google-btn" id="googleRegisterBtn" type="button">
+    Continue with Google
+</button>
+
+        <p class="login-footer-text">
+            Already have an account?
+            <a href="login.html">Login</a>
+            &nbsp;·&nbsp;
+            <a href="../index.html">← Back</a>
+        </p>
+
+    </div>
+
+</div>
+</div>
+
+<script type="module">
+
+import { auth, db } from "../js/firebase-config.js";
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  runTransaction,
+  serverTimestamp,
+  where
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { googleAuthErrorMessage, shouldUseGoogleRedirectFallback } from "../js/google-auth-errors.mjs";
+
+const registerForm = document.querySelector(".register-form");
+const message = document.getElementById("registerMessage");
+const categorySelect = document.getElementById("primaryCategory");
+let registrationBusy = false;
+let currentUser = null;
+let registrationStep = "validation";
+const completingProfile = new URLSearchParams(location.search).get("complete") === "1";
+const googleRegistrationKey = "jexlyt-google-registration";
+const passwordFields = [
+  document.getElementById("password").closest(".form-group"),
+  document.getElementById("confirmPassword").closest(".form-group")
+];
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  if (user && !user.isAnonymous && user.email) {
+    try {
+      const staffSnapshot = await getDoc(doc(db, "team", user.email.toLowerCase()));
+      if (staffSnapshot.exists() && staffSnapshot.data().active !== false) {
+        window.location.replace("./pages/staff-dashboard.html");
+        return;
+      }
+    } catch (error) {
+      console.error("Could not verify staff registration access:", error);
+      message.textContent = "Could not verify your staff access. Please try again.";
+      return;
+    }
+  }
+  const pendingGoogleRegistration = sessionStorage.getItem(googleRegistrationKey);
+  if (user && pendingGoogleRegistration && user.providerData.some(provider => provider.providerId === "google.com")) {
+    sessionStorage.removeItem(googleRegistrationKey);
+    try {
+      void finishGoogleRegistration(user, JSON.parse(pendingGoogleRegistration)).catch(error => {
+        console.error("Google registration redirect recovery failed:", error);
+        message.textContent = registrationErrorMessage(error);
+        void signOut(auth);
+      });
+    } catch (error) {
+      console.error("Saved Google registration data is invalid:", error);
+      message.textContent = "Could not restore your registration details. Please complete the form again.";
+      void signOut(auth);
+    }
+    return;
+  }
+  if (user && !completingProfile && !pendingGoogleRegistration) {
+    message.textContent = "A sign-in account is already active. If an earlier registration stopped while saving your JEXLYT profile, keep the same form details and submit again to finish it.";
+  }
+  if (!completingProfile || !user) return;
+  document.getElementById("name").value = user.displayName || "";
+  document.getElementById("email").value = user.email || "";
+  document.getElementById("name").readOnly = Boolean(user.displayName);
+  document.getElementById("email").readOnly = Boolean(user.email);
+  passwordFields.forEach(field => {
+    field.hidden = true;
+    field.querySelector("input").required = false;
+  });
+  document.getElementById("googleRegisterBtn").hidden = true;
+  registerForm.querySelector('button[type="submit"]').textContent = "Complete Member Profile";
+  message.textContent = "Complete your JEXLYT profile to apply for member approval.";
+});
+
+async function loadCategories() {
+  const categories = await getDocs(query(collection(db, "categories"), where("isActive", "==", true)));
+  categorySelect.replaceChildren(new Option("Select a category", ""));
+  categories.docs
+    .map(item => ({ id: item.id, ...item.data() }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .forEach(category => categorySelect.add(new Option(category.name, category.slug)));
+  if (!categories.size) {
+    categorySelect.replaceChildren(new Option("Categories are being set up", ""));
+    categorySelect.disabled = true;
+    message.textContent = "The owner needs to initialize professional categories in the admin dashboard before registration.";
+  }
+}
+
+function splitSkills(value) {
+  return [...new Set(value.split(",").map(skill => skill.trim()).filter(Boolean))].slice(0, 40);
+}
+
+function registrationErrorMessage(error) {
+  if (error.code === "permission-denied" || error.code === "firestore/permission-denied") {
+    return "Your sign-in account exists, but Firestore rejected the member profile or username reservation. Do not create another account. Ask the site owner to confirm your selected category is active and deploy the latest Firestore rules, then submit this form again.";
+  }
+  if (error.code === "already-exists") {
+    return "That username is already taken. Choose a different username and try again.";
+  }
+  if (error.code === "unavailable" || error.code === "firestore/unavailable") {
+    return "Firestore is temporarily unavailable. Your sign-in account may already exist; keep this page open and retry the form.";
+  }
+  return `${registrationStep}: ${error.message || "Registration failed. Please try again."}`;
+}
+
+function isRegistrationDataError(error) {
+  return ["permission-denied", "firestore/permission-denied", "already-exists", "unavailable", "firestore/unavailable"]
+    .includes(error.code);
+}
+
+async function createMemberProfile(user, formValues) {
+  const username = formValues.username.toLowerCase();
+  const memberRef = doc(db, "members", user.uid);
+  const usernameRef = doc(db, "usernames", username);
+
+  return runTransaction(db, async transaction => {
+    registrationStep = "Checking your username";
+    const [existingMember, existingUsername] = await Promise.all([
+      transaction.get(memberRef),
+      transaction.get(usernameRef)
+    ]);
+    if (existingMember.exists()) return false;
+    if (existingUsername.exists()) {
+      const error = new Error("That username is already taken. Please choose another.");
+      error.code = "already-exists";
+      throw error;
+    }
+
+    registrationStep = "Saving your member profile and reserving the username";
+    transaction.set(usernameRef, { uid: user.uid, createdAt: serverTimestamp() });
+    transaction.set(memberRef, {
+      uid: user.uid,
+      email: user.email,
+      name: formValues.name,
+      username,
+      professionalTitle: "",
+      bio: formValues.bio,
+      primaryCategory: formValues.primaryCategory,
+      specializations: [],
+      skills: splitSkills(formValues.skills),
+      education: [],
+      certifications: [],
+      experience: "",
+      portfolioUrl: "",
+      socialLinks: [],
+      profileImageUrl: "",
+      profileImagePath: "",
+      accountStatus: "pending",
+      role: "member",
+      visibility: {
+        profile: false,
+        photo: true,
+        projects: true,
+        education: true,
+        certifications: true,
+        skills: true,
+        experience: true,
+        socialLinks: true,
+        contact: false
+      },
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    return true;
+  });
+}
+
+function googleRegistrationValues(user, savedValues) {
+  const name = savedValues.name || user.displayName || "";
+  const usernameBase = name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 23)
+    || "member";
+  return {
+    name,
+    email: user.email || "",
+    username: savedValues.username || `${usernameBase}-${user.uid.slice(-5).toLowerCase()}`,
+    primaryCategory: savedValues.primaryCategory,
+    skills: savedValues.skills || "",
+    bio: savedValues.bio || ""
+  };
+}
+
+async function finishGoogleRegistration(user, savedValues) {
+  const values = googleRegistrationValues(user, savedValues);
+  const created = await createMemberProfile(user, values);
+  if (!created) {
+    const snapshot = await getDoc(doc(db, "members", user.uid));
+    if (snapshot.exists() && snapshot.data().accountStatus === "approved") {
+      window.location.href = "./member-dashboard.html";
+      return;
+    }
+    await signOut(auth);
+    message.textContent = `This Google account already has a JEXLYT profile${snapshot.exists() ? ` (${snapshot.data().accountStatus || "pending"})` : ""}. Sign in to continue.`;
+    return;
+  }
+  await signOut(auth);
+  message.textContent = "Account created. Your JEXLYT profile is awaiting approval.";
+}
+
+function getRegistrationValues(useGoogle = false, googleUser = null) {
+  const name = document.getElementById("name").value.trim() || googleUser?.displayName || "";
+  const email = document.getElementById("email").value.trim() || googleUser?.email || "";
+  const usernameInput = document.getElementById("username").value.trim();
+  const generatedUsername = (name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 23)
+    || "member") + "-" + (googleUser?.uid || "").slice(-5).toLowerCase();
+  return {
+    name,
+    email,
+    username: usernameInput || (useGoogle ? generatedUsername.slice(0, 30) : ""),
+    primaryCategory: categorySelect.value,
+    skills: document.getElementById("skills").value,
+    bio: document.getElementById("bio").value.trim()
+  };
+}
+
+registerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (registrationBusy) return;
+  const values = getRegistrationValues();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+  const completingExistingAccount = Boolean(currentUser);
+  if (!registerForm.reportValidity()) return;
+  if (!currentUser && password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+  registrationBusy = true;
+  const button = registerForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  registrationStep = "Creating your sign-in account";
+  message.textContent = "Creating your account…";
+  try {
+    const user = currentUser || (await createUserWithEmailAndPassword(auth, values.email, password)).user;
+    if (!user.displayName) await updateProfile(user, { displayName: values.name });
+    const created = await createMemberProfile(user, values);
+    await auth.signOut();
+    message.textContent = !created
+      ? "A member profile already exists for this account. Sign in to check its approval status."
+      : completingExistingAccount
+      ? "Profile completed. Wait for the JEXLYT team to approve your account."
+      : "Account created. Your JEXLYT profile is awaiting approval; sign in after the team approves it.";
+    if (created) registerForm.reset();
+  } catch (error) {
+    console.error("Member registration failed:", error);
+    message.textContent = registrationErrorMessage(error);
+  } finally {
+    registrationBusy = false;
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+});
+
+document.getElementById("googleRegisterBtn").addEventListener("click", async event => {
+  if (registrationBusy) return;
+  const button = event.currentTarget;
+  const savedValues = {
+    name: document.getElementById("name").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    username: document.getElementById("username").value.trim(),
+    primaryCategory: categorySelect.value,
+    skills: document.getElementById("skills").value,
+    bio: document.getElementById("bio").value.trim()
+  };
+  if (!savedValues.primaryCategory) {
+    message.textContent = "Choose a professional category before continuing with Google.";
+    return;
+  }
+  registrationBusy = true;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  message.textContent = "Connecting your Google account…";
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    await finishGoogleRegistration(credential.user, savedValues);
+  } catch (error) {
+    console.error("Google member registration failed:", error);
+    if (isRegistrationDataError(error)) {
+      message.textContent = registrationErrorMessage(error);
+    } else if (shouldUseGoogleRedirectFallback(error.code)) {
+      sessionStorage.setItem(googleRegistrationKey, JSON.stringify(savedValues));
+      try {
+        await signInWithRedirect(auth, provider);
+        return;
+      } catch (redirectError) {
+        sessionStorage.removeItem(googleRegistrationKey);
+        console.error("Google registration redirect failed:", redirectError);
+        message.textContent = googleAuthErrorMessage(redirectError.code);
+      }
+    } else {
+      message.textContent = googleAuthErrorMessage(error.code);
+    }
+  } finally {
+    registrationBusy = false;
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+  }
+});
+
+loadCategories().catch(error => {
+  console.error("Could not load professional categories:", error);
+  categorySelect.replaceChildren(new Option("Could not load categories", ""));
+  categorySelect.disabled = true;
+  message.textContent = "Could not load categories. Please refresh the page or try again later.";
+});
+
+</script>
+
+</body>
+</html>

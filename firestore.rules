@@ -1,0 +1,1051 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn()
+        && request.auth.token.keys().hasAny(['email'])
+        && request.auth.token.email is string
+        && request.auth.token.email in [
+          'govindsh.dev@gmail.com',
+          'Gkraja82110@gmail.com',
+          'gkraja82110@gmail.com'
+        ];
+    }
+
+    function isAnonymous() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function isChatStaff() {
+      return signedIn()
+        && request.auth.token.keys().hasAll(['jexolytAdmin', 'chatExpiresAt'])
+        && request.auth.token.jexolytAdmin == true
+        && request.auth.token.chatExpiresAt is int
+        && request.auth.token.chatExpiresAt > request.time.toMillis();
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validEmail(email) {
+      return email is string
+        && email.size() <= 254
+        && email.matches('^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$');
+    }
+
+    function activeStaff() {
+      return signedIn()
+        && request.auth.token.keys().hasAny(['email'])
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/team/$(request.auth.token.email))
+        && (!('active' in get(/databases/$(database)/documents/team/$(request.auth.token.email)).data.keys())
+          || get(/databases/$(database)/documents/team/$(request.auth.token.email)).data.active == true);
+    }
+
+    function staffRole() {
+      let staff = get(/databases/$(database)/documents/team/$(request.auth.token.email)).data;
+      return 'accessRole' in staff.keys() && staff.accessRole is string
+        ? staff.accessRole
+        : 'employee';
+    }
+
+    function staffDepartment() {
+      let staff = get(/databases/$(database)/documents/team/$(request.auth.token.email)).data;
+      return 'department' in staff.keys() && staff.department is string
+        ? staff.department
+        : '';
+    }
+
+    function staffEmailDepartment(email) {
+      let staff = get(/databases/$(database)/documents/team/$(email)).data;
+      return 'department' in staff.keys() && staff.department is string
+        ? staff.department
+        : '';
+    }
+
+    function isStaffAdmin() {
+      return isOwner() || activeStaff() && staffRole() in ['admin', 'super_admin'];
+    }
+
+    function managesDepartment(department) {
+      return isOwner()
+        || activeStaff() && (
+          staffRole() in ['admin', 'super_admin']
+          || staffRole() in ['department_head', 'team_leader']
+            && department is string
+            && department.size() > 0
+            && staffDepartment() == department
+        );
+    }
+
+    function readsDepartment(department) {
+      return isOwner() || activeStaff() && (
+        isStaffAdmin()
+        || department == 'all'
+        || department is string && department.size() > 0 && staffDepartment() == department
+      );
+    }
+
+    function activeStaffEmail(email) {
+      return email is string
+        && validEmail(email)
+        && exists(/databases/$(database)/documents/team/$(email))
+        && (!('active' in get(/databases/$(database)/documents/team/$(email)).data.keys())
+          || get(/databases/$(database)/documents/team/$(email)).data.active == true);
+    }
+
+    function validHttpUrl(url) {
+      return url is string
+        && url.size() <= 1000
+        && url.matches('^https?://[^\\s]+$');
+    }
+
+    function approvedMember(uid) {
+      return exists(/databases/$(database)/documents/members/$(uid))
+        && get(/databases/$(database)/documents/members/$(uid)).data.accountStatus == 'approved';
+    }
+
+    function canPublishProjects(uid) {
+      return approvedMember(uid)
+        && get(/databases/$(database)/documents/members/$(uid)).data.visibility.profile == true
+        && get(/databases/$(database)/documents/members/$(uid)).data.visibility.projects == true;
+    }
+
+    function matchesMemberVisibility(uid) {
+      let visibility = getAfter(/databases/$(database)/documents/members/$(uid)).data.visibility;
+      return request.resource.data.isPublic == visibility.profile
+        && request.resource.data.showSkills == visibility.skills
+        && request.resource.data.showSocialLinks == visibility.socialLinks
+        && request.resource.data.showProjects == visibility.projects
+        && request.resource.data.showPhoto == visibility.photo
+        && (!('showEducation' in request.resource.data.keys())
+          || request.resource.data.showEducation == visibility.education)
+        && (!('showCertifications' in request.resource.data.keys())
+          || request.resource.data.showCertifications == visibility.certifications)
+        && (request.resource.data.showSkills || request.resource.data.skills.size() == 0)
+        && (request.resource.data.showSocialLinks || request.resource.data.socialLinks.size() == 0)
+        && (request.resource.data.showPhoto || request.resource.data.profileImageUrl == '')
+        && (!('education' in request.resource.data.keys())
+          || request.resource.data.showEducation && request.resource.data.education.size() > 0
+          || request.resource.data.education.size() == 0)
+        && (!('certifications' in request.resource.data.keys())
+          || request.resource.data.showCertifications && request.resource.data.certifications.size() > 0
+          || request.resource.data.certifications.size() == 0);
+    }
+
+    function activeCategory(slug) {
+      return slug is string
+        && exists(/databases/$(database)/documents/categories/$(slug))
+        && get(/databases/$(database)/documents/categories/$(slug)).data.isActive == true;
+    }
+
+    function validMemberCreate(uid) {
+      return owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'username', 'professionalTitle', 'bio',
+          'primaryCategory', 'specializations', 'skills', 'experience',
+          'education', 'certifications', 'portfolioUrl', 'socialLinks', 'profileImageUrl', 'profileImagePath', 'accountStatus',
+          'role', 'visibility', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9][a-z0-9._-]{2,29}$')
+        && activeCategory(request.resource.data.primaryCategory)
+        && request.resource.data.accountStatus == 'pending'
+        && request.resource.data.role == 'member'
+        && request.resource.data.visibility is map
+        && request.resource.data.visibility.profile == false
+        && request.resource.data.education is list
+        && request.resource.data.education.size() <= 12
+        && request.resource.data.certifications is list
+        && request.resource.data.certifications.size() <= 12
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validPublicProfile(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid', 'username', 'name', 'professionalTitle', 'bio',
+          'primaryCategory', 'skills', 'socialLinks', 'portfolioUrl',
+          'profileImageUrl', 'isPublic', 'showSkills', 'showSocialLinks',
+          'showProjects', 'showPhoto', 'education', 'certifications',
+          'showEducation', 'showCertifications', 'featured', 'publishState', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.professionalTitle is string
+        && request.resource.data.professionalTitle.size() <= 100
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 2000
+        && request.resource.data.primaryCategory is string
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() <= 40
+        && request.resource.data.socialLinks is list
+        && request.resource.data.socialLinks.size() <= 12
+        && request.resource.data.portfolioUrl is string
+        && request.resource.data.profileImageUrl is string
+        && request.resource.data.isPublic is bool
+        && request.resource.data.showSkills is bool
+        && request.resource.data.showSocialLinks is bool
+        && request.resource.data.showProjects is bool
+        && request.resource.data.showPhoto is bool
+        && (!('education' in request.resource.data.keys())
+          || request.resource.data.education is list && request.resource.data.education.size() <= 12)
+        && (!('certifications' in request.resource.data.keys())
+          || request.resource.data.certifications is list && request.resource.data.certifications.size() <= 12)
+        && (!('showEducation' in request.resource.data.keys()) || request.resource.data.showEducation is bool)
+        && (!('showCertifications' in request.resource.data.keys()) || request.resource.data.showCertifications is bool)
+        && (!('featured' in request.resource.data.keys()) || request.resource.data.featured is bool)
+        && (!('publishState' in request.resource.data.keys())
+          || request.resource.data.publishState in ['public', 'private']
+            && request.resource.data.publishState == (request.resource.data.isPublic ? 'public' : 'private'))
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validProject() {
+      return request.resource.data.keys().hasOnly([
+          'title', 'shortDescription', 'description', 'coverImage', 'coverImagePath',
+          'category', 'technologies', 'tools', 'skillsUsed', 'status',
+          'startedAt', 'completedAt', 'links', 'visibility', 'featured',
+          'sortOrder', 'publishState', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && (!('coverImage' in request.resource.data.keys())
+          || request.resource.data.coverImage is string && request.resource.data.coverImage.size() <= 1000)
+        && (!('coverImagePath' in request.resource.data.keys())
+          || request.resource.data.coverImagePath is string && request.resource.data.coverImagePath.size() <= 500)
+        && request.resource.data.shortDescription is string
+        && request.resource.data.shortDescription.size() <= 300
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 5000
+        && request.resource.data.technologies is list
+        && request.resource.data.technologies.size() <= 30
+        && request.resource.data.tools is list
+        && request.resource.data.tools.size() <= 30
+        && request.resource.data.skillsUsed is list
+        && request.resource.data.skillsUsed.size() <= 30
+        && request.resource.data.links is list
+        && request.resource.data.links.size() <= 12
+        && request.resource.data.status in ['planning', 'in_progress', 'completed', 'on_hold']
+        && request.resource.data.visibility in ['private', 'public']
+        && request.resource.data.featured is bool
+        && (!('publishState' in request.resource.data.keys())
+          || request.resource.data.publishState in ['public', 'private']
+            && (request.resource.data.publishState != 'public' || request.resource.data.visibility == 'public'))
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    match /members/{uid} {
+      allow get: if owns(uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if validMemberCreate(uid);
+      allow update: if isOwner()
+        || (owns(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'username', 'professionalTitle', 'bio', 'primaryCategory',
+            'specializations', 'skills', 'experience', 'portfolioUrl',
+            'education', 'certifications', 'socialLinks', 'profileImageUrl',
+            'profileImagePath', 'visibility', 'updatedAt'
+          ])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.username == resource.data.username
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.accountStatus == resource.data.accountStatus
+          && (!('education' in request.resource.data.keys())
+            || request.resource.data.education is list && request.resource.data.education.size() <= 12)
+          && (!('certifications' in request.resource.data.keys())
+            || request.resource.data.certifications is list && request.resource.data.certifications.size() <= 12)
+          && (request.resource.data.primaryCategory == resource.data.primaryCategory
+            || activeCategory(request.resource.data.primaryCategory))
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isOwner();
+
+      match /projects/{projectId} {
+        allow read: if owns(uid)
+          || isOwner()
+          || resource.data.publishState == 'public';
+        allow create: if (owns(uid) && approvedMember(uid) || isOwner())
+          && validProject()
+          && request.resource.data.publishState in ['public', 'private']
+          && (request.resource.data.publishState != 'public' || isOwner() || canPublishProjects(uid))
+          && request.resource.data.createdAt == request.time;
+        allow update: if (owns(uid) && approvedMember(uid) || isOwner())
+          && validProject()
+          && (request.resource.data.publishState != 'public' || isOwner() || canPublishProjects(uid))
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if owns(uid) || isOwner();
+      }
+    }
+
+    match /publicProfiles/{uid} {
+      allow read: if resource.data.publishState == 'public'
+        || owns(uid)
+        || isOwner();
+      allow create, update: if validPublicProfile(uid)
+        && ((owns(uid) && approvedMember(uid) && matchesMemberVisibility(uid))
+          || isOwner());
+      allow delete: if owns(uid) || isOwner();
+    }
+
+    match /categories/{categorySlug} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /adminActivity/{activityId} {
+      allow read: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly([
+          'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'
+        ])
+        && request.resource.data.actorEmail == request.auth.token.email
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 80
+        && request.resource.data.targetType is string
+        && request.resource.data.targetType.size() <= 40
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId.size() <= 200
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() <= 300
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /usernames/{username} {
+      allow get: if signedIn();
+      allow list: if isOwner();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isOwner();
+    }
+
+    match /contacts/{contactId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'email', 'service', 'budget', 'message', 'createdAt', 'read'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'service', 'budget', 'message', 'createdAt', 'read'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && validEmail(request.resource.data.email)
+        && request.resource.data['service'] is string
+        && request.resource.data['service'].size() <= 100
+        && request.resource.data.budget is string
+        && request.resource.data.budget.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.read == false;
+      allow read, update, delete: if isOwner();
+    }
+
+    match /clients/{uid} {
+      allow get: if owns(uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /applications/{applicationId} {
+      allow create: if request.resource.data.keys().hasAll([
+          'name', 'email', 'role', 'skills', 'portfolio', 'why',
+          'createdAt', 'status', 'read'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'role', 'skills', 'portfolio', 'why',
+          'createdAt', 'status', 'read'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && validEmail(request.resource.data.email)
+        && request.resource.data.role is string
+        && request.resource.data.role.size() > 0
+        && request.resource.data.role.size() <= 80
+        && request.resource.data.skills is string
+        && request.resource.data.skills.size() <= 500
+        && request.resource.data.portfolio is string
+        && request.resource.data.portfolio.size() <= 500
+        && (request.resource.data.portfolio == '' || validHttpUrl(request.resource.data.portfolio))
+        && request.resource.data.why is string
+        && request.resource.data.why.size() > 0
+        && request.resource.data.why.size() <= 3000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'pending'
+        && request.resource.data.read == false;
+      allow read, delete: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'read', 'internalNotes'
+        ]);
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if isOwner();
+    }
+
+    match /staffInvitations/{email} {
+      allow get: if isOwner()
+        || signedIn() && request.auth.token.email == email
+        || activeStaff() && managesDepartment(resource.data.department);
+      allow list: if isOwner()
+        || activeStaff() && (
+          isStaffAdmin()
+          || staffRole() in ['department_head', 'team_leader']
+            && staffDepartment().size() > 0
+            && resource.data.department == staffDepartment()
+        );
+      allow create: if managesDepartment(request.resource.data.department)
+        && !exists(/databases/$(database)/documents/team/$(email))
+        && request.resource.data.keys().hasOnly([
+          'email', 'name', 'department', 'designation', 'accessRole',
+          'invitedByEmail', 'status', 'createdAt'
+        ])
+        && request.resource.data.email == email
+        && validEmail(email)
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.department is string
+        && request.resource.data.department.size() > 0
+        && request.resource.data.designation is string
+        && request.resource.data.designation.size() > 0
+        && request.resource.data.designation.size() <= 100
+        && request.resource.data.accessRole == 'employee'
+        && request.resource.data.invitedByEmail == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner()
+        || signedIn()
+          && request.auth.token.email == email
+          && request.auth.token.keys().hasAny(['email_verified'])
+          && request.auth.token.email_verified == true
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'acceptedAt', 'acceptedUid'
+          ])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedAt == request.time
+          && request.resource.data.acceptedUid == request.auth.uid;
+      allow delete: if isOwner()
+        || managesDepartment(resource.data.department);
+    }
+
+    match /team/{email} {
+      allow get: if isOwner()
+        || (signedIn() && request.auth.token.email == email);
+      allow list: if isOwner()
+        || activeStaff() && (
+          isStaffAdmin()
+          || staffRole() in ['department_head', 'team_leader']
+            && staffDepartment().size() > 0
+            && resource.data.department == staffDepartment()
+        );
+      allow create: if isOwner()
+        || signedIn()
+          && request.auth.token.email == email
+          && request.auth.token.keys().hasAny(['email_verified'])
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/staffInvitations/$(email))
+          && get(/databases/$(database)/documents/staffInvitations/$(email)).data.status == 'pending'
+          && request.resource.data.keys().hasOnly([
+            'name', 'email', 'role', 'designation', 'department',
+            'accessRole', 'active', 'addedAt', 'invitedByEmail'
+          ])
+          && request.resource.data.name == get(/databases/$(database)/documents/staffInvitations/$(email)).data.name
+          && request.resource.data.email == email
+          && request.resource.data.role == get(/databases/$(database)/documents/staffInvitations/$(email)).data.designation
+          && request.resource.data.designation == get(/databases/$(database)/documents/staffInvitations/$(email)).data.designation
+          && request.resource.data.department == get(/databases/$(database)/documents/staffInvitations/$(email)).data.department
+          && request.resource.data.accessRole == 'employee'
+          && request.resource.data.active == true
+          && request.resource.data.addedAt == request.time
+          && request.resource.data.invitedByEmail == get(/databases/$(database)/documents/staffInvitations/$(email)).data.invitedByEmail;
+      allow delete: if isOwner();
+      allow update: if isOwner()
+        || activeStaff()
+          && request.auth.token.email == email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'phone', 'emergencyContact', 'skills', 'about', 'updatedAt'
+          ])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 100
+          && request.resource.data.phone is string
+          && request.resource.data.phone.size() <= 30
+          && request.resource.data.emergencyContact is string
+          && request.resource.data.emergencyContact.size() <= 120
+          && request.resource.data.skills is list
+          && request.resource.data.skills.size() <= 40
+          && request.resource.data.about is string
+          && request.resource.data.about.size() <= 1000
+          && request.resource.data.updatedAt == request.time;
+    }
+
+    match /staffDirectory/{email} {
+      allow get: if isOwner()
+        || activeStaff() && (
+          isStaffAdmin()
+          || staffDepartment().size() > 0 && resource.data.department == staffDepartment()
+        );
+      allow list: if isOwner()
+        || activeStaff() && (
+          isStaffAdmin()
+          || staffRole() in ['department_head', 'team_leader']
+            && staffDepartment().size() > 0
+            && resource.data.department == staffDepartment()
+        );
+      allow create: if isOwner()
+        || signedIn()
+          && request.auth.token.email == email
+          && request.auth.token.keys().hasAny(['email_verified'])
+          && request.auth.token.email_verified == true
+          && getAfter(/databases/$(database)/documents/team/$(email)).data.email == email
+          && request.resource.data.keys().hasOnly([
+            'email', 'name', 'department', 'designation', 'accessRole',
+            'active', 'addedAt', 'updatedAt'
+          ])
+          && request.resource.data.email == email
+          && request.resource.data.name == getAfter(/databases/$(database)/documents/team/$(email)).data.name
+          && request.resource.data.department == getAfter(/databases/$(database)/documents/team/$(email)).data.department
+          && request.resource.data.designation == getAfter(/databases/$(database)/documents/team/$(email)).data.designation
+          && request.resource.data.accessRole == getAfter(/databases/$(database)/documents/team/$(email)).data.accessRole
+          && request.resource.data.active == true
+          && request.resource.data.addedAt == getAfter(/databases/$(database)/documents/team/$(email)).data.addedAt
+          && request.resource.data.updatedAt == request.time;
+      allow update, delete: if isOwner();
+    }
+
+    match /attendance/{attendanceId} {
+      allow get: if isOwner()
+        || activeStaff() && (resource == null || resource.data.email == request.auth.token.email);
+      allow list: if isOwner()
+        || activeStaff() && resource.data.email == request.auth.token.email;
+      allow create: if activeStaff()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['email', 'name', 'date', 'clockIn'])
+        && request.resource.data.name is string
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.clockIn == request.time;
+      allow update: if isOwner()
+        || (activeStaff()
+          && resource.data.email == request.auth.token.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clockOut'])
+          && request.resource.data.clockOut == request.time);
+      allow delete: if isOwner();
+    }
+
+    match /worklogs/{worklogId} {
+      allow read: if isOwner()
+        || activeStaff() && resource.data.email == request.auth.token.email;
+      allow create: if activeStaff()
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.date is string
+        && request.resource.data.task is string
+        && request.resource.data.task.size() > 0
+        && request.resource.data.task.size() <= 200
+        && request.resource.data.hours is number
+        && request.resource.data.hours > 0
+        && request.resource.data.hours <= 24
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 3000
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if isOwner()
+        || activeStaff() && resource.data.email == request.auth.token.email;
+    }
+
+    match /staffTasks/{taskId} {
+      allow read: if isOwner()
+        || managesDepartment(resource.data.department)
+        || activeStaff() && resource.data.assigneeEmail == request.auth.token.email;
+      allow create: if (isOwner() || managesDepartment(request.resource.data.department))
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'instructions', 'department', 'assigneeEmail',
+          'assigneeName', 'assignedByEmail', 'priority', 'startDate', 'deadline',
+          'status', 'submission', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 2000
+        && request.resource.data.instructions is string
+        && request.resource.data.instructions.size() <= 2000
+        && request.resource.data.department is string
+        && request.resource.data.department.size() > 0
+        && activeStaffEmail(request.resource.data.assigneeEmail)
+        && (isOwner() || staffRole() in ['admin', 'super_admin']
+          || staffEmailDepartment(request.resource.data.assigneeEmail) == request.resource.data.department)
+        && request.resource.data.assigneeName is string
+        && request.resource.data.assignedByEmail == request.auth.token.email
+        && request.resource.data.priority in ['Normal', 'High', 'Urgent']
+        && request.resource.data.startDate is string
+        && request.resource.data.deadline is string
+        && request.resource.data.status == 'new'
+        && request.resource.data.submission == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        || managesDepartment(resource.data.department)
+          && resource.data.department == request.resource.data.department
+          && resource.data.status == 'under_review'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'reviewedByEmail', 'reviewedAt', 'completedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['completed', 'rejected']
+          && request.resource.data.reviewedByEmail == request.auth.token.email
+          && request.resource.data.reviewedAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.status != 'completed'
+            || request.resource.data.completedAt == request.time)
+        || activeStaff()
+          && resource.data.assigneeEmail == request.auth.token.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'submission', 'submittedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['in_progress', 'under_review']
+          && request.resource.data.submission is string
+          && request.resource.data.submission.size() <= 3000
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.status != 'under_review'
+            || request.resource.data.submission.size() > 0
+              && request.resource.data.submittedAt == request.time);
+      allow delete: if isOwner();
+
+      match /comments/{commentId} {
+        function parentTask() {
+          return get(/databases/$(database)/documents/staffTasks/$(taskId)).data;
+        }
+        allow read: if isOwner()
+          || managesDepartment(parentTask().department)
+          || activeStaff() && parentTask().assigneeEmail == request.auth.token.email;
+        allow create: if activeStaff()
+          && (managesDepartment(parentTask().department)
+            || parentTask().assigneeEmail == request.auth.token.email)
+          && request.resource.data.keys().hasOnly([
+            'senderEmail', 'senderName', 'text', 'createdAt'
+          ])
+          && request.resource.data.senderEmail == request.auth.token.email
+          && request.resource.data.senderName is string
+          && request.resource.data.senderName.size() <= 100
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /staffProjects/{projectId} {
+      allow read: if isOwner() || managesDepartment(resource.data.department)
+        || activeStaff()
+          && resource.data.department == staffDepartment()
+          && resource.data.memberEmails.hasAny([request.auth.token.email]);
+      allow create: if (isOwner() || managesDepartment(request.resource.data.department))
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'department', 'managerEmail', 'memberEmails',
+          'status', 'progress', 'deadline', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1500
+        && request.resource.data.department is string
+        && request.resource.data.department.size() > 0
+        && request.resource.data.managerEmail == request.auth.token.email
+        && request.resource.data.memberEmails is list
+        && request.resource.data.memberEmails.size() > 0
+        && request.resource.data.memberEmails.size() <= 50
+        && request.resource.data.memberEmails.hasAny([request.auth.token.email])
+        && request.resource.data.status in ['planning', 'in_progress', 'completed', 'on_hold']
+        && request.resource.data.progress is number
+        && request.resource.data.progress >= 0
+        && request.resource.data.progress <= 100
+        && request.resource.data.deadline is string
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        || managesDepartment(resource.data.department)
+          && request.resource.data.department == resource.data.department
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'progress', 'updatedAt'
+          ])
+          && request.resource.data.status in ['planning', 'in_progress', 'completed', 'on_hold']
+          && request.resource.data.progress is number
+          && request.resource.data.progress >= 0
+          && request.resource.data.progress <= 100
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /leaveRequests/{requestId} {
+      allow read: if isOwner()
+        || managesDepartment(resource.data.department)
+        || activeStaff() && resource.data.requesterEmail == request.auth.token.email;
+      allow create: if activeStaff()
+        && request.resource.data.keys().hasOnly([
+          'requesterEmail', 'requesterName', 'department', 'type', 'startDate',
+          'endDate', 'reason', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.requesterEmail == request.auth.token.email
+        && request.resource.data.requesterName is string
+        && request.resource.data.requesterName.size() <= 100
+        && request.resource.data.department == staffDepartment()
+        && staffDepartment().size() > 0
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.startDate is string
+        && request.resource.data.endDate is string
+        && request.resource.data.endDate >= request.resource.data.startDate
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        || managesDepartment(resource.data.department)
+          && request.resource.data.department == resource.data.department
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'reviewedByEmail', 'reviewedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedByEmail == request.auth.token.email
+          && request.resource.data.reviewedAt == request.time
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /attendanceCorrections/{requestId} {
+      allow read: if isOwner()
+        || managesDepartment(resource.data.department)
+        || activeStaff() && resource.data.requesterEmail == request.auth.token.email;
+      allow create: if activeStaff()
+        && request.resource.data.keys().hasOnly([
+          'requesterEmail', 'requesterName', 'department', 'date',
+          'type', 'reason', 'status', 'createdAt'
+        ])
+        && request.resource.data.requesterEmail == request.auth.token.email
+        && request.resource.data.requesterName is string
+        && request.resource.data.department == staffDepartment()
+        && staffDepartment().size() > 0
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner()
+        || managesDepartment(resource.data.department)
+          && request.resource.data.department == resource.data.department
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'reviewedByEmail', 'reviewedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedByEmail == request.auth.token.email
+          && request.resource.data.reviewedAt == request.time
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /teamMessages/{messageId} {
+      allow read: if isOwner()
+        || activeStaff()
+          && resource.data.participants.hasAny([request.auth.token.email]);
+      allow create: if activeStaff()
+        && request.resource.data.keys().hasOnly([
+          'senderEmail', 'senderName', 'recipientEmail', 'participants', 'text', 'createdAt'
+        ])
+        && request.resource.data.senderEmail == request.auth.token.email
+        && request.resource.data.senderName is string
+        && request.resource.data.senderName.size() <= 100
+        && activeStaffEmail(request.resource.data.recipientEmail)
+        && request.resource.data.recipientEmail != request.auth.token.email
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants.hasAll([
+          request.auth.token.email, request.resource.data.recipientEmail
+        ])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /teamAnnouncements/{announcementId} {
+      allow read: if readsDepartment(resource.data.department);
+      allow create: if (isOwner() && request.resource.data.department == 'all'
+          || managesDepartment(request.resource.data.department))
+        && request.resource.data.keys().hasOnly([
+          'title', 'message', 'department', 'createdByEmail', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.createdByEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isOwner();
+    }
+
+    match /teamNotifications/{notificationId} {
+      allow read: if isOwner()
+        || activeStaff() && resource.data.recipientEmail == request.auth.token.email;
+      allow create: if isOwner();
+      allow update: if activeStaff()
+        && resource.data.recipientEmail == request.auth.token.email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow delete: if isOwner();
+    }
+
+    match /teamResources/{resourceId} {
+      allow read: if readsDepartment(resource.data.department);
+      allow create: if managesDepartment(request.resource.data.department)
+        && request.resource.data.keys().hasOnly([
+          'title', 'category', 'department', 'url', 'createdByEmail', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 80
+        && request.resource.data.department is string
+        && request.resource.data.url is string
+        && request.resource.data.url.matches('^https://[^\\s]+$')
+        && request.resource.data.createdByEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isOwner();
+    }
+
+    match /teamPreferences/{email} {
+      allow read: if isOwner() || activeStaff() && request.auth.token.email == email;
+      allow create, update: if activeStaff()
+        && request.auth.token.email == email
+        && request.resource.data.keys().hasOnly([
+          'email', 'tasks', 'projects', 'attendance', 'announcements', 'messages', 'updatedAt'
+        ])
+        && request.resource.data.email == email
+        && request.resource.data.tasks is bool
+        && request.resource.data.projects is bool
+        && request.resource.data.attendance is bool
+        && request.resource.data.announcements is bool
+        && request.resource.data.messages is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /supportTickets/{ticketId} {
+      allow read: if isOwner()
+        || activeStaff() && resource.data.requesterEmail == request.auth.token.email;
+      allow create: if activeStaff()
+        && request.resource.data.keys().hasOnly([
+          'requesterEmail', 'requesterName', 'department', 'category',
+          'priority', 'title', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.requesterEmail == request.auth.token.email
+        && request.resource.data.requesterName is string
+        && request.resource.data.department == staffDepartment()
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 80
+        && request.resource.data.priority in ['Normal', 'High', 'Urgent']
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 3000
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update, delete: if isOwner();
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'username', 'email', 'phone', 'stack', 'statusMsg',
+          'online', 'createdAt'
+        ])
+        && request.resource.data.uid == uid;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'username', 'phone', 'stack', 'statusMsg', 'online'
+        ]);
+      allow delete: if false;
+    }
+
+    match /chats/{chatId} {
+      allow get: if isOwner() || isChatStaff()
+        || (signedIn()
+          && exists(/databases/$(database)/documents/chats/$(chatId))
+          && resource.data.members is list
+          && resource.data.members.hasAny([request.auth.uid]))
+        || (signedIn()
+          && !exists(/databases/$(database)/documents/chats/$(chatId))
+          && chatId.matches('^guest_' + request.auth.uid + '_[a-f0-9]{48}$'));
+      allow list: if isOwner() || isChatStaff()
+        || (signedIn()
+          && exists(/databases/$(database)/documents/chats/$(chatId))
+          && resource.data.members is list
+          && resource.data.members.hasAny([request.auth.uid]));
+      allow create: if signedIn()
+        && !isChatStaff()
+        && request.resource.data.members is list
+        && request.resource.data.members.hasAny([request.auth.uid])
+        && (!isAnonymous() || (
+          request.resource.data.keys().hasOnly([
+            'sessionId', 'guestName', 'guestEmail', 'guestPhone', 'ownerEmail', 'members',
+            'lastMessage', 'lastTime', 'unread', 'createdAt'
+          ])
+          && request.resource.data.sessionId == chatId
+          && request.resource.data.members.size() == 1
+          && request.resource.data.members[0] == request.auth.uid
+          && request.resource.data.guestName is string
+          && request.resource.data.guestName.size() <= 100
+          && request.resource.data.guestEmail is string
+          && request.resource.data.guestEmail.size() <= 254
+          && request.resource.data.guestPhone is string
+          && request.resource.data.guestPhone.size() <= 20
+          && request.resource.data.ownerEmail == ''
+          && request.resource.data.lastMessage == ''
+          && request.resource.data.lastTime == request.time
+          && request.resource.data.unread == 0
+          && request.resource.data.createdAt == request.time
+        ));
+      allow update: if isOwner()
+        || (isChatStaff()
+          && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread'])
+              && request.resource.data.unread == 0
+            || request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'lastMessage', 'lastTime', 'unread'
+            ])
+              && request.resource.data.lastMessage is string
+              && request.resource.data.lastMessage.size() <= 3000
+              && request.resource.data.lastTime == request.time
+              && request.resource.data.unread == 0
+          ))
+        || (signedIn()
+          && resource.data.members is list
+          && resource.data.members.hasAny([request.auth.uid])
+          && (!isAnonymous() || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'guestName', 'guestEmail', 'guestPhone', 'lastMessage', 'lastTime', 'unread'
+            ])
+            && request.resource.data.guestName is string
+            && request.resource.data.guestName.size() > 0
+            && request.resource.data.guestName.size() <= 100
+            && request.resource.data.guestEmail is string
+            && request.resource.data.guestEmail.size() <= 254
+            && request.resource.data.guestPhone is string
+            && request.resource.data.guestPhone.matches('^\\+[1-9][0-9]{9,14}$')
+            && request.resource.data.lastMessage is string
+            && request.resource.data.lastMessage.size() <= 3000
+            && request.resource.data.lastTime == request.time
+            && request.resource.data.unread == 1
+          )))
+        || (chatId == 'green-era-global'
+          && signedIn()
+          && resource.data.members is list
+          && request.resource.data.members is list
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.size() == resource.data.members.size() + 1
+          && request.resource.data.members.hasAny([request.auth.uid]));
+      allow delete: if isOwner() || isChatStaff();
+
+      match /messages/{messageId} {
+        function chatMember() {
+          return isChatStaff() || (signedIn() && (
+            isOwner()
+            || get(/databases/$(database)/documents/chats/$(chatId)).data.members.hasAny([request.auth.uid])
+          ));
+        }
+        allow read: if chatMember();
+        allow create: if chatMember()
+          && request.resource.data['from'] == request.auth.uid
+          && (!isChatStaff() || (
+            request.resource.data.keys().hasOnly([
+              'from', 'text', 'senderType', 'senderName', 'ownerEmail', 'createdAt'
+            ])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 3000
+            && request.resource.data.senderType == 'owner'
+            && request.resource.data.senderName is string
+            && request.resource.data.senderName.size() > 0
+            && request.resource.data.senderName.size() <= 100
+            && request.resource.data.ownerEmail == request.auth.token.adminEmail
+            && request.resource.data.createdAt == request.time
+          ))
+          && (isChatStaff() || !isAnonymous() || (
+            request.resource.data.keys().hasOnly([
+              'from', 'text', 'senderType', 'senderName', 'createdAt'
+            ])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 3000
+            && request.resource.data.senderType == 'guest'
+            && request.resource.data.senderName is string
+            && request.resource.data.senderName.size() > 0
+            && request.resource.data.senderName.size() <= 100
+            && request.resource.data.createdAt == request.time
+          ));
+        allow delete: if isChatStaff() || (
+          chatMember()
+          && resource.data['from'] == request.auth.uid
+        );
+        allow update: if false;
+      }
+    }
+  }
+}

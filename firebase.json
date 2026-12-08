@@ -1,0 +1,92 @@
+{
+"firestore": {
+"rules": "firestore.rules"
+},
+"hosting": {
+"target": "jexolyt",
+"public": ".",
+"cleanUrls": true,
+"trailingSlash": false,
+"ignore": [
+"firebase.json",
+"firebase-debug.log",
+"firestore.rules",
+"storage.rules",
+".firebaserc",
+"**/.*",
+"**/node_modules/**",
+"server/**"
+],
+"redirects": [
+{
+"source": "/pages/dashboard.html",
+"destination": "/pages/admin-panel.html",
+"type": 302
+},
+{
+"source": "/pages/dashboard",
+"destination": "/pages/admin-panel.html",
+"type": 302
+},
+{
+"source": "/index.html",
+"destination": "/",
+"type": 301
+}
+],
+"headers": [
+{
+"source": "**/*.js",
+"headers": [
+{
+"key": "Cache-Control",
+"value": "no-cache"
+},
+{
+"key": "X-Content-Type-Options",
+"value": "nosniff"
+}
+]
+},
+{
+"source": "**/*.css",
+"headers": [
+{
+"key": "Cache-Control",
+"value": "no-cache"
+}
+]
+},
+{
+"source": "**/*.html",
+"headers": [
+{
+"key": "Cache-Control",
+"value": "no-cache"
+}
+]
+},
+{
+"source": "/sitemap.xml",
+"headers": [
+{
+"key": "Content-Type",
+"value": "application/xml; charset=utf-8"
+}
+]
+},
+{
+"source": "/robots.txt",
+"headers": [
+{
+"key": "Content-Type",
+"value": "text/plain; charset=utf-8"
+}
+]
+}
+]
+},
+"storage": {
+"rules": "storage.rules"
+}
+}

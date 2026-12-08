@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare JEXOLYT service packages and build a transparent project estimate.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <title>Service Packages | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    body { padding-top: 104px; background: var(--bg-primary); }
+    .pricing-page { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 84px; }
+    .pricing-hero { max-width: 760px; margin-bottom: 30px; }
+    .pricing-hero .section-label { color: var(--brand-primary); }
+    .pricing-hero h1 { margin: 10px 0; color: var(--text-strong); font: 800 clamp(2.1rem, 5vw, 3.6rem)/1.08 var(--font-heading); letter-spacing: -.05em; }
+    .pricing-hero p, .pricing-copy { color: var(--text-light); line-height: 1.7; }
+    .pricing-back { display: inline-block; margin-bottom: 22px; color: var(--brand-dark); font-size: .82rem; font-weight: 700; text-decoration: none; }
+    .pricing-warning, .pricing-error { margin: 0 0 20px; padding: 12px 15px; border: 1px solid var(--border); border-radius: 11px; background: #fff; color: var(--text-light); font-size: .82rem; }
+    .pricing-section { margin-top: 42px; }
+    .pricing-section-heading { margin-bottom: 17px; }
+    .pricing-section-heading h2 { margin: 0 0 7px; color: var(--text-strong); font: 700 1.45rem var(--font-heading); }
+    .service-overview, .package-card, .builder-card { border: 1px solid rgba(49, 87, 232, .13); border-radius: 17px; background: #fff; box-shadow: 0 10px 28px rgba(23, 37, 84, .055); }
+    .service-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .7fr); gap: 26px; padding: 25px; }
+    .overview-title { display: flex; align-items: flex-start; gap: 14px; }
+    .overview-icon { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--brand-light); font-size: 1.35rem; }
+    .overview-icon img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .overview-title h2 { margin: 0; color: var(--text-strong); font: 700 1.2rem/1.35 var(--font-heading); }
+    .overview-category { margin: 0 0 5px; color: var(--brand-dark); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .overview-facts { display: grid; align-content: center; gap: 13px; padding-left: 22px; border-left: 1px solid var(--border-soft); }
+    .overview-fact small, .overview-fact strong { display: block; }
+    .overview-fact small { color: var(--text-light); font-size: .72rem; }
+    .overview-fact strong { margin-top: 2px; color: var(--text-strong); font-size: .92rem; }
+    .detail-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; margin-top: 16px; }
+    .detail-card { padding: 19px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+    .detail-card h3 { margin: 0 0 11px; color: var(--text-strong); font: 700 .95rem var(--font-heading); }
+    .detail-card ul { display: grid; gap: 8px; margin: 0; padding-left: 18px; color: var(--text-light); font-size: .8rem; line-height: 1.5; }
+    .package-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 15px; }
+    .package-card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 23px; }
+    .package-card.popular { border-color: var(--brand-primary); box-shadow: 0 13px 34px rgba(49, 87, 232, .12); }
+    .popular-badge { position: absolute; top: -11px; right: 18px; padding: 4px 10px; border-radius: 999px; background: var(--brand-primary); color: #fff; font-size: .64rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    .package-name { color: var(--text-strong); font: 700 1.08rem var(--font-heading); }
+    .package-price { min-height: 58px; margin: 13px 0 6px; color: var(--brand-dark); font: 800 1.45rem var(--font-heading); }
+    .package-price small { display: block; margin-top: 4px; color: var(--text-light); font: 500 .72rem var(--font-body); }
+    .package-card ul { display: grid; gap: 9px; margin: 12px 0 18px; padding-left: 18px; color: var(--text-light); font-size: .79rem; line-height: 1.5; }
+    .package-meta { display: grid; gap: 6px; margin-top: auto; padding: 12px 0 15px; border-top: 1px solid var(--border-soft); color: var(--text-light); font-size: .74rem; }
+    .package-meta strong { color: var(--text-strong); }
+    .package-limit { margin: 0 0 14px; color: var(--text-light); font-size: .72rem; line-height: 1.5; }
+    .package-button { width: 100%; min-height: 43px; border: 0; border-radius: 9px; background: var(--brand-primary); color: #fff; cursor: pointer; font-weight: 700; }
+    .package-button:hover { background: var(--brand-hover); }
+    .comparison-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+    .comparison-table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
+    .comparison-table th, .comparison-table td { padding: 13px 15px; border-bottom: 1px solid var(--border-soft); color: var(--text-light); font-size: .79rem; vertical-align: top; }
+    .comparison-table thead th { color: var(--text-strong); font-size: .82rem; }
+    .comparison-table tbody th { width: 20%; color: var(--text-strong); font-weight: 700; }
+    .comparison-table tbody tr:last-child th, .comparison-table tbody tr:last-child td { border-bottom: 0; }
+    .comparison-hint { display: none; margin: 8px 0 0; color: var(--text-light); font-size: .72rem; }
+    .builder-card { padding: 25px; }
+    .builder-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .75fr); gap: 24px; align-items: start; }
+    .builder-fields { display: grid; gap: 20px; }
+    .builder-step { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: #fff; }
+    .builder-step h3 { margin: 0 0 10px; color: var(--text-strong); font: 700 .96rem var(--font-heading); }
+    .builder-subheading { margin: 18px 0 8px; color: var(--text-strong); font: 700 .82rem var(--font-heading); }
+    .step-number { display: inline-grid; place-items: center; width: 23px; height: 23px; margin-right: 7px; border-radius: 50%; background: var(--brand-light); color: var(--brand-dark); font-size: .7rem; }
+    .form-control-pricing { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; color: var(--text-strong); }
+    .pricing-check-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .pricing-check { display: flex; align-items: flex-start; gap: 9px; min-width: 0; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text-strong); cursor: pointer; font-size: .78rem; line-height: 1.4; }
+    .pricing-check input { flex: 0 0 auto; margin-top: 3px; accent-color: var(--brand-primary); }
+    .pricing-check small { display: block; margin-top: 4px; color: var(--text-light); font-size: .68rem; }
+    .builder-summary { position: sticky; top: 118px; padding: 20px; border: 1px solid rgba(49, 87, 232, .16); border-radius: 14px; background: #fffafa; }
+    .builder-summary h3 { margin: 0 0 12px; color: var(--text-strong); font: 700 1.05rem var(--font-heading); }
+    .summary-lines { display: grid; gap: 8px; margin: 12px 0; padding: 0 0 12px; border-bottom: 1px solid var(--border-soft); list-style: none; }
+    .summary-lines li { display: flex; justify-content: space-between; gap: 12px; color: var(--text-light); font-size: .74rem; }
+    .summary-lines strong { color: var(--text-strong); text-align: right; }
+    .summary-total { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--text-light); font-size: .79rem; }
+    .summary-total strong { color: var(--text-strong); }
+    .summary-pending { margin: 12px 0 0; color: var(--brand-dark); font-size: .74rem; line-height: 1.5; }
+    .builder-summary .form-control-pricing { margin-top: 10px; }
+    .builder-submit { width: 100%; min-height: 46px; margin-top: 12px; border: 0; border-radius: 9px; background: var(--brand-primary); color: #fff; cursor: pointer; font-weight: 700; }
+    .builder-submit:disabled { opacity: .6; cursor: wait; }
+    .pricing-disclaimer, .builder-status { margin: 10px 0 0; color: var(--text-light); font-size: .72rem; line-height: 1.55; }
+    .builder-status { min-height: 1.4em; }
+    .builder-status.error { color: #a3202a; }
+    .builder-status.success { color: #17684d; }
+
+    .package-annual-price {
+      padding-top: 5px;
+      color: #17684d !important;
+      font-weight: 700 !important;
+    }
+    .pricing-hero.marketing-hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      width: 100%;
+      max-width: none;
+      grid-template-columns: minmax(0,1.25fr) minmax(260px,.75fr);
+      align-items: center;
+      gap: 28px;
+      overflow: hidden;
+      margin-bottom: 30px;
+      padding: clamp(24px,4vw,48px);
+      border: 1px solid rgba(121,82,232,.18) !important;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(56,189,248,.20), transparent 30%),
+        linear-gradient(125deg,#F4F3FF,#FFFFFF 62%,#F2FAFF) !important;
+      background-color: #F4F3FF !important;
+      background-image:
+        radial-gradient(circle at 85% 12%, rgba(56,189,248,.20), transparent 30%),
+        linear-gradient(125deg,#F4F3FF,#FFFFFF 62%,#F2FAFF) !important;
+      box-shadow: 0 22px 55px rgba(49,87,232,.10) !important;
+    }
+    .pricing-hero.marketing-hero::after {
+      position: absolute;
+      z-index: -1;
+      top: -90px;
+      right: 15%;
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgba(121,82,232,.14);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgba(121,82,232,.04), 0 0 0 56px rgba(56,189,248,.035);
+      content: '';
+      pointer-events: none;
+    }
+    .marketing-hero-copy { position: relative; z-index: 1; max-width: 760px; }
+    .pricing-hero.marketing-hero .section-label { color: #7952E8 !important; }
+    .pricing-hero.marketing-hero h1 { color: #172554 !important; }
+    .pricing-hero.marketing-hero p { color: #64748B !important; }
+    .marketing-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 21px; }
+    .marketing-hero-actions a {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 15px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #172554 !important;
+      font-size: .8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .marketing-hero-actions a:first-child { border-color: #3157E8; background: #3157E8; color: #FFFFFF !important; }
+    .marketing-hero-actions a:hover { transform: translateY(-2px); background: #F4F3FF; }
+    .marketing-hero-actions a:first-child:hover { border-color: #7952E8; background: #7952E8; }
+    .marketing-hero-stats { display: grid; gap: 10px; }
+    .marketing-hero-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 16px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: rgba(255,255,255,.88);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .marketing-hero-stat span { color: #64748B; font-size: .76rem; }
+    .marketing-hero-stat strong { color: #172554; font: 700 1.05rem var(--font-heading); }
+    .package-billing-toggle {
+      display: flex;
+      width: fit-content;
+      gap: 4px;
+      margin: 0 0 18px;
+      padding: 4px;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      background: #F4F3FF;
+    }
+    .package-billing-toggle[hidden] { display: none !important; }
+    .package-billing-toggle button {
+      min-height: 38px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #526176;
+      cursor: pointer;
+      font: 650 .78rem var(--font-body);
+      transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+    }
+    .package-billing-toggle button[aria-pressed="true"] {
+      background: #fff;
+      color: #172554;
+      box-shadow: 0 2px 8px rgba(23,37,84,.1);
+    }
+    .package-billing-toggle button span { margin-left: 4px; color: #17684d; font-size: .68rem; }
+    .marketing-service-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 13px;
+    }
+    .marketing-service-toolbar input {
+      width: min(100%,440px);
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      background: #fff;
+      color: #172554;
+      font: 400 .82rem var(--font-body);
+    }
+    .marketing-service-toolbar input:focus { border-color: #3157E8; outline: 3px solid rgba(49,87,232,.12); }
+    .marketing-service-toolbar button {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      background: #fff;
+      color: #3157E8;
+      cursor: pointer;
+      font: 700 .76rem var(--font-body);
+    }
+    .marketing-service-toolbar button[hidden] { display: none !important; }
+    .marketing-service-status { margin: 0 0 12px; color: #64748B; font-size: .76rem; }
+    .marketing-service-group[hidden] { display: none !important; }
+    .marketing-details { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 30px; }
+    .marketing-details[hidden] { display: none !important; }
+    .marketing-block, .marketing-plan-details, .marketing-plan-detail,
+    .marketing-service-group, .marketing-content-card { min-width: 0; }
+    .marketing-intro-note {
+      padding: 18px 20px;
+      border: 1px solid rgba(49, 87, 232, .18);
+      border-left: 4px solid #3157E8;
+      border-radius: 12px;
+      background: #F7F9FF;
+      color: #334155 !important;
+      line-height: 1.65;
+    }
+    .marketing-intro-note strong { color: #172554 !important; }
+    .marketing-start-here { margin-top: 0; }
+    .marketing-start-heading { margin-bottom: 12px; }
+    .marketing-start-heading h2 { margin: 0 0 5px; color: #172554; font: 700 1.15rem var(--font-heading); }
+    .marketing-start-heading p { margin: 0; color: #64748B; font-size: .82rem; line-height: 1.55; }
+    .marketing-start-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .marketing-start-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 17px;
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      background: #fff;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .marketing-start-card:hover, .marketing-start-card:focus-visible {
+      transform: translateY(-2px);
+      border-color: #3157E8;
+      box-shadow: 0 10px 24px rgba(23,37,84,.08);
+    }
+    .marketing-start-card strong { color: #172554; font: 700 .9rem var(--font-heading); }
+    .marketing-start-card span { margin-top: 6px; color: #64748B; font-size: .76rem; line-height: 1.5; }
+    .marketing-start-card small { margin-top: auto; padding-top: 12px; color: #3157E8; font-size: .76rem; font-weight: 700; }
+    .marketing-start-note {
+      margin: 12px 0 0;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #F4F3FF;
+      color: #526176;
+      font-size: .76rem;
+      line-height: 1.55;
+    }
+    .marketing-request-help {
+      margin: 0 0 16px;
+      padding: 12px 15px;
+      border: 1px solid #DCE7FF;
+      border-radius: 11px;
+      background: #F4F3FF;
+      color: #526176;
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+    .marketing-request-help strong { color: #172554; }
+    .marketing-plan-details { display: grid; gap: 12px; }
+    .marketing-plan-detail,
+    .marketing-content-card {
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(23, 37, 84, .04);
+    }
+    .marketing-plan-detail { padding: 17px 19px; }
+    .marketing-plan-detail summary,
+    .marketing-service-group summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #172554;
+      cursor: pointer;
+      font: 700 .98rem var(--font-heading);
+      list-style: none;
+    }
+    .marketing-plan-detail summary::-webkit-details-marker,
+    .marketing-service-group summary::-webkit-details-marker { display: none; }
+    .marketing-plan-detail summary::after,
+    .marketing-service-group summary::after {
+      content: '+';
+      display: grid;
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 1px solid #E2E8F0;
+      border-radius: 50%;
+      color: #3157E8;
+      font-size: 18px;
+    }
+    .marketing-plan-detail[open] summary::after,
+    .marketing-service-group[open] summary::after { content: '−'; }
+    .marketing-tier-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; margin-top: 16px; }
+    .marketing-tier-column { padding: 15px; border: 1px solid #E8EDF4; border-radius: 11px; background: #FBFCFE; }
+    .marketing-tier-column h4 { margin: 0 0 10px; color: #3157E8; font: 700 .78rem var(--font-heading); }
+    .marketing-tier-column ul { display: grid; gap: 8px; margin: 0; padding-left: 17px; color: #526176; font-size: .78rem; line-height: 1.55; }
+    .marketing-matrix-wrap,
+    .marketing-services-table-wrap { overflow-x: auto; border: 1px solid #E2E8F0; border-radius: 13px; background: #fff; }
+    .marketing-matrix,
+    .marketing-services-table { width: 100%; min-width: 640px; border-collapse: collapse; text-align: left; }
+    .marketing-matrix th, .marketing-matrix td,
+    .marketing-services-table th, .marketing-services-table td { padding: 12px 14px; border-bottom: 1px solid #E8EDF4; color: #526176; font-size: .8rem; line-height: 1.5; vertical-align: top; }
+    .marketing-matrix thead th,
+    .marketing-services-table thead th {     background: #F4F3FF; color: #172554; font-weight: 700; }
+    .marketing-matrix tbody th { color: #172554; font-weight: 650; }
+    .marketing-matrix tr:last-child th, .marketing-matrix tr:last-child td,
+    .marketing-services-table tr:last-child th, .marketing-services-table tr:last-child td { border-bottom: 0; }
+    .marketing-service-groups { display: grid; gap: 10px; }
+    .marketing-service-group { padding: 15px 17px; border: 1px solid #E2E8F0; border-radius: 13px; background: #fff; }
+    .marketing-service-count { color: #748198; font-size: .72rem; font-weight: 500; }
+    .marketing-card-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+    .marketing-platform-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .marketing-content-card { padding: 16px; }
+    .marketing-content-card strong { display: block; margin-bottom: 5px; color: #172554; font: 700 .86rem var(--font-heading); }
+    .marketing-content-card span { color: #64748B; font-size: .76rem; line-height: 1.55; }
+    .marketing-charge-layout { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,.65fr); gap: 16px; }
+    .marketing-adspend-note { padding: 20px; border: 1px solid rgba(49, 87, 232, .18); border-radius: 14px; background: #FFF7F6; color: #526176; font-size: .83rem; line-height: 1.65; }
+    .marketing-adspend-note strong { color: #9F2635; }
+    .marketing-terms { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; margin: 0; padding-left: 24px; color: #526176; font-size: .8rem; line-height: 1.6; }
+    .marketing-terms li { padding-left: 3px; }
+    .marketing-block { display: grid; gap: 14px; }
+
+    .pricing-page {
+      width: calc(100% - 30px);
+      max-width: none;
+      margin: 0 auto;
+      padding: 40px 0 80px;
+    }
+
+    .pricing-page > section {
+      width: 100%;
+      max-width: none;
+      margin-right: 0;
+      margin-left: 0;
+      padding: 0;
+    }
+
+    .pricing-hero { max-width: 820px; margin-bottom: 34px; }
+    .pricing-hero .section-label {
+      display: inline-block;
+      margin-bottom: 7px;
+      color: var(--brand-primary);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+    .pricing-hero h1 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
+    .pricing-hero p, .pricing-copy { font-size: .96rem; line-height: 1.75; }
+    .pricing-section { margin-top: clamp(42px, 6vw, 68px); }
+    .pricing-section-heading { margin-bottom: 20px; }
+    .pricing-section-heading h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+
+    .service-overview {
+      gap: 28px;
+      padding: clamp(22px, 3vw, 34px);
+      border-color: var(--border-secondary);
+      border-left: 4px solid var(--brand-primary);
+      border-radius: 12px;
+      background: var(--bg-white);
+      box-shadow: var(--shadow-sm);
+    }
+    .overview-icon {
+      flex-basis: 54px;
+      width: 54px;
+      height: 54px;
+      background: var(--brand-light);
+      font-size: 1.45rem;
+    }
+    .overview-title h2 { font-size: 1.35rem; }
+    .overview-category { color: var(--brand-primary); }
+    .overview-facts { gap: 14px; }
+    .overview-fact small { font-size: .76rem; }
+    .overview-fact strong { font-size: .96rem; }
+
+    .detail-columns { gap: 24px; margin-top: 26px; }
+    .detail-card {
+      padding: 0 0 0 18px;
+      border: 0;
+      border-left: 2px solid var(--border-accent);
+      border-radius: 0;
+      background: transparent;
+    }
+    .detail-card h3 { margin-bottom: 12px; font-size: 1rem; }
+    .detail-card ul { gap: 9px; font-size: .84rem; line-height: 1.65; }
+
+    .package-grid { gap: 20px; }
+    .package-card {
+      min-height: 400px;
+      padding: clamp(23px, 2.5vw, 32px);
+      border-color: var(--border-secondary);
+      border-radius: 16px;
+      background: var(--bg-white);
+      box-shadow: var(--shadow-sm);
+      transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    }
+    .package-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      box-shadow: var(--shadow-md);
+    }
+    .package-card.popular {
+      border: 1px solid rgba(49, 87, 232, .5);
+      background: linear-gradient(180deg, #fff4f3 0, #fff 140px);
+      box-shadow: 0 10px 28px rgba(49, 87, 232, .09);
+    }
+    .popular-badge { top: 17px; right: 17px; padding: 5px 10px; font-size: .66rem; }
+    .package-name { font-size: 1.2rem; }
+    .package-price {
+      min-height: 66px;
+      margin: 17px 0 8px;
+      color: var(--brand-primary);
+      font-size: clamp(1.65rem, 2.2vw, 2rem);
+    }
+    .package-price small { font-size: .76rem; }
+    .package-card ul { gap: 10px; font-size: .85rem; line-height: 1.6; }
+    .package-meta { gap: 8px; padding: 14px 0 16px; font-size: .78rem; }
+    .package-limit { font-size: .76rem; }
+
+    .package-button,
+    .builder-submit {
+      min-height: 48px;
+      border: 1px solid var(--brand-primary);
+      border-radius: 9px;
+      background: var(--brand-primary);
+      box-shadow: 0 4px 12px rgba(49, 87, 232, .14);
+      color: #fff;
+      font-size: .9rem;
+      font-weight: 700;
+      transition: transform .22s ease, background .22s ease, box-shadow .22s ease;
+    }
+    .package-button:hover,
+    .builder-submit:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: var(--brand-hover);
+      box-shadow: 0 7px 16px rgba(49, 87, 232, .2);
+    }
+    .package-button:focus-visible,
+    .builder-submit:focus-visible {
+      outline: 3px solid rgba(49, 87, 232, .25);
+      outline-offset: 3px;
+    }
+
+    .builder-card {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .builder-grid { gap: clamp(24px, 4vw, 48px); }
+    .builder-fields { gap: 24px; }
+    .builder-step h3 { font-size: 1rem; }
+    .step-number { width: 27px; height: 27px; font-size: .75rem; }
+    .form-control-pricing {
+      min-height: 48px;
+      border-color: #dedbd6;
+      border-radius: 9px;
+      background: #fff;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .form-control-pricing:focus {
+      border-color: #3157E8;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(49, 87, 232, .14);
+    }
+    textarea.form-control-pricing { min-height: 128px; }
+    .pricing-check-list { gap: 10px; }
+    .pricing-check {
+      min-height: 66px;
+      padding: 12px;
+      border-color: var(--border-primary);
+      border-radius: 9px;
+      background: #fff;
+      font-size: .8rem;
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .pricing-check:hover { border-color: #3157E8; background: #F4F3FF; }
+    .pricing-check:has(input:checked) {
+      border-color: rgba(49, 87, 232, .55);
+      background: rgba(49, 87, 232, .08);
+    }
+    .pricing-check small { font-size: .7rem; }
+
+    .builder-summary {
+      padding: 24px;
+      border-color: rgba(49, 87, 232, .16);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow-md);
+    }
+    .builder-summary h3 { font-size: 1.08rem; }
+    .summary-lines { border-color: var(--border-secondary); }
+    .summary-lines li, .summary-total { font-size: .8rem; }
+    .summary-pending { font-size: .76rem; }
+    .pricing-disclaimer, .builder-status { font-size: .76rem; }
+
+    .comparison-wrap {
+      border-color: var(--border-secondary);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .comparison-table th, .comparison-table td {
+      padding: 15px 17px;
+      font-size: .82rem;
+      line-height: 1.55;
+    }
+    .comparison-table thead th { background: #fff4f3; font-size: .86rem; }
+
+    body .pricing-page #builder {
+      margin-top: 56px;
+      padding: clamp(20px, 3.5vw, 40px) !important;
+      border: 1px solid #E2E8F0 !important;
+      border-radius: 22px;
+      background: #F4F3FF !important;
+      box-shadow: 0 16px 40px rgba(23, 37, 84, .06) !important;
+    }
+
+    body .pricing-page #builder .pricing-section-heading {
+      max-width: 760px;
+      margin-bottom: 26px;
+    }
+
+    body .pricing-page #builder .pricing-section-heading h2 {
+      color: #172554 !important;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+    }
+
+    body .pricing-page #builder .pricing-copy {
+      color: #64748B !important;
+    }
+
+    body .pricing-page #builder .builder-card {
+      padding: 0;
+      border: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    body .pricing-page #builder .builder-grid {
+      gap: clamp(18px, 2.5vw, 30px);
+    }
+
+    body .pricing-page #builder .builder-fields {
+      gap: 14px;
+    }
+
+    body .pricing-page #builder .builder-step {
+      width: 100%;
+      min-width: 0;
+      justify-self: stretch;
+      padding: clamp(16px, 2vw, 22px);
+      border: 1px solid #E2E8F0 !important;
+      border-radius: 15px;
+      background: #FFFFFF !important;
+      box-shadow: 0 6px 18px rgba(23, 37, 84, .04) !important;
+    }
+
+    body .pricing-page #builder .builder-step h3 {
+      margin-bottom: 14px;
+      color: #172554 !important;
+      font-size: 1rem;
+    }
+
+    body .pricing-page #builder .builder-optional {
+      color: #64748B !important;
+      font-size: .76rem;
+      font-weight: 500;
+    }
+
+    body .pricing-page #builder .builder-help {
+      margin: -4px 0 14px;
+      color: #64748B !important;
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+
+    body .pricing-page #builder .builder-subheading {
+      margin: 18px 0 8px;
+      color: #172554 !important;
+      font: 700 .84rem var(--font-ui), sans-serif;
+    }
+
+    body .pricing-page #builder .builder-subheading--first {
+      margin-top: 0;
+    }
+
+    body .pricing-page #builder .builder-subheading--separated {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    body .pricing-page #builder .builder-field-label {
+      display: block;
+      margin: 8px 0 6px;
+      color: #475569 !important;
+      font-size: .76rem;
+      font-family: var(--font-ui) !important;
+      font-weight: 600 !important;
+    }
+
+    body .pricing-page #builder .builder-summary .builder-field-label {
+      color: #CBD5E1 !important;
+    }
+
+    body .pricing-page #builder .builder-summary .form-control-pricing::placeholder {
+      color: #94A3B8 !important;
+    }
+
+    body .pricing-page #builder .builder-select-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    body .pricing-page #builder .step-number {
+      background: rgba(49, 87, 232, .1) !important;
+      color: #3157E8 !important;
+    }
+
+    body .pricing-page #builder .form-control-pricing {
+      border-color: #CBD5E1 !important;
+      background: #FFFFFF !important;
+      color: #172554 !important;
+    }
+
+    body .pricing-page #builder .form-control-pricing:focus {
+      border-color: #3157E8 !important;
+      box-shadow: 0 0 0 3px rgba(49, 87, 232, .14) !important;
+    }
+
+    body .pricing-page #builder .pricing-check {
+      border-color: #E2E8F0 !important;
+      background: #FFFFFF !important;
+      color: #172554 !important;
+    }
+
+    body .pricing-page #builder .pricing-check:hover {
+      border-color: #3157E8 !important;
+      background: #F4F3FF !important;
+    }
+
+    body .pricing-page #builder .pricing-check:has(input:checked) {
+      border-color: #3157E8 !important;
+      background: rgba(49, 87, 232, .08) !important;
+      box-shadow: 0 0 0 2px rgba(49, 87, 232, .08) !important;
+    }
+
+    body .pricing-page #builder .pricing-check small {
+      color: #64748B !important;
+    }
+
+    body .pricing-page #builder .builder-summary {
+      padding: clamp(20px, 2.4vw, 28px);
+      border: 1px solid #26334D !important;
+      border-radius: 18px;
+      background: linear-gradient(155deg, #111A2E, #0B1020) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 18px 40px rgba(11, 16, 32, .2) !important;
+    }
+
+    body .pricing-page #builder .builder-summary h3,
+    body .pricing-page #builder .summary-lines strong,
+    body .pricing-page #builder .summary-total strong,
+    body .pricing-page #builder .pricing-disclaimer strong {
+      color: #FFFFFF !important;
+    }
+
+    body .pricing-page #builder .summary-lines {
+      border-color: rgba(148, 163, 184, .22) !important;
+    }
+
+    body .pricing-page #builder .summary-lines li,
+    body .pricing-page #builder .summary-total,
+    body .pricing-page #builder .pricing-disclaimer {
+      color: #CBD5E1 !important;
+    }
+
+    body .pricing-page #builder .summary-lines li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+    }
+
+    body .pricing-page #builder .summary-total {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+
+    body .pricing-page #builder .summary-lines strong,
+    body .pricing-page #builder .summary-total strong {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    body .pricing-page .package-card .package-price {
+      color: #3157E8 !important;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    body .pricing-page .package-card .package-price small {
+      color: #64748B !important;
+    }
+
+    body .pricing-page #builder .summary-total strong {
+      color: #38BDF8 !important;
+      font-size: 1rem;
+    }
+
+    body .pricing-page #builder .summary-pending {
+      padding: 10px 12px;
+      border: 1px solid rgba(56, 189, 248, .25);
+      border-radius: 10px;
+      background: rgba(49, 87, 232, .12);
+      color: #BFDBFE !important;
+    }
+
+    body .pricing-page #builder .builder-submit {
+      border: 1px solid #3157E8 !important;
+      background: #3157E8 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 8px 20px rgba(49, 87, 232, .24) !important;
+    }
+
+    body .pricing-page #builder .builder-submit:hover:not(:disabled) {
+      border-color: #38BDF8 !important;
+      background: #3157E8 !important;
+    }
+
+    body .pricing-page #builder .builder-submit:focus-visible {
+      outline: 3px solid #38BDF8 !important;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 1000px) {
+      .package-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .package-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 850px) {
+      .package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .package-card { min-height: 0; }
+      .builder-grid { grid-template-columns: 1fr; }
+      .builder-summary { position: static; }
+      .service-overview { grid-template-columns: 1fr; }
+      .overview-facts { grid-template-columns: repeat(3, 1fr); padding: 16px 0 0; border-top: 1px solid var(--border-soft); border-left: 0; }
+      .comparison-hint { display: block; }
+      .marketing-tier-grid { grid-template-columns: 1fr; }
+      .marketing-charge-layout { grid-template-columns: 1fr; }
+      .marketing-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .marketing-start-grid { grid-template-columns: 1fr; }
+      .pricing-hero.marketing-hero { grid-template-columns: 1fr; }
+      .marketing-hero-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+      body { padding-top: 128px; }
+      .pricing-page { width: calc(100% - 30px); padding: 30px 0 52px; }
+      body .pricing-page #builder { margin-top: 42px; padding: 18px !important; border-radius: 18px; }
+      body .pricing-page #builder .builder-select-row { grid-template-columns: 1fr; gap: 0; }
+      .service-overview { padding: 20px; }
+      .detail-columns { grid-template-columns: 1fr; }
+      .detail-card { padding-left: 15px; }
+      .overview-facts { grid-template-columns: 1fr; }
+      .pricing-check-list { grid-template-columns: 1fr; }
+      .package-grid { grid-template-columns: 1fr; }
+      .package-card { padding: 23px; }
+      .package-card:last-child:nth-child(odd) { grid-column: auto; }
+      .builder-summary { padding: 20px; }
+      .marketing-card-grid, .marketing-platform-grid, .marketing-terms { grid-template-columns: 1fr; }
+      .marketing-plan-detail { padding: 14px; }
+      .marketing-plan-detail summary, .marketing-service-group summary { font-size: .88rem; }
+      .pricing-hero.marketing-hero { gap: 20px; padding: 23px 18px; }
+      .marketing-hero-stats { grid-template-columns: 1fr; }
+      .marketing-hero-actions a { flex: 1; }
+      .marketing-service-toolbar { flex-wrap: wrap; }
+      .marketing-service-toolbar input { flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .package-card, .package-button, .builder-submit, .pricing-check, .form-control-pricing {
+        transition: none;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <style>
+    body .pricing-page > .pricing-section:not(#builder) {
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page > .pricing-section:not(#builder) .pricing-section-heading h2,
+    body .pricing-page > .pricing-section:not(#builder) .marketing-start-heading h2 {
+      color: #fff !important;
+    }
+
+    body .pricing-page > .pricing-section:not(#builder) :is(.pricing-copy, .marketing-start-heading p) {
+      color: #cbd5f5 !important;
+    }
+
+    body .pricing-page .pricing-warning,
+    body .pricing-page .pricing-error {
+      border-color: rgba(165, 180, 252, .32) !important;
+      background: linear-gradient(135deg, rgba(121, 82, 232, .25), rgba(49, 87, 232, .2) 54%, rgba(8, 17, 50, .82)) !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page .pricing-error {
+      border-color: rgba(251, 113, 133, .4) !important;
+      color: #fecdd3 !important;
+    }
+
+    body .pricing-page :is(.marketing-plan-detail, .marketing-service-group) {
+      border-color: rgba(165, 180, 252, .32) !important;
+      background: linear-gradient(135deg, rgba(121, 82, 232, .25), rgba(49, 87, 232, .2) 54%, rgba(8, 17, 50, .82)) !important;
+      color: #f8fafc !important;
+    }
+
+    body .pricing-page :is(.marketing-plan-detail, .marketing-service-group) summary {
+      color: #fff !important;
+    }
+
+    body .pricing-page :is(.marketing-plan-detail, .marketing-service-group) :is(p, li, span) {
+      color: #dce7ff !important;
+    }
+
+    body .pricing-page .marketing-tier-column {
+      border-color: rgba(165, 180, 252, .24) !important;
+      background: rgba(7, 19, 46, .72) !important;
+    }
+
+    body .pricing-page .marketing-tier-column h4 {
+      color: #7dd3fc !important;
+    }
+
+    body .pricing-page .marketing-tier-column ul {
+      color: #dce7ff !important;
+    }
+
+    body .pricing-page :is(.marketing-start-note, .marketing-request-help) {
+      border-color: rgba(165, 180, 252, .24) !important;
+      background: rgba(49, 87, 232, .22) !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page .marketing-start-note strong,
+    body .pricing-page .marketing-request-help strong {
+      color: #fff !important;
+    }
+
+    body .pricing-page > .pricing-hero:not(.marketing-hero) {
+      border: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page > .pricing-hero:not(.marketing-hero) .section-label {
+      border: 1px solid rgba(165, 180, 252, .32) !important;
+      border-radius: 999px;
+      background: rgba(49, 87, 232, .2) !important;
+      color: #a5b4fc !important;
+    }
+
+    body .pricing-page > .pricing-hero:not(.marketing-hero) h1 {
+      color: #fff !important;
+    }
+
+    body .pricing-page > .pricing-hero:not(.marketing-hero) p {
+      color: #cbd5f5 !important;
+    }
+
+    body .pricing-page .service-overview .overview-category {
+      color: #a5b4fc !important;
+    }
+
+    body .pricing-page .service-overview .pricing-copy,
+    body .pricing-page .service-overview .overview-fact small {
+      color: #cbd5f5 !important;
+    }
+
+    body .pricing-page .service-overview .overview-fact strong {
+      color: #fff !important;
+    }
+
+    body .pricing-page #serviceDetails.detail-columns {
+      border: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page .detail-card {
+      padding: 18px !important;
+      border: 1px solid rgba(165, 180, 252, .32) !important;
+      border-radius: 14px !important;
+      background: linear-gradient(135deg, rgba(121, 82, 232, .25), rgba(49, 87, 232, .2) 54%, rgba(8, 17, 50, .82)) !important;
+      color: #f8fafc !important;
+      box-shadow: 0 12px 30px rgba(2, 8, 35, .28) !important;
+    }
+
+    body .pricing-page .detail-card h3 {
+      color: #fff !important;
+    }
+
+    body .pricing-page .detail-card ul,
+    body .pricing-page .detail-card li {
+      color: #dce7ff !important;
+    }
+
+    body .pricing-page .package-card .package-name,
+    body .pricing-page .package-card .package-meta,
+    body .pricing-page .package-card .package-meta strong,
+    body .pricing-page .package-card .package-limit,
+    body .pricing-page .package-card ul,
+    body .pricing-page .package-card li {
+      color: #dce7ff !important;
+    }
+
+    body .pricing-page .package-card .package-price {
+      color: #7dd3fc !important;
+    }
+
+    body .pricing-page .package-card .package-price small {
+      color: #cbd5f5 !important;
+    }
+
+    body .pricing-page .marketing-service-toolbar {
+      border: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    body .pricing-page .marketing-service-toolbar button {
+      border-color: rgba(165, 180, 252, .32) !important;
+      background: rgba(255, 255, 255, .08) !important;
+      color: #e2e8ff !important;
+    }
+
+    body .pricing-page .marketing-service-status {
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #cbd5f5 !important;
+      box-shadow: none !important;
+    }
+
+    body .pricing-page .marketing-adspend-note {
+      border-color: rgba(251, 113, 133, .32) !important;
+      background: #fff7f6 !important;
+      color: #526176 !important;
+    }
+
+    body .pricing-page .marketing-adspend-note strong {
+      color: #9f2635 !important;
+    }
+
+    body .pricing-page .marketing-adspend-note p {
+      color: #526176 !important;
+    }
+
+    body .pricing-page #builder .builder-fields .pricing-check > span {
+      color: #172554 !important;
+    }
+
+    body .pricing-page #builder .builder-fields .pricing-check small {
+      color: #64748b !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="pricing-page">
+    <a class="pricing-back" href="../services.html">← All services</a>
+    <p id="pricingWarning" class="pricing-warning" role="status" hidden></p>
+    <p id="pricingError" class="pricing-error" role="alert" hidden></p>
+    <header class="pricing-hero" id="serviceHero" aria-busy="true">
+      <span class="section-label">SERVICE PACKAGES</span>
+      <h1>Loading service details…</h1>
+      <p>Loading JEXOLYT service information and approved pricing.</p>
+    </header>
+    <section class="marketing-start-here pricing-section" id="marketingStartHere" aria-labelledby="marketingStartHeading" hidden>
+      <div class="marketing-start-heading">
+        <h2 id="marketingStartHeading">New to digital marketing? Start here.</h2>
+        <p>Pick the path that sounds closest to what you need. You can change your choice later.</p>
+      </div>
+      <div class="marketing-start-grid">
+        <a class="marketing-start-card" href="#packagesHeading">
+          <strong>I want ongoing help</strong>
+          <span>Choose a monthly plan for social media, SEO, content, and campaign support.</span>
+          <small>Compare monthly plans →</small>
+        </a>
+        <a class="marketing-start-card" href="#marketingServiceSearch">
+          <strong>I need one specific service</strong>
+          <span>Find a one-time task, such as SEO setup, a social post, or an ad campaign.</span>
+          <small>Browse individual services →</small>
+        </a>
+        <a class="marketing-start-card" href="#builder">
+          <strong>I’m not sure what I need</strong>
+          <span>Tell us your goal and we’ll help confirm a suitable scope and price.</span>
+          <small>Get help choosing →</small>
+        </a>
+      </div>
+      <p class="marketing-start-note">How it works: choose a path, send a request, then we confirm the scope and price with you. No payment is taken when you send a request.</p>
+    </section>
+    <section class="service-overview" id="serviceOverview" aria-label="Service overview" hidden></section>
+    <section class="detail-columns" id="serviceDetails" hidden></section>
+
+    <section class="pricing-section" aria-labelledby="packagesHeading">
+      <div class="pricing-section-heading"><h2 id="packagesHeading">Choose a package</h2><p class="pricing-copy">Package prices are shown only after they have been configured and approved.</p></div>
+      <div class="package-billing-toggle" id="packageBillingToggle" role="group" aria-label="Package billing period" hidden>
+        <button type="button" data-billing-period="monthly" aria-pressed="true">Monthly</button>
+        <button type="button" data-billing-period="annual" aria-pressed="false">Annual <span>Save ~2 months</span></button>
+      </div>
+      <div class="package-grid" id="packageCards"></div>
+    </section>
+
+    <section class="pricing-section" aria-labelledby="comparisonHeading">
+      <div class="pricing-section-heading"><h2 id="comparisonHeading">Compare packages</h2><p class="pricing-copy">Compare scope, timelines, revisions, support, and billing at a glance.</p></div>
+      <div class="comparison-wrap" role="region" aria-label="Package comparison table" tabindex="0">
+        <table class="comparison-table" id="comparisonTable"></table>
+      </div>
+      <p class="comparison-hint">Swipe or scroll horizontally to compare package details.</p>
+    </section>
+
+    <section class="pricing-section marketing-details" id="marketingDetails" aria-label="Digital marketing service details" hidden></section>
+
+    <section class="pricing-section" id="builder" aria-labelledby="builderHeading">
+      <div class="pricing-section-heading"><h2 id="builderHeading">Plan your project</h2><p class="pricing-copy" id="builderDescription">Choose a service, personalize the scope, and send us a short brief. We’ll confirm the final quotation with you before work begins.</p></div>
+      <div class="builder-card">
+        <form id="pricingRequestForm">
+          <p class="marketing-request-help" id="marketingRequestHelp" hidden><strong>New to this?</strong> Only your main service and contact details are required. Add-ons and project details are optional—leave them blank if you’re unsure. We’ll confirm the right scope and price before starting.</p>
+          <div class="builder-grid">
+            <div class="builder-fields">
+              <section class="builder-step">
+                <h3><span class="step-number">1</span>Choose your service</h3>
+                <div class="builder-select-row">
+                  <div class="builder-field">
+                    <label class="builder-field-label" for="builderService">Service</label>
+                    <select class="form-control-pricing" id="builderService" required></select>
+                  </div>
+                  <div class="builder-field">
+                    <label class="builder-field-label" for="builderPackage">Package</label>
+                    <select class="form-control-pricing" id="builderPackage" required>
+                      <option value="custom">Custom package</option>
+                      <option value="basic">Basic</option>
+                      <option value="standard">Standard</option>
+                      <option value="premium">Premium</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="builder-field" id="billingPeriodField" hidden>
+                  <label class="builder-field-label" for="billingPeriod">Billing period</label>
+                  <select class="form-control-pricing" id="billingPeriod">
+                    <option value="monthly">Monthly</option>
+                    <option value="annual">Annual — save approximately 2 months</option>
+                  </select>
+                </div>
+              </section>
+              <section class="builder-step">
+                <h3><span class="step-number">2</span>Choose your options <span class="builder-optional">(optional)</span></h3>
+                <p class="builder-help">Select only what you need. You can skip this step and we’ll confirm any extras with you.</p>
+                <h4 class="builder-subheading builder-subheading--first">Features</h4>
+                <div class="pricing-check-list" id="featureOptions"></div>
+                <h4 class="builder-subheading builder-subheading--separated">Add another service <span class="builder-optional">(optional)</span></h4>
+                <div class="pricing-check-list" id="additionalServices"></div>
+              </section>
+              <section class="builder-step">
+                <h3><span class="step-number">3</span>Delivery and project details</h3>
+                <div class="builder-field">
+                  <label class="builder-field-label" for="deliveryPreference">Delivery preference</label>
+                  <select class="form-control-pricing" id="deliveryPreference">
+                    <option value="standard">Standard delivery</option>
+                    <option value="priority">Priority — confirm availability</option>
+                    <option value="flexible">Flexible schedule</option>
+                  </select>
+                  <p class="builder-help">Priority delivery depends on availability.</p>
+                </div>
+                <div class="builder-field">
+                  <label class="builder-field-label" for="projectRequirements">Project details <span class="builder-optional">(optional)</span></label>
+                  <textarea class="form-control-pricing" id="projectRequirements" rows="4" maxlength="5000" placeholder="What are you building? Include your goals, audience, key features, and target dates."></textarea>
+                  <p class="builder-help">A few words about your goal help us recommend the right option. It’s okay if you’re still figuring it out.</p>
+                </div>
+              </section>
+            </div>
+            <aside class="builder-summary" aria-live="polite">
+              <h3>Your live estimate</h3>
+              <ul class="summary-lines" id="summaryLines"><li><span>Loading pricing…</span></li></ul>
+              <div class="summary-total"><span>Estimated one-time total</span><strong id="oneTimeTotal">₹0</strong></div>
+              <div class="summary-total"><span>Estimated monthly total</span><strong id="monthlyTotal">₹0</strong></div>
+              <p class="pricing-disclaimer">Estimated delivery: <strong id="estimatedDelivery">To be confirmed</strong></p>
+              <p class="summary-pending" id="quotePending" hidden></p>
+              <h3 style="margin-top:20px">Send your request</h3>
+              <p class="pricing-disclaimer">Add your contact details and we’ll follow up about the estimate.</p>
+              <label class="builder-field-label" for="requestName">Your name</label>
+              <input class="form-control-pricing" id="requestName" autocomplete="name" maxlength="100" required>
+              <label class="builder-field-label" for="requestEmail">Email address</label>
+              <input class="form-control-pricing" id="requestEmail" type="email" autocomplete="email" maxlength="254" required>
+              <label class="builder-field-label" for="requestPhone">Mobile number</label>
+              <input class="form-control-pricing" id="requestPhone" type="tel" autocomplete="tel" maxlength="24" placeholder="Mobile number (e.g. +91 98765 43210)" required>
+              <button class="builder-submit" id="submitRequest" type="submit">Send project request</button>
+              <p class="pricing-disclaimer">Your final quotation will be confirmed by the JEXOLYT team after reviewing your project requirements.</p>
+              <p class="builder-status" id="builderStatus" role="status" aria-live="polite"></p>
+            </aside>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { injectNavbar } from '../js/navbar.js';
+    import { DIGITAL_MARKETING_CONTENT } from '../js/digital-marketing-content.js';
+    import { billingLabel, displayPrice, formatINR, loadPricingCatalog, submitPricingRequest } from '../js/pricing-client.js';
+
+    injectNavbar('services');
+    const hero = document.getElementById('serviceHero');
+    const warning = document.getElementById('pricingWarning');
+    const errorBox = document.getElementById('pricingError');
+    const selectedFeatures = new Set();
+    const selectedAdditionalServices = new Set();
+    const query = new URLSearchParams(location.search);
+    let services = [];
+    let activeService = null;
+    let selectedBillingPeriod = 'monthly';
+    let packageBillingDisplay = 'monthly';
+    let currentEstimate = { oneTimeTotal: 0, monthlyTotal: 0 };
+    let selectedPackage = ['basic', 'standard', 'premium', 'custom'].includes(query.get('package'))
+      ? query.get('package') : 'custom';
+
+    const make = (tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    };
+
+    function renderOverview() {
+      const title = make('h1', '', activeService.name);
+      const description = make('p', '', activeService.overview);
+      const isMarketing = activeService.id === 'marketing';
+      hero.classList.toggle('marketing-hero', isMarketing);
+      document.getElementById('marketingStartHere').hidden = !isMarketing;
+      document.getElementById('marketingRequestHelp').hidden = !isMarketing;
+      document.getElementById('builderHeading').textContent = isMarketing
+        ? 'Get help choosing your marketing plan'
+        : 'Plan your project';
+      document.getElementById('builderDescription').textContent = isMarketing
+        ? 'Choose a monthly plan or one-time service. Share only what you know; we’ll confirm the scope and price before work begins.'
+        : 'Choose a service, personalize the scope, and send us a short brief. We’ll confirm the final quotation with you before work begins.';
+      document.title = isMarketing
+        ? 'Digital Marketing Services & Pricing | JEXOLYT'
+        : `${activeService.name} Packages | JEXOLYT`;
+      document.querySelector('meta[name="description"]').content = isMarketing
+        ? 'Explore JEXOLYT digital marketing plans, one-time services, clear pricing, and request a tailored quote.'
+        : `Compare JEXOLYT ${activeService.name} packages and build a transparent project estimate.`;
+      if (isMarketing) {
+        const copy = make('div', 'marketing-hero-copy');
+        copy.append(make('span', 'section-label', activeService.category.toUpperCase()), title, description);
+        const actions = make('div', 'marketing-hero-actions');
+        const plansLink = make('a', '', 'Explore Plans ↓');
+        plansLink.href = '#packagesHeading';
+        const servicesLink = make('a', '', 'Find a Service ↗');
+        servicesLink.href = '#marketingServiceSearch';
+        actions.append(plansLink, servicesLink);
+        copy.append(actions);
+        const stats = make('div', 'marketing-hero-stats');
+        [
+          ['Monthly plans', '03'],
+          ['Growth categories', '12'],
+          ['Supported platforms', '08']
+        ].forEach(([label, value]) => {
+          const item = make('div', 'marketing-hero-stat');
+          item.append(make('span', '', label), make('strong', '', value));
+          stats.append(item);
+        });
+        hero.replaceChildren(copy, stats);
+      } else {
+        hero.replaceChildren(make('span', 'section-label', activeService.category.toUpperCase()), title, description);
+      }
+      hero.setAttribute('aria-busy', 'false');
+
+      const overview = document.getElementById('serviceOverview');
+      overview.replaceChildren();
+      const identity = make('div', 'overview-title');
+      const icon = make('span', 'overview-icon');
+      if (activeService.iconUrl) {
+        const image = make('img');
+        image.src = activeService.iconUrl;
+        image.alt = '';
+        icon.append(image);
+      } else {
+        icon.textContent = activeService.icon;
+      }
+      identity.append(icon);
+      const identityCopy = make('div');
+      identityCopy.append(make('p', 'overview-category', activeService.category), make('h2', '', activeService.name), make('p', 'pricing-copy', activeService.description));
+      identity.append(identityCopy);
+      const facts = make('div', 'overview-facts');
+      const factsItems = [
+        ['Starting price', displayPrice(activeService)],
+        ['Billing', billingLabel(activeService.billing)],
+        ['Package options', activeService.id === 'marketing' ? 'Basic · Premium · Advanced' : 'Basic · Standard · Premium · Custom']
+      ];
+      if (activeService.maximumPrice !== null && activeService.maximumPrice !== undefined) {
+        factsItems.push(['Configured project range', `${formatINR(activeService.minimumPrice)}–${formatINR(activeService.maximumPrice)}`]);
+      }
+      factsItems.forEach(([label, value]) => {
+        const item = make('div', 'overview-fact');
+        item.append(make('small', '', label), make('strong', '', value));
+        facts.append(item);
+      });
+      overview.append(identity, facts);
+      overview.hidden = false;
+
+      const details = document.getElementById('serviceDetails');
+      details.replaceChildren();
+      [
+        ['Key benefits', activeService.benefits],
+        ['Deliverables', activeService.deliverables],
+        ['Technologies', activeService.technologies]
+      ].forEach(([heading, items]) => {
+        const card = make('article', 'detail-card');
+        card.append(make('h3', '', heading));
+        const list = make('ul');
+        (items.length ? items : ['Confirmed with your project brief']).forEach(item => list.append(make('li', '', item)));
+        card.append(list);
+        details.append(card);
+      });
+      details.hidden = false;
+    }
+
+    function packagePrice(service, id) {
+      const tier = service.packages?.[id];
+      if (id === 'basic') return { amount: service.price, pending: false };
+      return tier?.approved && Number.isSafeInteger(tier.price)
+        ? { amount: tier.price, pending: false }
+        : { amount: null, pending: true };
+    }
+
+    function packageBilling(service, id) {
+      return service.packages?.[id]?.billing || service.billing || 'once';
+    }
+
+    function syncBillingControls() {
+      const packageSelect = document.getElementById('builderPackage');
+      [...packageSelect.options].forEach(option => {
+        if (option.value === 'custom') return;
+        option.textContent = activeService.packages?.[option.value]?.name || option.value;
+      });
+      const hasAnnualPlans = activeService.billing === 'monthly' &&
+        ['basic', 'standard', 'premium'].some(id => Number.isSafeInteger(activeService.packages?.[id]?.annualPrice));
+      document.getElementById('packageBillingToggle').hidden = !hasAnnualPlans;
+      if (!hasAnnualPlans) packageBillingDisplay = 'monthly';
+      document.querySelectorAll('#packageBillingToggle [data-billing-period]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.billingPeriod === packageBillingDisplay));
+      });
+      const tier = activeService.packages?.[selectedPackage];
+      const canBillAnnually = selectedPackage !== 'custom' &&
+        activeService.billing === 'monthly' &&
+        Number.isSafeInteger(tier?.annualPrice);
+      document.getElementById('billingPeriodField').hidden = !canBillAnnually;
+      selectedBillingPeriod = canBillAnnually ? packageBillingDisplay : 'monthly';
+      document.getElementById('billingPeriod').value = selectedBillingPeriod;
+    }
+
+    function renderPackages() {
+      const cards = document.getElementById('packageCards');
+      cards.replaceChildren();
+      const tiers = ['basic', 'standard', 'premium'];
+      tiers.forEach(id => {
+        const tier = activeService.packages?.[id] || {};
+        const cost = packagePrice(activeService, id);
+        const card = make('article', `package-card${id === 'standard' ? ' popular' : ''}`);
+        if (id === 'standard') card.append(make('span', 'popular-badge', 'Most popular'));
+        card.append(make('span', 'package-name', tier.name || id));
+        const price = make('p', 'package-price');
+        const showAnnualPrice = packageBillingDisplay === 'annual' && Number.isSafeInteger(tier.annualPrice);
+        const displayedPrice = showAnnualPrice ? tier.annualPrice : cost.amount;
+        price.append(document.createTextNode(cost.pending ? 'Quotation required' : formatINR(displayedPrice)));
+        price.append(make('small', '', cost.pending
+          ? 'Price not published'
+          : showAnnualPrice ? 'per year' : billingLabel(packageBilling(activeService, id))));
+        if (!showAnnualPrice && Number.isSafeInteger(tier.annualPrice)) {
+          price.append(make('small', 'package-annual-price', `${formatINR(tier.annualPrice)}/year · save approximately 2 months`));
+        }
+        card.append(price);
+        const features = make('ul');
+        (tier.features || []).forEach(item => features.append(make('li', '', item)));
+        card.append(features);
+        const meta = make('div', 'package-meta');
+        [
+          ['Delivery', tier.deliveryTime || 'Confirmed after reviewing the brief'],
+          ['Revisions', tier.revisions || 'Confirmed with scope'],
+          ['Support', tier.support || 'Confirmed with scope']
+        ].forEach(([label, value]) => {
+          const row = make('span');
+          row.append(document.createTextNode(`${label}: `), make('strong', '', value));
+          meta.append(row);
+        });
+        card.append(meta);
+        const limitations = make('p', 'package-limit', `Limitations: ${(tier.limitations || ['Additional scope is quoted separately']).join('; ')}`);
+        card.append(limitations);
+        const button = make('button', 'package-button', `Choose ${tier.name || id}`);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          selectedPackage = id;
+          document.getElementById('builderPackage').value = id;
+          selectedBillingPeriod = packageBillingDisplay === 'annual' && Number.isSafeInteger(tier.annualPrice)
+            ? 'annual'
+            : 'monthly';
+          syncBillingControls();
+          renderEstimate();
+          document.getElementById('builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('builderPackage').focus({ preventScroll: true });
+        });
+        card.append(button);
+        cards.append(card);
+      });
+    }
+
+    function renderComparison() {
+      const table = document.getElementById('comparisonTable');
+      const tiers = ['basic', 'standard', 'premium'];
+      const rows = [
+        ['Price', id => {
+          const cost = packagePrice(activeService, id);
+          return cost.pending ? 'Quotation required' : `${displayPrice(activeService, cost.amount)} (${billingLabel(packageBilling(activeService, id))})`;
+        }],
+        ['Features', id => (activeService.packages?.[id]?.features || []).join(' · ') || 'To be confirmed'],
+        ['Delivery', id => activeService.packages?.[id]?.deliveryTime || 'Confirmed after reviewing the brief'],
+        ['Revisions', id => activeService.packages?.[id]?.revisions || 'Confirmed with scope'],
+        ['Support', id => activeService.packages?.[id]?.support || 'Confirmed with scope'],
+        ['Limitations', id => (activeService.packages?.[id]?.limitations || ['Additional scope is quoted separately']).join(' · ')]
+      ];
+      if (tiers.some(id => Number.isSafeInteger(activeService.packages?.[id]?.annualPrice))) {
+        rows.splice(1, 0, ['Annual price', id => {
+          const annualPrice = activeService.packages?.[id]?.annualPrice;
+          return Number.isSafeInteger(annualPrice) ? `${formatINR(annualPrice)}/year` : 'Not available';
+        }]);
+      }
+      table.replaceChildren();
+      const head = make('thead');
+      const headRow = make('tr');
+      ['Package', ...tiers.map(id => activeService.packages?.[id]?.name || id)].forEach(value => headRow.append(make('th', '', value)));
+      head.append(headRow);
+      const body = make('tbody');
+      rows.forEach(([label, valueFor]) => {
+        const row = make('tr');
+        row.append(make('th', '', label));
+        tiers.forEach(id => row.append(make('td', '', valueFor(id))));
+        body.append(row);
+      });
+      table.append(head, body);
+    }
+
+    function marketingHeading(title, description) {
+      const heading = make('div', 'pricing-section-heading');
+      heading.append(make('h2', '', title), make('p', 'pricing-copy', description));
+      return heading;
+    }
+
+    function marketingTable(className, headers, rows) {
+      const table = make('table', className);
+      const head = make('thead');
+      const headRow = make('tr');
+      headers.forEach(label => headRow.append(make('th', '', label)));
+      head.append(headRow);
+      const body = make('tbody');
+      rows.forEach(([label, ...values]) => {
+        const row = make('tr');
+        row.append(make('th', '', label));
+        values.forEach(value => row.append(make('td', '', value)));
+        body.append(row);
+      });
+      table.append(head, body);
+      return table;
+    }
+
+    function renderMarketingDetails() {
+      const section = document.getElementById('marketingDetails');
+      const comparison = document.getElementById('comparisonTable').closest('.pricing-section');
+      const isMarketing = activeService.id === 'marketing';
+      section.hidden = !isMarketing;
+      comparison.hidden = isMarketing;
+      section.replaceChildren();
+      if (!isMarketing) return;
+
+      section.append(marketingHeading(
+        'Digital Marketing, Clearly Scoped',
+        'Compare monthly deliverables, explore one-time services, and see exactly what each plan includes.'
+      ));
+
+      const adSpend = DIGITAL_MARKETING_CONTENT.adSpendExample;
+      const adSpendNote = make('div', 'marketing-intro-note');
+      adSpendNote.append(
+        make('strong', '', 'Advertising budget is always separate. '),
+        document.createTextNode('Pay the advertising platform directly whenever possible. Example: '),
+        make('strong', '', `${formatINR(adSpend.managementFee)} JEXOLYT management fee`),
+        document.createTextNode(` + ${formatINR(adSpend.platformBudget)} ${adSpend.platform} ad budget = ${formatINR(adSpend.managementFee + adSpend.platformBudget)} total investment. The platform receives the ad budget; JEXOLYT receives the service fee.`)
+      );
+      section.append(adSpendNote);
+
+      const inclusionBlock = make('div', 'marketing-block');
+      inclusionBlock.append(marketingHeading(
+        'What each monthly plan includes',
+        'Open a category to compare its Basic, Premium, and Advanced deliverables.'
+      ));
+      const planDetails = make('div', 'marketing-plan-details');
+      DIGITAL_MARKETING_CONTENT.planDetails.forEach((detail, index) => {
+        const disclosure = make('details', 'marketing-plan-detail');
+        disclosure.open = index === 0;
+        const summary = make('summary', '', detail.name);
+        const tierGrid = make('div', 'marketing-tier-grid');
+        ['basic', 'standard', 'premium'].forEach(id => {
+          const tier = make('div', 'marketing-tier-column');
+          tier.append(make('h4', '', activeService.packages?.[id]?.name || id));
+          const list = make('ul');
+          (detail.tiers[id] || []).forEach(item => list.append(make('li', '', item)));
+          tier.append(list);
+          tierGrid.append(tier);
+        });
+        disclosure.append(summary, tierGrid);
+        planDetails.append(disclosure);
+      });
+      inclusionBlock.append(planDetails);
+      section.append(inclusionBlock);
+
+      const comparisonBlock = make('div', 'marketing-block');
+      comparisonBlock.append(marketingHeading(
+        'Package comparison',
+        'Monthly and annual prices are shown separately. Annual plans save approximately two months.'
+      ));
+      const comparisonWrap = make('div', 'marketing-matrix-wrap');
+      comparisonWrap.setAttribute('role', 'region');
+      comparisonWrap.setAttribute('aria-label', 'Digital marketing plan comparison');
+      comparisonWrap.setAttribute('tabindex', '0');
+      comparisonWrap.append(marketingTable(
+        'marketing-matrix',
+        ['Feature', ...['basic', 'standard', 'premium'].map(id => activeService.packages?.[id]?.name || id)],
+        DIGITAL_MARKETING_CONTENT.comparison.map(row => [row.feature, ...row.values])
+      ));
+      comparisonBlock.append(comparisonWrap);
+      section.append(comparisonBlock);
+
+      const servicesBlock = make('div', 'marketing-block');
+      servicesBlock.append(marketingHeading(
+        'Individual Digital Marketing Services',
+        'Choose individual services without a monthly package. Prices are starting prices where noted; final scope is confirmed before work begins.'
+      ));
+      const toolbar = make('div', 'marketing-service-toolbar');
+      const searchInput = make('input');
+      searchInput.type = 'search';
+      searchInput.id = 'marketingServiceSearch';
+      searchInput.placeholder = 'Search SEO, Meta Ads, reels, analytics…';
+      searchInput.setAttribute('aria-label', 'Search individual digital marketing services');
+      searchInput.autocomplete = 'off';
+      const clearSearch = make('button', '', 'Clear');
+      clearSearch.type = 'button';
+      clearSearch.hidden = true;
+      clearSearch.setAttribute('aria-label', 'Clear service search');
+      const searchStatus = make('p', 'marketing-service-status');
+      searchStatus.setAttribute('role', 'status');
+      searchStatus.setAttribute('aria-live', 'polite');
+      toolbar.append(searchInput, clearSearch);
+      const serviceGroups = make('div', 'marketing-service-groups');
+      const normalizeServiceSearch = value => value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      DIGITAL_MARKETING_CONTENT.individualServices.forEach((group, index) => {
+        const disclosure = make('details', 'marketing-service-group');
+        disclosure.open = index === 0;
+        disclosure.dataset.category = group.category;
+        const summary = make('summary');
+        summary.append(
+          make('span', '', group.category),
+          make('span', 'marketing-service-count', `${group.items.length} services`)
+        );
+        const rows = group.items.map(item => [
+          item.name,
+          `${formatINR(item.price)}${item.billing === 'monthly' ? '/month' : ''}${item.from ? ' onwards' : ''}`
+        ]);
+        const tableWrap = make('div', 'marketing-services-table-wrap');
+        const table = marketingTable('marketing-services-table', ['Service', 'Starting price'], rows);
+        [...table.querySelectorAll('tbody tr')].forEach((row, rowIndex) => {
+          const item = group.items[rowIndex];
+          row.dataset.marketingSearch = normalizeServiceSearch(`${group.category} ${item.name} ${item.price}`);
+        });
+        tableWrap.append(table);
+        disclosure.append(summary, tableWrap);
+        serviceGroups.append(disclosure);
+      });
+      const filterServices = () => {
+        const tokens = normalizeServiceSearch(searchInput.value).split(' ').filter(Boolean);
+        let visibleCount = 0;
+        serviceGroups.querySelectorAll('.marketing-service-group').forEach(group => {
+          let visibleInGroup = 0;
+          group.querySelectorAll('tbody tr').forEach(row => {
+            const matches = tokens.every(token => row.dataset.marketingSearch.includes(token));
+            row.hidden = !matches;
+            if (matches) visibleInGroup += 1;
+          });
+          group.hidden = visibleInGroup === 0;
+          visibleCount += visibleInGroup;
+        });
+        clearSearch.hidden = searchInput.value.length === 0;
+        searchStatus.textContent = tokens.length
+          ? visibleCount
+            ? `${visibleCount} matching service${visibleCount === 1 ? '' : 's'}`
+            : 'No individual services match this search.'
+          : `${DIGITAL_MARKETING_CONTENT.individualServices.reduce((total, group) => total + group.items.length, 0)} individual services available`;
+      };
+      searchInput.addEventListener('input', filterServices);
+      clearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        filterServices();
+        searchInput.focus();
+      });
+      filterServices();
+      servicesBlock.append(toolbar, searchStatus, serviceGroups);
+      section.append(servicesBlock);
+
+      const categoryBlock = make('div', 'marketing-block');
+      categoryBlock.append(marketingHeading(
+        'Complete Digital Marketing Categories',
+        'JEXOLYT can scope these channels and campaign types to your goals.'
+      ));
+      const categoryGrid = make('div', 'marketing-card-grid');
+      DIGITAL_MARKETING_CONTENT.recommendedCategories.forEach(([name, description]) => {
+        const card = make('article', 'marketing-content-card');
+        card.append(make('strong', '', name), make('span', '', description));
+        categoryGrid.append(card);
+      });
+      categoryBlock.append(categoryGrid);
+      section.append(categoryBlock);
+
+      const platformBlock = make('div', 'marketing-block');
+      platformBlock.append(marketingHeading(
+        'Supported Platforms & Tools',
+        'Availability and campaign access depend on platform policies and client account permissions.'
+      ));
+      const platformTables = make('div', 'marketing-tier-grid marketing-platform-grid');
+      [
+        ['Platforms', 'Platform', 'Marketing services', DIGITAL_MARKETING_CONTENT.platforms],
+        ['Tools', 'Tool', 'Purpose', DIGITAL_MARKETING_CONTENT.tools]
+      ].forEach(([title, firstColumn, secondColumn, rows]) => {
+        const panel = make('article', 'marketing-content-card');
+        panel.append(make('strong', '', title));
+        const tableWrap = make('div', 'marketing-services-table-wrap');
+        tableWrap.append(marketingTable('marketing-services-table', [firstColumn, secondColumn], rows));
+        panel.append(tableWrap);
+        platformTables.append(panel);
+      });
+      platformBlock.append(platformTables);
+      section.append(platformBlock);
+
+      const chargesBlock = make('div', 'marketing-block');
+      chargesBlock.append(marketingHeading(
+        'Additional Charges',
+        'These apply only when you request work outside the selected package limits.'
+      ));
+      const chargeLayout = make('div', 'marketing-charge-layout');
+      const chargeWrap = make('div', 'marketing-services-table-wrap');
+      chargeWrap.append(marketingTable(
+        'marketing-services-table',
+        ['Additional service', 'Price'],
+        DIGITAL_MARKETING_CONTENT.additionalCharges.map(item => [
+          item.name,
+          `${formatINR(item.price)}${item.billing === 'monthly' ? '/month' : ''}${item.from ? ' onwards' : ''}`
+        ])
+      ));
+      const note = make('aside', 'marketing-adspend-note');
+      note.append(
+        make('strong', '', 'Separate costs stay separate.'),
+        make('p', '', 'Advertising spend, influencer fees, domain and hosting, and third-party subscriptions are not included in JEXOLYT package fees.')
+      );
+      chargeLayout.append(chargeWrap, note);
+      chargesBlock.append(chargeLayout);
+      section.append(chargesBlock);
+
+      const termsBlock = make('div', 'marketing-block');
+      termsBlock.append(marketingHeading(
+        'Terms & Conditions',
+        'Clear expectations help keep monthly campaigns and deliverables on track.'
+      ));
+      const terms = make('ol', 'marketing-terms');
+      DIGITAL_MARKETING_CONTENT.terms.forEach(term => terms.append(make('li', '', term)));
+      termsBlock.append(terms);
+      section.append(termsBlock);
+    }
+
+    function checkboxOption(label, detail, checked, onChange) {
+      const wrapper = make('label', 'pricing-check');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = checked;
+      input.addEventListener('change', () => onChange(input.checked));
+      wrapper.append(input);
+      const copy = make('span');
+      copy.append(document.createTextNode(label), make('small', '', detail));
+      wrapper.append(copy);
+      return wrapper;
+    }
+
+    function renderOptions() {
+      const features = document.getElementById('featureOptions');
+      features.replaceChildren();
+      if (!activeService.addons?.length) {
+        features.append(make('p', 'pricing-copy', 'No additional features are listed for this service yet.'));
+      }
+      activeService.addons?.forEach(addon => {
+        const amount = addon.approved && Number.isSafeInteger(addon.price)
+          ? displayPrice({ ...addon, billing: addon.billing === 'monthly' ? 'monthly' : undefined })
+          : 'Price to be confirmed in your quotation';
+        features.append(checkboxOption(addon.name, `${addon.description} · ${amount}`, selectedFeatures.has(addon.id), checked => {
+          if (checked) selectedFeatures.add(addon.id);
+          else selectedFeatures.delete(addon.id);
+          renderEstimate();
+        }));
+      });
+
+      const additional = document.getElementById('additionalServices');
+      additional.replaceChildren();
+      services.filter(service => service.id !== activeService.id).forEach(service => {
+        additional.append(checkboxOption(service.name, `Starting at ${displayPrice(service)}`, selectedAdditionalServices.has(service.id), checked => {
+          if (checked) selectedAdditionalServices.add(service.id);
+          else selectedAdditionalServices.delete(service.id);
+          renderEstimate();
+        }));
+      });
+    }
+
+    function renderEstimate() {
+      const lines = document.getElementById('summaryLines');
+      lines.replaceChildren();
+      let oneTime = 0;
+      let monthly = 0;
+      let needsQuote = false;
+      const addLine = (label, amount, billing, pending = false) => {
+        if (pending) needsQuote = true;
+        else if (billing === 'monthly') monthly += amount;
+        else oneTime += amount;
+        const row = make('li');
+        row.append(make('span', '', label), make('strong', '', pending ? 'Quotation required' : displayPrice({ billing: billing === 'monthly' ? 'monthly' : undefined }, amount)));
+        lines.append(row);
+      };
+
+      const tier = selectedPackage === 'custom' ? null : activeService.packages?.[selectedPackage];
+      const tierCost = selectedPackage === 'custom' ? null : packagePrice(activeService, selectedPackage);
+      const annualPrice = tier?.annualPrice;
+      const selectedTierCost = selectedBillingPeriod === 'annual'
+        ? Number.isSafeInteger(annualPrice)
+          ? { amount: annualPrice, pending: false }
+          : { amount: null, pending: true }
+        : tierCost;
+      const baseBilling = selectedBillingPeriod === 'annual' ? 'once' : activeService.billing || 'once';
+      if (selectedTierCost?.pending) {
+        addLine(`${activeService.name} · starting price`, activeService.price, activeService.billing || 'once');
+        addLine(`${tier?.name || selectedPackage} package pricing`, 0, baseBilling, true);
+      } else {
+        const periodLabel = selectedBillingPeriod === 'annual' ? ' · annual' : '';
+        addLine(`${activeService.name} · ${tier?.name || 'Custom package'}${periodLabel}`, selectedTierCost?.amount ?? activeService.price, baseBilling);
+      }
+      activeService.addons?.filter(addon => selectedFeatures.has(addon.id)).forEach(addon => {
+        addLine(addon.name, addon.price, addon.billing, !addon.approved || !Number.isSafeInteger(addon.price));
+      });
+      services.filter(service => selectedAdditionalServices.has(service.id)).forEach(service => {
+        addLine(service.name, service.price, service.billing || 'once');
+      });
+      document.getElementById('oneTimeTotal').textContent = formatINR(oneTime);
+      document.getElementById('monthlyTotal').textContent = `${formatINR(monthly)}/month`;
+      currentEstimate = { oneTimeTotal: oneTime, monthlyTotal: monthly };
+      const pending = document.getElementById('quotePending');
+      pending.textContent = needsQuote
+        ? 'The estimate includes known starting prices. One or more selected prices still need a JEXOLYT quotation.'
+        : 'All selected prices are configured. Your final quotation will be confirmed after scope review.';
+      pending.hidden = false;
+      document.getElementById('estimatedDelivery').textContent = tier?.deliveryTime || 'Confirmed after reviewing the brief';
+    }
+
+    function updateService(id) {
+      activeService = services.find(service => service.id === id) || services[0];
+      selectedFeatures.clear();
+      selectedAdditionalServices.clear();
+      document.getElementById('builderService').value = activeService.id;
+      document.getElementById('builderPackage').value = selectedPackage;
+      syncBillingControls();
+      renderOverview();
+      renderPackages();
+      document.querySelector('#packagesHeading').parentElement.querySelector('.pricing-copy').textContent =
+        activeService.id === 'marketing'
+          ? 'Choose monthly or annual billing. Annual plans save approximately two months.'
+          : 'Package prices are shown only after they have been configured and approved.';
+      renderComparison();
+      renderMarketingDetails();
+      renderOptions();
+      renderEstimate();
+      query.set('service', activeService.id);
+      history.replaceState(null, '', `${location.pathname}?${query.toString()}`);
+    }
+
+    function normalizePhone(value) {
+      const input = value.trim();
+      if (!/^\+?[\d\s()-]+$/.test(input)) return null;
+      let digits = input.replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      if (digits.length === 10 && /^[6-9]/.test(digits)) return `+91${digits}`;
+      if (digits.length >= 11 && digits.length <= 15 && /^[1-9]/.test(digits)) return `+${digits}`;
+      return null;
+    }
+
+    document.getElementById('builderService').addEventListener('change', event => updateService(event.target.value));
+    document.getElementById('builderPackage').addEventListener('change', event => {
+      selectedPackage = event.target.value;
+      const tier = activeService.packages?.[selectedPackage];
+      selectedBillingPeriod = packageBillingDisplay === 'annual' && Number.isSafeInteger(tier?.annualPrice)
+        ? 'annual'
+        : 'monthly';
+      syncBillingControls();
+      renderEstimate();
+    });
+    document.getElementById('packageBillingToggle').addEventListener('click', event => {
+      const button = event.target.closest('[data-billing-period]');
+      if (!button) return;
+      packageBillingDisplay = button.dataset.billingPeriod;
+      const tier = activeService.packages?.[selectedPackage];
+      selectedBillingPeriod = packageBillingDisplay === 'annual' && Number.isSafeInteger(tier?.annualPrice)
+        ? 'annual'
+        : 'monthly';
+      syncBillingControls();
+      renderPackages();
+      renderEstimate();
+    });
+    document.getElementById('billingPeriod').addEventListener('change', event => {
+      selectedBillingPeriod = event.target.value;
+      packageBillingDisplay = selectedBillingPeriod;
+      syncBillingControls();
+      renderPackages();
+      renderEstimate();
+    });
+    document.getElementById('pricingRequestForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const status = document.getElementById('builderStatus');
+      status.className = 'builder-status';
+      status.textContent = '';
+      const phone = normalizePhone(document.getElementById('requestPhone').value);
+      if (!phone) {
+        status.classList.add('error');
+        status.textContent = 'Enter a valid phone number with country code if needed.';
+        document.getElementById('requestPhone').focus();
+        return;
+      }
+      if (!window.confirm('Send this project request and the contact details you entered to JEXOLYT?')) return;
+      const button = document.getElementById('submitRequest');
+      button.disabled = true;
+      button.textContent = 'Sending request…';
+      status.textContent = 'Submitting your request…';
+      try {
+        const result = await submitPricingRequest({
+          name: document.getElementById('requestName').value.trim(),
+          email: document.getElementById('requestEmail').value.trim(),
+          phone,
+          serviceId: activeService.id,
+          packageId: selectedPackage,
+          ...(activeService.billing === 'monthly' ? { billingPeriod: selectedBillingPeriod } : {}),
+          featureIds: [...selectedFeatures],
+          additionalServiceIds: [...selectedAdditionalServices],
+          deliveryPreference: document.getElementById('deliveryPreference').value,
+          requirements: document.getElementById('projectRequirements').value.trim()
+        }, {
+          serviceName: activeService.name,
+          packageName: selectedPackage === 'custom'
+            ? 'Custom package'
+            : activeService.packages?.[selectedPackage]?.name || selectedPackage,
+          featureNames: activeService.addons
+            ?.filter(addon => selectedFeatures.has(addon.id))
+            .map(addon => addon.name) || [],
+          additionalServiceNames: services
+            .filter(service => selectedAdditionalServices.has(service.id))
+            .map(service => service.name),
+          ...currentEstimate
+        });
+        status.classList.add('success');
+        status.textContent = result.message;
+        document.getElementById('pricingRequestForm').reset();
+        selectedFeatures.clear();
+        selectedAdditionalServices.clear();
+        document.getElementById('builderService').value = activeService.id;
+        document.getElementById('builderPackage').value = selectedPackage;
+        syncBillingControls();
+        renderOptions();
+        renderEstimate();
+      } catch (error) {
+        status.classList.add('error');
+        status.textContent = error.message || 'Your request could not be submitted. Please try again.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Send project request';
+      }
+    });
+
+    try {
+      const catalog = await loadPricingCatalog('../pricing-catalog.json');
+      services = catalog.services;
+      if (!services.length) throw new Error('No services are currently available.');
+      if (catalog.warning) {
+        warning.textContent = catalog.warning;
+        warning.hidden = false;
+      }
+      const serviceSelect = document.getElementById('builderService');
+      services.forEach(service => {
+        const option = document.createElement('option');
+        option.value = service.id;
+        option.textContent = service.name;
+        serviceSelect.append(option);
+      });
+      const requested = query.get('service');
+      const selected = services.some(service => service.id === requested) ? requested : services[0].id;
+      if (!query.has('package') && selected === 'marketing') selectedPackage = 'basic';
+      document.getElementById('builderPackage').value = selectedPackage;
+      updateService(selected);
+      const requestedRequirements = query.get('requirements');
+      if (requestedRequirements) {
+        document.getElementById('projectRequirements').value = requestedRequirements.slice(0, 5000);
+      }
+    } catch (error) {
+      console.error('Could not render service pricing:', error);
+      errorBox.textContent = error.message || 'Service pricing is temporarily unavailable.';
+      errorBox.hidden = false;
+      hero.setAttribute('aria-busy', 'false');
+    }
+  </script>
+</body>
+</html>

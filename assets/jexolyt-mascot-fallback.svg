@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" role="img" aria-labelledby="title">
+  <title id="title">JEXOLYT's friendly cartoon guide</title>
+  <defs>
+    <linearGradient id="skin" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#f2bc91"/>
+      <stop offset="1" stop-color="#c77c59"/>
+    </linearGradient>
+    <linearGradient id="jacket" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#f13b4c"/>
+      <stop offset="1" stop-color="#9f142b"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#29252a"/>
+      <stop offset="1" stop-color="#111114"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-20%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#271016" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <ellipse cx="121" cy="304" rx="66" ry="9" fill="#34131a" opacity=".18"/>
+  <g filter="url(#shadow)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M92 235h25v42H92zm31 0h25v42h-25z" fill="#29313d" stroke="#1b2028" stroke-width="3"/>
+    <path d="M79 271c8 2 22 2 35-1l6 8-4 12H73l-5-7zm45-1c11 3 25 3 34-1l11 9-5 11h-39l-6-7z" fill="#e33345" stroke="#641722" stroke-width="3"/>
+    <path d="M68 158c5-18 17-28 33-31l20-4 18 3c18 3 30 14 35 33l12 85-35 8-8-45-4 54H90l-4-55-8 47-31-8z" fill="url(#shirt)" stroke="#171518" stroke-width="4"/>
+    <path d="M86 132 66 137c-12 8-17 30-20 62l-8 34 19 6 22-38zm54 0 19 4c14 8 19 30 21 55l9 37-19 8-20-39z" fill="url(#jacket)" stroke="#81172b" stroke-width="4"/>
+    <path d="M89 123c4 21 15 34 31 34s28-13 31-34l-8-22H97z" fill="url(#skin)" stroke="#995b44" stroke-width="3"/>
+    <path d="M73 80c0-34 18-55 48-55s49 22 49 56v36c0 34-21 55-49 55s-48-21-48-55z" fill="url(#skin)" stroke="#9e6349" stroke-width="3"/>
+    <path d="M70 87c-8-37 8-69 42-76 27-6 55 5 64 29 5 14 1 32-6 47l-9-24c-25-3-39-15-47-31-10 15-24 24-43 27z" fill="#211c20"/>
+    <path d="M77 61C87 31 111 15 139 18c13 1 24 7 31 17-22-9-39-5-53 5-12 9-25 16-40 21z" fill="#342b30"/>
+    <path d="M70 91c-10-5-16 0-15 12 1 11 7 17 17 17m96-29c10-5 16 0 15 12-1 11-7 17-16 17" fill="url(#skin)" stroke="#9e6349" stroke-width="3"/>
+    <path d="M84 94c10-10 24-10 34-4m17 0c10-7 24-6 34 4" fill="none" stroke="#38252a" stroke-width="6"/>
+    <path d="M82 95h26c9 0 14 6 14 14v10c0 9-5 14-14 14H83c-9 0-14-5-14-14v-10c0-8 5-14 13-14zm48 0h26c8 0 13 6 13 14v10c0 9-5 14-13 14h-26c-9 0-14-5-14-14v-10c0-8 5-14 14-14z" fill="none" stroke="#302a30" stroke-width="5"/>
+    <path d="M120 105h11m-49 0 25 1m34-1 23-1" fill="none" stroke="#302a30" stroke-width="4"/>
+    <ellipse cx="96" cy="109" rx="4" ry="5" fill="#302127"/>
+    <ellipse cx="145" cy="109" rx="4" ry="5" fill="#302127"/>
+    <path d="M119 111c-1 10-7 18-4 22 3 3 8 3 12 0" fill="none" stroke="#a4634a" stroke-width="3"/>
+    <path d="M105 143c10 9 25 10 38-1" fill="none" stroke="#783844" stroke-width="4"/>
+    <path d="M108 143c9 9 21 10 31 0" fill="#fff5ec" stroke="#fff5ec" stroke-width="2"/>
+    <path d="m109 183 12 20 11-20" fill="#fff" opacity=".92"/>
+    <path d="M123 195v39m0-31 16 3" fill="none" stroke="#d7a85f" stroke-width="3"/>
+    <path d="M114 217h21" stroke="#e9b96a" stroke-width="4"/>
+    <path d="M91 245h61" stroke="#e84453" stroke-width="3" opacity=".8"/>
+    <path d="M40 232c-8-4-10-13-6-20l7-13 4-24c1-8 8-9 11-2l1 14 9-15c5-7 11-3 8 4l-7 16 11-9c6-4 10 2 5 7l-13 14-6 22-9 12z" fill="url(#skin)" stroke="#995b44" stroke-width="3"/>
+  </g>
+</svg>

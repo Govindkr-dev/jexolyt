@@ -10,6 +10,13 @@ const { migrate: migrateFirestoreToMongo } = require("../../scripts/migrateFires
 const { createAdminChatToken } = require("../controllers/adminChatController");
 const { createFirebaseAdminOverviewHandler } = require("../controllers/firebaseAdminOverviewController");
 const { createFirebaseAdminHandlers } = require("../controllers/firebaseAdminController");
+const { createPricingHandlers, buildDefaultCatalog } = require("../controllers/pricingController");
+const {
+    createAdminInquiryReplyHandler,
+    createInquiryReplyService
+} = require("../controllers/inquiryReplyController");
+const { createServiceOrderHandlers } = require("../controllers/serviceOrderController");
+const ServiceOrder = require("../models/serviceOrder");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getFirebaseAdminApp } = require("../services/firebaseAdminApp");
 
@@ -27,7 +34,8 @@ const ADMIN_DEFAULT_PERMISSIONS = {
     finance: { view: true, create: true, edit: true, delete: false },
     settings: { view: true, create: true, edit: true, delete: false },
     reports: { view: true, create: true, edit: true, delete: false },
-    support: { view: true, create: true, edit: true, delete: false }
+    support: { view: true, create: true, edit: true, delete: false },
+    pricing: { view: true, create: true, edit: true, delete: false }
 };
 
 function requirePermission(module, action) {
@@ -130,6 +138,45 @@ function cleanRecordBody(body, module) {
 }
 
 router.use(protect);
+
+const pricingHandlers = createPricingHandlers({
+    AdminRecord,
+    AuditLog,
+    canViewWebsiteInquiries: user => hasPermission(user, "website", "view")
+});
+const inquiryReplyService = createInquiryReplyService({ AdminRecord });
+const adminInquiryReplyHandler = createAdminInquiryReplyHandler({
+    AdminRecord,
+    sendReply: inquiryReplyService.sendReply
+});
+const serviceOrderHandlers = createServiceOrderHandlers({
+    ServiceOrder,
+    AuditLog,
+    getCatalog: async () => {
+        const record = await AdminRecord.findOne({
+            module: "pricing",
+            "data.type": "pricing-catalog",
+            status: "published",
+            deletedAt: null
+        }).lean();
+        return record?.data?.catalog || buildDefaultCatalog();
+    }
+});
+router.get("/pricing", requirePermission("pricing", "view"), pricingHandlers.adminCatalog);
+router.put("/pricing", requirePermission("pricing", "edit"), pricingHandlers.saveCatalog);
+router.post("/pricing/icons", requirePermission("pricing", "edit"), pricingHandlers.uploadServiceIcon);
+router.get("/pricing/requests", requirePermission("pricing", "view"), pricingHandlers.listRequests);
+router.patch("/pricing/requests/:id", requirePermission("pricing", "edit"), pricingHandlers.updateRequest);
+router.post("/inquiries/:module/:id/replies", (req, res, next) => {
+    const module = ["pricing", "website"].includes(req.params.module) ? req.params.module : null;
+    if (!module) return res.status(404).json({ success: false, message: "Inquiry not found." });
+    if (!hasPermission(req.user, module, "edit")) {
+        return res.status(403).json({ success: false, message: "You do not have permission to reply to this inquiry." });
+    }
+    return adminInquiryReplyHandler(req, res, next);
+});
+router.get("/orders", requirePermission("pricing", "view"), serviceOrderHandlers.listAdminOrders);
+router.put("/orders/:orderId/quotation", requirePermission("pricing", "edit"), serviceOrderHandlers.issueQuotation);
 
 router.post("/chat/firebase-token", createAdminChatToken);
 const firebaseHandlers = createFirebaseAdminHandlers(

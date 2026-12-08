@@ -1,8 +1,10 @@
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 const AdminRecord = require("../models/record");
+const { createPricingHandlers } = require("../controllers/pricingController");
 
 const router = express.Router();
+const pricingHandlers = createPricingHandlers({ AdminRecord });
 const contactLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
@@ -10,6 +12,16 @@ const contactLimiter = rateLimit({
     legacyHeaders: false,
     message: { success: false, message: "Too many messages were submitted. Please try again later." }
 });
+const pricingRequestLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many pricing requests were submitted. Please try again later." }
+});
+
+router.get("/pricing", pricingHandlers.publicCatalog);
+router.post("/pricing/requests", pricingRequestLimiter, pricingHandlers.submitRequest);
 
 router.get("/content", async (req, res, next) => {
     try {
@@ -54,6 +66,9 @@ router.post("/contact", contactLimiter, async (req, res, next) => {
         ) {
             return res.status(400).json({ success: false, message: "Check the required name, email, and message fields." });
         }
+        const selectedService = service?.trim()
+            ? await pricingHandlers.resolveService(service.trim())
+            : null;
         await AdminRecord.create({
             module: "website",
             title: name.trim(),
@@ -63,6 +78,12 @@ router.post("/contact", contactLimiter, async (req, res, next) => {
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
                 service: service?.trim() || "",
+                ...(selectedService ? {
+                    serviceId: selectedService.id,
+                    departmentId: selectedService.departmentId,
+                    departmentIds: [selectedService.departmentId],
+                    departmentNames: [selectedService.departmentName]
+                } : {}),
                 budget: budget?.trim() || "",
                 message: message.trim(),
                 read: false

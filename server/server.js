@@ -18,6 +18,14 @@ const { getFirestore } = require("firebase-admin/firestore");
 const { getFirebaseAdminApp } = require("./src/services/firebaseAdminApp");
 const { createChatNotificationHandler } = require("./src/controllers/chatNotificationController");
 const { createProjectEstimateHandler } = require("./src/controllers/projectEstimateController");
+const { buildDefaultCatalog } = require("./src/controllers/pricingController");
+const { createStaffRouter } = require("./src/routes/staffRoutes");
+const AdminRecord = require("./src/models/record");
+const ServiceOrder = require("./src/models/serviceOrder");
+const { createClientRouter } = require("./src/routes/clientRoutes");
+const ServicePayment = require("./src/models/servicePayment");
+const PaymentWebhookEvent = require("./src/models/paymentWebhookEvent");
+const { createPaymentHandlers } = require("./src/controllers/paymentController");
 
 // Initialize Express
 const app = express();
@@ -159,9 +167,29 @@ app.use(
         allowedHeaders: [
             "Content-Type",
             "Authorization",
-            "X-Setup-Key"
+            "X-Setup-Key",
+            "Idempotency-Key"
         ]
     })
+);
+
+const paymentHandlers = createPaymentHandlers({
+    ServiceOrder,
+    ServicePayment,
+    PaymentWebhookEvent
+});
+const paymentWebhookLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { success: false, message: "Too many payment notifications were received." }
+});
+app.post(
+    "/api/webhooks/razorpay",
+    paymentWebhookLimiter,
+    express.raw({ type: "application/json", limit: "1mb" }),
+    paymentHandlers.handleWebhook
 );
 
 // ==========================================
@@ -358,12 +386,69 @@ app.post(
     "/api/public/project-estimate",
     requireTrustedOrigin,
     projectEstimateLimiter,
-    createProjectEstimateHandler()
+    createProjectEstimateHandler({
+        AdminRecord,
+        getCatalog: async () => {
+            const record = await AdminRecord.findOne({
+                module: "pricing",
+                "data.type": "pricing-catalog",
+                status: "published",
+                deletedAt: null
+            }).lean();
+            return record?.data?.catalog || buildDefaultCatalog();
+        }
+    })
 );
 
 app.use(
     "/api/public",
+    requireTrustedOrigin,
     publicRoutes
+);
+
+app.use(
+    "/api/staff",
+    requireTrustedOrigin,
+    createStaffRouter({
+        AdminRecord,
+        verifyIdToken: (token, checkRevoked) =>
+            getAuth(getFirebaseAdminApp()).verifyIdToken(token, checkRevoked),
+        getFirestore: () => getFirestore(getFirebaseAdminApp()),
+        getCatalog: async () => {
+            const record = await AdminRecord.findOne({
+                module: "pricing",
+                "data.type": "pricing-catalog",
+                status: "published",
+                deletedAt: null
+            }).lean();
+            return record?.data?.catalog || buildDefaultCatalog();
+        }
+    })
+);
+
+app.use(
+    "/api/client",
+    requireTrustedOrigin,
+    createClientRouter({
+        verifyIdToken: (token, checkRevoked) =>
+            getAuth(getFirebaseAdminApp()).verifyIdToken(token, checkRevoked),
+        getClientProfile: async uid => {
+            const snapshot = await getFirestore(getFirebaseAdminApp()).collection("clients").doc(uid).get();
+            return snapshot.exists ? snapshot.data() : null;
+        },
+        ServiceOrder,
+        ServicePayment,
+        paymentEnv: process.env,
+        getCatalog: async () => {
+            const record = await AdminRecord.findOne({
+                module: "pricing",
+                "data.type": "pricing-catalog",
+                status: "published",
+                deletedAt: null
+            }).lean();
+            return record?.data?.catalog || buildDefaultCatalog();
+        }
+    })
 );
 
 // ==========================================

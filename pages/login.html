@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Team Sign In — Jexolyt</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: #0e0c0a;
+      color: rgba(255,255,255,0.82);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* === AMBIENT BG === */
+    .bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(49,87,232,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(49,87,232,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .bg-orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(100px); opacity: 0.22;
+    }
+    .bg-orb-1 {
+      width: 500px; height: 500px;
+      top: -180px; left: -140px;
+      background: #3157E8;
+      animation: orb1 18s ease-in-out infinite;
+    }
+    .bg-orb-2 {
+      width: 380px; height: 380px;
+      bottom: -150px; right: -100px;
+      background: #7952E8;
+      animation: orb2 22s ease-in-out infinite;
+    }
+    @keyframes orb1 {
+      0%,100% { transform: translate(0,0); }
+      50%      { transform: translate(50px,40px); }
+    }
+    @keyframes orb2 {
+      0%,100% { transform: translate(0,0); }
+      50%      { transform: translate(-40px,-30px); }
+    }
+
+    /* === SPLIT LAYOUT === */
+    .page {
+      position: relative; z-index: 1;
+      width: 100%; min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+    }
+
+    /* === LEFT === */
+    .left {
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 52px 60px;
+      border-right: 1px solid rgba(49,87,232,0.12);
+    }
+
+    .brand { display:flex; align-items:center; gap:10px; }
+
+    .left-body {
+      flex: 1; display: flex;
+      flex-direction: column; justify-content: center;
+      padding: 48px 0;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(49,87,232,0.12);
+      border: 1px solid rgba(49,87,232,0.2);
+      border-radius: 30px;
+      padding: 5px 14px 5px 8px;
+      font-size: 0.7rem; font-weight: 500;
+      color: #7952E8; letter-spacing: 0.07em;
+      text-transform: uppercase;
+      margin-bottom: 26px; width: fit-content;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: #3157E8; border-radius: 50%;
+      animation: blink 2s infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; } 50% { opacity:0.3; }
+    }
+
+    .left h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(2.6rem, 3.5vw, 3.8rem);
+      line-height: 1.1; font-weight: 600;
+      color: #fff;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+    .left h1 em { font-style: italic; color: #f02b3a; }
+
+    .left p {
+      font-size: 0.9rem; line-height: 1.75;
+      color: rgba(255,255,255,0.38);
+      max-width: 360px; margin-bottom: 44px;
+    }
+
+    .stats {
+      display: flex; gap: 0;
+      border: 1px solid rgba(49,87,232,0.14);
+      border-radius: 14px; overflow: hidden;
+      width: fit-content; background: rgba(255,255,255,0.03);
+    }
+    .stat {
+      padding: 16px 26px;
+      border-right: 1px solid rgba(49,87,232,0.12);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-n {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.6rem; font-weight: 600;
+      color: #f02b3a; line-height: 1;
+    }
+    .stat-l {
+      font-size: 0.68rem; color: rgba(255,255,255,0.3);
+      margin-top: 3px; letter-spacing: 0.04em;
+    }
+
+    .left-foot {
+      font-size: 0.73rem; color: rgba(255,255,255,0.18);
+    }
+    .left-foot a { color: rgba(240,43,58,0.75); text-decoration: none; }
+
+    /* === RIGHT === */
+    .right {
+      display: flex; align-items: center; justify-content: center;
+      padding: 48px 52px;
+      background: rgba(20,18,16,0.95);
+    }
+
+    .form-box { width: 100%; max-width: 380px; }
+
+    .form-head { margin-bottom: 32px; }
+    .form-head h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.9rem; font-weight: 600;
+      color: #fff; margin-bottom: 7px;
+    }
+    .form-head p { font-size: 0.83rem; color: rgba(255,255,255,0.35); }
+
+    /* Error */
+    .err {
+      background: rgba(224,92,92,0.1);
+      border: 1px solid rgba(224,92,92,0.22);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 0.81rem; color: #f08080;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    /* Field */
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block;
+      font-size: 0.71rem; font-weight: 500;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap svg.ico {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.25); pointer-events: none;
+    }
+    .field input {
+      width: 100%; height: 46px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 11px;
+      padding: 0 16px 0 42px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 0.88rem; color: #fff; outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .field input::placeholder { color: rgba(255,255,255,0.18); }
+    .field input:focus {
+      border-color: rgba(49,87,232,0.45);
+      background: rgba(255,255,255,0.07);
+      box-shadow: 0 0 0 3px rgba(49,87,232,0.06);
+    }
+
+    .eye-btn {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: rgba(255,255,255,0.25);
+      cursor: pointer; padding: 4px;
+      transition: color 0.18s;
+    }
+    .eye-btn:hover { color: #f02b3a; }
+
+    /* Extras row */
+    .extras {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .remember {
+      display: flex; align-items: center; gap: 7px;
+      cursor: pointer; font-size: 0.79rem;
+      color: rgba(255,255,255,0.3);
+    }
+    .remember input { accent-color: #3157E8; cursor: pointer; }
+    .forgot {
+      font-size: 0.79rem;
+      color: rgba(240,43,58,0.75);
+      text-decoration: none; transition: color 0.18s;
+    }
+    .forgot:hover { color: #f02b3a; }
+
+    /* Submit */
+    .submit {
+      width: 100%; height: 48px;
+      background: #3157E8; border: none; border-radius: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      color: #0e0c0a; cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: opacity 0.18s, transform 0.15s, box-shadow 0.18s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 20px rgba(49,87,232,0.28);
+    }
+    .submit:hover {
+      opacity: 0.9; transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(49,87,232,0.38);
+    }
+    .submit:disabled {
+      opacity: 0.5; cursor: not-allowed;
+      transform: none; box-shadow: none;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: rgba(255,255,255,0.07);
+    }
+    .divider span { font-size: 0.72rem; color: rgba(255,255,255,0.2); }
+
+    /* Google */
+    .google {
+      width: 100%; height: 46px;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 500;
+      color: rgba(255,255,255,0.7);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .google:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(49,87,232,0.35);
+    }
+    /* Footer links */
+    .form-foot {
+      text-align: center; margin-top: 22px;
+      font-size: 0.76rem; color: rgba(255,255,255,0.2);
+    }
+    .form-foot a {
+      color: rgba(240,43,58,0.75);
+      text-decoration: none; transition: color 0.18s;
+    }
+    .form-foot a:hover { color: #f02b3a; }
+
+    /* Spinner */
+    .spin {
+      width: 17px; height: 17px;
+      border: 2px solid rgba(14,12,10,0.3);
+      border-top-color: #0e0c0a;
+      border-radius: 50%;
+      animation: spinning 0.7s linear infinite;
+    }
+    @keyframes spinning { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    #toastWrap {
+      position: fixed; bottom: 24px; right: 24px;
+      z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      background: #1c1916;
+      border: 1px solid rgba(49,87,232,0.15);
+      border-radius: 11px;
+      padding: 12px 18px;
+      font-size: 0.82rem; font-weight: 500;
+      color: rgba(255,255,255,0.8);
+      display: flex; align-items: center; gap: 9px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.55);
+      max-width: 280px;
+      animation: tin 0.3s ease;
+    }
+    .toast.success { border-color: rgba(76,175,130,0.3); }
+    .toast.error   { border-color: rgba(224,92,92,0.3); }
+    @keyframes tin {
+      from { opacity:0; transform:translateY(10px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* Entrance */
+    .up {
+      opacity: 0; transform: translateY(20px);
+      animation: upIn 0.5s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .d1{animation-delay:.08s} .d2{animation-delay:.15s}
+    .d3{animation-delay:.22s} .d4{animation-delay:.30s}
+    .d5{animation-delay:.37s} .d6{animation-delay:.44s}
+    @keyframes upIn { to { opacity:1; transform:translateY(0); } }
+
+    /* Mobile */
+    @media (max-width: 820px) {
+      .left { display: none; }
+      .page { grid-template-columns: 1fr; }
+      .right {
+        padding: 36px 24px; min-height: 100vh;
+        background: #0e0c0a;
+      }
+      .mobile-brand {
+        display: flex !important;
+        align-items: center; justify-content: center;
+        gap: 8px; margin-bottom: 32px;
+      }
+    }
+    .mobile-brand { display: none; }
+  </style>
+  <link rel="stylesheet" href="../css/neon-theme.css">
+</head>
+<body class="auth-page signin-page">
+
+<div class="bg">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+</div>
+
+<div id="toastWrap"></div>
+
+<div class="page">
+
+  <!-- ═══ LEFT ═══ -->
+  <div class="left">
+    <div class="brand">
+      <img class="brand-lockup-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
+      <img class="brand-lockup-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT">
+    </div>
+
+    <div class="left-body">
+      <div class="badge"><span class="badge-dot"></span>JEXOLYT account access</div>
+      <h1>Good work<br><em>starts</em><br>together.</h1>
+      <p>Sign in as a client to manage your account, or use your approved freelancer or admin account to open its dedicated workspace.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-n">01</div><div class="stat-l">Project briefs</div></div>
+        <div class="stat"><div class="stat-n">02</div><div class="stat-l">Freelancer network</div></div>
+        <div class="stat"><div class="stat-n">03</div><div class="stat-l">Team workspace</div></div>
+      </div>
+    </div>
+
+    <div class="left-foot">
+      © 2026 Jexolyt &nbsp;·&nbsp;
+      <a href="../index.html">Back to Jexolyt</a>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT ═══ -->
+  <div class="right">
+    <div class="form-box">
+
+      <!-- Mobile brand (only visible on small screens) -->
+      <div class="mobile-brand up">
+        <img class="brand-lockup-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
+        <img class="brand-lockup-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="JEXOLYT">
+      </div>
+
+      <div class="form-head up d1">
+        <h2>Welcome back</h2>
+        <p>Sign in to your authorized Jexolyt account to continue.</p>
+      </div>
+
+      <div class="err" id="errBox"></div>
+      <div class="field up d2">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7 10-7"/></svg>
+          <input type="email" id="emailIn" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="field up d3">
+        <label>Password</label>
+        <div class="input-wrap">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="passIn" placeholder="Enter your password" autocomplete="current-password"/>
+          <button class="eye-btn" id="eyeBtn" type="button">
+            <svg id="eyeSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="extras up d4">
+        <label class="remember">
+          <input type="checkbox" id="remMe"> Remember me
+        </label>
+        <a class="forgot" href="#">Forgot password?</a>
+      </div>
+
+      <button class="submit up d4" id="loginBtn">
+        Sign In
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+
+      <div class="divider up d5"><span>or continue with</span></div>
+
+      <button class="google up d5" id="googleBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <p class="form-foot up d6">
+        New client? <a href="client-register.html">Create an account</a>
+        &nbsp;·&nbsp;
+        <a href="join.html">Join our freelancer network</a>
+        &nbsp;·&nbsp;
+        <a href="admin-panel.html">Admin sign in</a>
+        &nbsp;·&nbsp;
+        <a href="../index.html">← Back</a>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, OWNER_EMAILS } from '../js/firebase-config.js';
+  import {
+    signInWithEmailAndPassword,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithRedirect,
+    onAuthStateChanged,
+    sendPasswordResetEmail,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { db } from '../js/firebase-config.js';
+  import { emailLoginErrorMessage } from '../js/email-auth-errors.mjs';
+  import { googleAuthErrorMessage, shouldUseGoogleRedirectFallback } from '../js/google-auth-errors.mjs';
+  import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  function getClientAccountReturnPath() {
+    const requestedPath = new URLSearchParams(window.location.search).get('returnTo');
+    if (!requestedPath) return '';
+    const accountUrl = new URL('./client-account.html', window.location.href);
+    try {
+      const target = new URL(requestedPath, window.location.href);
+      if (target.origin !== window.location.origin || target.pathname !== accountUrl.pathname) return '';
+      const serviceId = target.searchParams.get('service');
+      if (target.searchParams.size > (serviceId ? 1 : 0) ||
+          serviceId && !/^[a-z0-9][a-z0-9-]{0,59}$/i.test(serviceId)) return '';
+      return `${accountUrl.pathname}${serviceId ? `?service=${encodeURIComponent(serviceId)}` : ''}`;
+    } catch (error) {
+      console.warn('Ignoring an invalid client-account return path.', error);
+      return '';
+    }
+  }
+
+  const clientAccountReturnPath = getClientAccountReturnPath();
+  if (clientAccountReturnPath) {
+    const registerUrl = new URL('./client-register.html', window.location.href);
+    registerUrl.searchParams.set('returnTo', clientAccountReturnPath);
+    document.querySelector('.form-foot a[href="client-register.html"]')?.setAttribute('href', `${registerUrl.pathname}${registerUrl.search}`);
+  }
+
+  /* — already logged in redirect — */
+  onAuthStateChanged(auth, async user => {
+    if (!user) return;
+    const isOwner = OWNER_EMAILS.map(e => e.toLowerCase()).includes((user.email || '').toLowerCase());
+    if (isOwner) {
+      window.location.href = './dashboard.html';
+      return;
+    }
+    try {
+      const email = (user.email || '').toLowerCase();
+      const teamRef = doc(db, 'team', email);
+      const teamSnapshot = await getDoc(teamRef);
+      if (teamSnapshot.exists() && teamSnapshot.data().active !== false) {
+        window.location.href = './staff-dashboard.html';
+        return;
+      }
+
+      const invitationRef = doc(db, 'staffInvitations', email);
+      const invitationSnapshot = await getDoc(invitationRef);
+      if (invitationSnapshot.exists() && invitationSnapshot.data().status === 'pending') {
+        if (!user.emailVerified) {
+          showErr('This staff invitation requires a verified email. Sign in with the invited Google account or verify your email first.');
+          await signOut(auth);
+          setLoading(false);
+          return;
+        }
+        const invitation = invitationSnapshot.data();
+        const staffProfile = {
+          name: invitation.name,
+          email,
+          role: invitation.designation,
+          designation: invitation.designation,
+          department: invitation.department,
+          accessRole: 'employee',
+          active: true,
+          addedAt: serverTimestamp(),
+          invitedByEmail: invitation.invitedByEmail
+        };
+        const batch = writeBatch(db);
+        batch.set(teamRef, staffProfile);
+        batch.update(invitationRef, {
+          status: 'accepted',
+          acceptedAt: serverTimestamp(),
+          acceptedUid: user.uid
+        });
+        batch.set(doc(db, 'staffDirectory', email), {
+          email,
+          name: staffProfile.name,
+          department: staffProfile.department,
+          designation: staffProfile.designation,
+          accessRole: staffProfile.accessRole,
+          active: true,
+          addedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+        window.location.href = './staff-dashboard.html';
+        return;
+      }
+
+      const memberSnapshot = await getDoc(doc(db, 'members', user.uid));
+      if (memberSnapshot.exists() && memberSnapshot.data().accountStatus !== 'approved') {
+        showErr(`Your JEXLYT profile is ${memberSnapshot.data().accountStatus || 'pending'}. The team will notify you after review.`);
+        await signOut(auth);
+        setLoading(false);
+        return;
+      }
+      if (memberSnapshot.exists()) {
+        window.location.href = './member-dashboard.html';
+        return;
+      }
+
+      const clientRef = doc(db, 'clients', user.uid);
+      const clientSnapshot = await getDoc(clientRef);
+      if (!clientSnapshot.exists()) {
+        await setDoc(clientRef, {
+          uid: user.uid,
+          email: user.email || '',
+          name: user.displayName || '',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      window.location.href = clientAccountReturnPath || '../index.html';
+    } catch (error) {
+      console.error('Could not check member approval:', error);
+      showErr(`Could not check your JEXLYT account: ${error.message}`);
+      setLoading(false);
+    }
+  });
+
+  /* — password toggle — */
+  document.getElementById('eyeBtn').addEventListener('click', () => {
+    const inp = document.getElementById('passIn');
+    const svg = document.getElementById('eyeSvg');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      svg.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+    } else {
+      inp.type = 'password';
+      svg.innerHTML = `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`;
+    }
+  });
+
+  /* — helpers — */
+  function showErr(msg) {
+    const el = document.getElementById('errBox');
+    el.textContent = msg; el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 5000);
+  }
+
+  function toast(msg, type = 'default') {
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.innerHTML = `<span>${type==='success'?'✦':type==='error'?'✕':'ℹ'}</span>${msg}`;
+    document.getElementById('toastWrap').appendChild(t);
+    setTimeout(() => t.remove(), 3800);
+  }
+
+  function setLoading(on) {
+    const btn = document.getElementById('loginBtn');
+    if (on) {
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spin"></div>';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = `Sign In <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+    }
+  }
+
+  /* — email login — */
+  async function doLogin() {
+    const email = document.getElementById('emailIn').value.trim();
+    const pass  = document.getElementById('passIn').value;
+    if (!email || !pass) { showErr('Please enter your email and password.'); return; }
+    setLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      toast('Welcome back!', 'success');
+    } catch (e) {
+      console.error('Email/password sign-in failed:', e);
+      showErr(emailLoginErrorMessage(e.code));
+      setLoading(false);
+    }
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+
+  /* — google login — */
+  document.getElementById('googleBtn').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (error) {
+      console.error('Google sign-in failed:', error);
+      if (shouldUseGoogleRedirectFallback(error.code)) {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirectError) {
+          console.error('Google redirect sign-in failed:', redirectError);
+          showErr(googleAuthErrorMessage(redirectError.code));
+        }
+      } else {
+        showErr(googleAuthErrorMessage(error.code));
+      }
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.querySelector('.forgot').addEventListener('click', async event => {
+    event.preventDefault();
+    const email = document.getElementById('emailIn').value.trim();
+    if (!email) {
+      showErr('Enter your email address first to reset your password.');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast('Password reset email sent.', 'success');
+    } catch (error) {
+      console.error('Password reset request failed:', error);
+      showErr(ERR[error.code] || 'Could not send a password reset email.');
+    }
+  });
+
+  /* — enter key — */
+  document.getElementById('emailIn').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('passIn').focus(); });
+  document.getElementById('passIn').addEventListener('keydown',  e => { if (e.key==='Enter') doLogin(); });
+</script>
+</body>
+</html>

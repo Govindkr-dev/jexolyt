@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Secure JEXOLYT administration and website management.">
+  <meta name="jexolyt-api-url" content="https://jexolyt.onrender.com">
+  <meta name="jexolyt-whatsapp-number" content="917323048982">
+  <title>Admin Panel | JEXOLYT</title>
+  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/neon-theme.css">
+  <link rel="stylesheet" href="../css/admin-panel.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-row">
+          <a class="brand-lockup" href="../index.html" aria-label="JEXOLYT home">
+            <img src="../assets/jexolyt-icon-red.png" alt="" width="42" height="42">
+            <span class="brand-wordmark">JEXOLYT</span>
+          </a>
+          <button class="sidebar-collapse" id="sidebarToggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">
+            <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
+          </button>
+        </div>
+        <span class="brand-tag" id="brandTag">Admin Panel</span>
+      </div>
+      <nav class="admin-navigation" id="adminNavigation" aria-label="Admin modules"></nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-shortcuts" aria-label="Website shortcuts">
+          <a class="sidebar-site-link" href="../index.html" title="View public website"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span>View website</span></a>
+          <a class="sidebar-site-link" href="./firebase-admin.html" title="Manage portfolio and members"><i class="fa-solid fa-address-card" aria-hidden="true"></i><span>Portfolio &amp; members</span></a>
+        </div>
+        <div class="admin-user-card">
+          <div class="user-avatar" id="sidebarAvatar">J</div>
+          <div class="user-card-copy"><strong id="sidebarName">Admin</strong><span id="sidebarRole"><i class="fa-solid fa-crown" aria-hidden="true"></i><span>Sign in required</span></span></div>
+          <button class="icon-button signout-button" id="signOutButton" type="button" aria-label="Sign out" title="Sign out" hidden><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" hidden></button>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <div class="breadcrumb"><span>JEXOLYT</span><span aria-hidden="true">/</span><strong id="breadcrumbTitle">Dashboard</strong></div>
+        <div class="topbar-actions">
+          <span class="topbar-date" id="currentDate"></span>
+          <label class="global-search" id="globalSearchWrap" hidden>
+            <span aria-hidden="true">⌕</span>
+            <input id="globalSearchInput" type="search" placeholder="Search everything..." aria-label="Search all records">
+            <kbd>Enter</kbd>
+          </label>
+          <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" hidden>
+            <span aria-hidden="true">♧</span><span class="notification-dot" id="notificationDot" hidden></span>
+          </button>
+          <div class="topbar-profile" id="topbarProfile" hidden>
+            <span class="profile-initial" id="profileInitial">A</span>
+            <span class="profile-copy"><strong id="profileName">Admin</strong><small id="profileRole">Admin</small></span>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="auth-gate" id="authGate">
+          <div class="auth-brand"><img src="../assets/jexolyt-icon-red.png" alt="" width="54" height="54"><span>JEXOLYT <b>ADMIN</b></span></div>
+          <div class="auth-card">
+            <span class="eyebrow">SECURE WORKSPACE</span>
+            <h1>Welcome back</h1>
+            <p>Sign in to manage your JEXOLYT workspace.</p>
+            <div class="form-error" id="loginError" role="alert" hidden></div>
+            <form id="loginForm">
+              <label class="field-label" for="loginEmail">Email address</label>
+              <input class="form-control" id="loginEmail" type="email" autocomplete="username" required maxlength="254">
+              <label class="field-label" for="loginPassword">Password</label>
+              <div class="password-input-wrap">
+                <input class="form-control" id="loginPassword" type="password" autocomplete="current-password" required maxlength="1024">
+                <button class="password-visibility-toggle" id="loginPasswordToggle" type="button" aria-controls="loginPassword" aria-label="Show password">Show</button>
+              </div>
+              <label class="remember-toggle" for="rememberMe"><input id="rememberMe" type="checkbox" checked> Keep me signed in on this device for 30 days</label>
+              <button class="button button-primary auth-submit" id="loginSubmit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+            <a class="back-link" href="../index.html">← Back to JEXOLYT</a>
+          </div>
+          <p class="auth-footnote">Protected with role-based access controls</p>
+        </div>
+
+        <div class="workspace" id="workspace" hidden>
+          <section class="dashboard-view" id="dashboardView">
+            <div class="page-heading dashboard-hero">
+              <div><span class="eyebrow">WORKSPACE OVERVIEW</span><h1>Good to see you, <span id="welcomeName">Admin</span>! <span class="hero-wave" aria-hidden="true">👋</span></h1><p>Your JEXOLYT operations, all in one place.</p></div>
+              <img class="hero-mark" src="../assets/jexolyt-icon-red.png" alt="" width="132" height="132">
+              <button class="button button-secondary" id="refreshButton" type="button"><span aria-hidden="true">↻</span> Refresh</button>
+            </div>
+            <div class="inline-notice" id="firebaseOverviewNotice" role="status" hidden></div>
+            <div class="metric-grid" id="metricGrid"></div>
+            <div class="dashboard-grid dashboard-insights-grid">
+              <section class="panel-card activity-chart-card">
+                <div class="panel-heading"><div><span class="eyebrow">LAST 14 DAYS</span><h2>Activity overview</h2><p class="panel-subtitle">A quick look at your system activity.</p></div><span class="chart-total" id="activityChartTotal">0 events</span></div>
+                <div class="activity-chart" id="activityChart" role="img" aria-label="Admin activity over the last 14 days"></div>
+              </section>
+              <section class="panel-card activity-card">
+                <div class="panel-heading"><div><span class="eyebrow">AUDIT TRAIL</span><h2>Recent activity</h2></div><button class="text-button" data-open-module="activity-logs" type="button">View all <span aria-hidden="true">→</span></button></div>
+                <div class="activity-list" id="recentActivity"></div>
+              </section>
+            </div>
+            <div class="dashboard-grid dashboard-lower-grid">
+              <section class="panel-card quick-access-card">
+                <div class="panel-heading"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Pick up where you left off</h2></div></div>
+                <div class="quick-access-grid" id="quickAccessGrid"></div>
+              </section>
+              <section class="panel-card deadlines-card">
+                <div class="panel-heading"><div><span class="eyebrow">PROJECTS</span><h2>Recent projects</h2></div><button class="text-button" data-open-module="projects" type="button">View projects <span aria-hidden="true">→</span></button></div>
+                <div class="recent-project-list" id="recentProjects"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="module-view" id="moduleView" hidden>
+            <div class="page-heading module-heading">
+              <div><span class="eyebrow" id="moduleEyebrow">JEXOLYT WORKSPACE</span><h1 id="moduleTitle">Module</h1><p id="moduleDescription"></p></div>
+              <div class="module-actions" id="moduleActions"></div>
+            </div>
+            <div class="inline-notice" id="moduleNotice" hidden></div>
+            <section class="attendance-dashboard" id="attendanceDashboard" hidden aria-labelledby="attendanceDashboardTitle">
+              <div class="attendance-dashboard-toolbar">
+                <div><span class="eyebrow">TEAM ATTENDANCE</span><h2 id="attendanceDashboardTitle">Attendance overview</h2><p>Check-ins, team presence, and attendance trends from recorded staff entries.</p></div>
+                <label class="attendance-period" for="attendanceRange"><span>Report period</span><select id="attendanceRange" class="form-control"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 3 months</option><option value="365">Last year</option></select></label>
+              </div>
+              <div class="inline-notice attendance-feedback" id="attendanceFeedback" role="status" hidden></div>
+              <div class="attendance-metrics" id="attendanceMetrics"></div>
+              <div class="attendance-insights-grid">
+                <section class="panel-card attendance-chart-card">
+                  <div class="panel-heading"><div><span class="eyebrow">ATTENDANCE TREND</span><h2>Team presence</h2><p class="panel-subtitle">Share of active staff with a recorded check-in.</p></div><span class="chart-total" id="attendanceChartTotal">0 check-ins</span></div>
+                  <div class="attendance-chart" id="attendanceChart" role="img" aria-label="Team attendance trend"></div>
+                </section>
+                <section class="panel-card attendance-performers-card">
+                  <div class="panel-heading"><div><span class="eyebrow">TEAM HIGHLIGHTS</span><h2>Top check-ins</h2><p class="panel-subtitle">Most recorded attendance days in this period.</p></div><span class="attendance-trophy" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span></div>
+                  <div class="attendance-performers" id="attendancePerformers" aria-live="polite"></div>
+                </section>
+              </div>
+              <section class="panel-card attendance-details-card">
+                <div class="panel-heading attendance-details-heading"><div><span class="eyebrow">STAFF REGISTER</span><h2>Attendance details</h2><p class="panel-subtitle" id="attendanceTableSummary">Attendance records for the selected period.</p></div></div>
+                <div class="attendance-table-tools">
+                  <label class="attendance-filter"><span>Department</span><select class="form-control" id="attendanceDepartmentFilter"><option value="all">All departments</option></select></label>
+                  <label class="attendance-filter"><span>Status</span><select class="form-control" id="attendanceStatusFilter"><option value="all">All statuses</option><option value="present">Present</option><option value="late">Late</option><option value="absent">Absent</option><option value="not-checked-in">Not checked in</option></select></label>
+                  <button class="button button-primary attendance-export-button" id="attendanceExportButton" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Export report</button>
+                </div>
+                <div class="table-scroll attendance-table-scroll" id="attendanceTableScroll">
+                  <table class="records-table attendance-table">
+                    <thead><tr><th>#</th><th>Employee</th><th>Department</th><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th>Hours</th><th>Actions</th></tr></thead>
+                    <tbody id="attendanceTableBody"></tbody>
+                  </table>
+                </div>
+                <div class="attendance-empty" id="attendanceEmpty" hidden><span class="empty-mark" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><h3>No attendance records for this period</h3><p>Staff without a check-in are counted in the summary above, not added as attendance records.</p></div>
+              </section>
+            </section>
+            <section class="department-service-directory" id="departmentServiceDirectory" hidden aria-labelledby="departmentServicesTitle">
+              <article class="panel-card department-service-overview">
+                <div class="panel-heading">
+                  <div><span class="eyebrow">SERVICE OWNERSHIP</span><h2 id="departmentServicesTitle">Departments &amp; assigned services</h2><p class="panel-subtitle">Every catalog service is grouped by the team responsible for delivering it.</p></div>
+                  <div class="department-service-actions">
+                    <button class="button button-secondary" id="seedDepartmentsButton" type="button" hidden>Add department records</button>
+                    <button class="button button-secondary" data-open-module="pricing" type="button">Manage services</button>
+                  </div>
+                </div>
+                <div class="department-service-grid" id="departmentServiceGrid" aria-live="polite"></div>
+              </article>
+            </section>
+            <section class="pricing-admin" id="pricingEditor" hidden>
+              <article class="panel-card pricing-catalog-panel">
+                <div class="panel-heading">
+                  <div><span class="eyebrow">PUBLIC SERVICE CATALOG</span><h2>Services, packages & add-ons</h2></div>
+                  <button class="button button-secondary" id="addPricingService" type="button">Add service</button>
+                </div>
+                <p class="editor-help">Manage services and package details below. Changes remain drafts until you validate and publish the catalog. A Standard, Premium, or add-on price is public only when approved; Basic uses the service starting price.</p>
+                <div class="pricing-services-list" id="pricingServicesList" aria-live="polite"></div>
+                <div class="pricing-icon-upload">
+                  <label class="field-label" for="pricingIconService">Upload a service icon</label>
+                  <div class="form-row">
+                    <select class="form-control" id="pricingIconService" aria-label="Service for icon upload"></select>
+                    <input class="form-control" id="pricingIconFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose PNG, JPEG, or WebP icon">
+                    <button class="button button-secondary" id="uploadPricingIcon" type="button">Upload icon</button>
+                  </div>
+                  <small class="editor-help">PNG, JPEG, or WebP, up to 160 KB. Uploads require server-side Firebase Storage credentials and a configured bucket.</small>
+                  <p class="pricing-icon-status" id="pricingIconStatus" role="status" aria-live="polite"></p>
+                </div>
+                <form id="pricingCatalogForm">
+                  <details class="pricing-advanced-editor">
+                    <summary>Advanced catalog JSON</summary>
+                    <label class="field-label" for="pricingCatalog">Pricing catalog JSON</label>
+                    <textarea class="form-control pricing-json-editor" id="pricingCatalog" rows="26" spellcheck="false" aria-describedby="pricingCatalogHelp"></textarea>
+                    <small class="editor-help" id="pricingCatalogHelp">Use <code>null</code> for a package or add-on price that has not been approved. Service IDs and add-on IDs must be unique and use lowercase letters, numbers, and hyphens.</small>
+                  </details>
+                  <div class="form-error" id="pricingCatalogError" role="alert" hidden></div>
+                  <div class="form-actions"><button class="button button-primary" type="submit">Validate & publish catalog</button></div>
+                </form>
+              </article>
+              <article class="panel-card pricing-requests-panel">
+                <div class="panel-heading"><div><span class="eyebrow">CLIENT INQUIRIES</span><h2>All service inquiries</h2></div></div>
+                <p class="editor-help">Service pricing requests and Project Planner estimates appear here with their assigned department.</p>
+                <div class="pricing-requests-empty" id="pricingRequestsEmpty" hidden>No service inquiries yet.</div>
+                <div class="pricing-requests-list" id="pricingRequests"></div>
+              </article>
+              <article class="panel-card pricing-requests-panel">
+                <div class="panel-heading"><div><span class="eyebrow">WEBSITE CONTACT FORM</span><h2>Website contact inquiries</h2></div></div>
+                <p class="editor-help">Website contact messages appear here too when you have Website & Content view permission. A department is shown when the client selected a service; general messages remain unassigned.</p>
+                <div class="pricing-requests-empty" id="pricingContactInquiriesEmpty" hidden>No website contact inquiries yet.</div>
+                <div class="pricing-requests-list" id="pricingContactInquiries"></div>
+              </article>
+              <article class="panel-card pricing-requests-panel">
+                <div class="panel-heading"><div><span class="eyebrow">CLIENT ORDERS</span><h2>Orders & final quotations</h2></div></div>
+                <div class="pricing-requests-empty" id="pricingOrdersEmpty" hidden>No client service requests yet.</div>
+                <div class="pricing-requests-list" id="pricingOrders"></div>
+              </article>
+            </section>
+            <div class="website-editor panel-card" id="websiteEditor" hidden>
+              <div class="panel-heading"><div><span class="eyebrow">LIVE WEBSITE CONTENT</span><h2>Homepage hero</h2></div><span class="publish-state" id="websitePublishState">Not published</span></div>
+              <p class="editor-help">Published changes appear on the public homepage when it is served by this Node.js site.</p>
+              <form id="websiteForm" class="website-form">
+                <label class="field-label" for="websiteHeroTitle">Headline</label>
+                <input class="form-control" id="websiteHeroTitle" maxlength="160" placeholder="Building digital experiences for what's next">
+                <label class="field-label" for="websiteHeroDescription">Description</label>
+                <textarea class="form-control" id="websiteHeroDescription" rows="3" maxlength="2000"></textarea>
+                <div class="form-row">
+                  <div><label class="field-label" for="websiteButtonLabel">Button label</label><input class="form-control" id="websiteButtonLabel" maxlength="60"></div>
+                  <div><label class="field-label" for="websiteButtonUrl">Button URL</label><input class="form-control" id="websiteButtonUrl" type="text" maxlength="1000" placeholder="#contact or https://..."></div>
+                </div>
+                <div class="form-actions"><label class="publish-toggle"><input id="websitePublished" type="checkbox"><span>Publish to the public website</span></label><button class="button button-primary" type="submit">Save homepage</button></div>
+              </form>
+            </div>
+            <div class="table-toolbar" id="tableToolbar">
+              <label class="table-search"><span aria-hidden="true">⌕</span><input id="recordSearch" type="search" placeholder="Search this module..." aria-label="Search records"></label>
+              <label class="status-filter" id="statusFilterWrap" hidden><span>Status</span><select id="statusFilter" class="form-control"><option value="">All statuses</option></select></label>
+            </div>
+            <div class="table-card" id="tableCard">
+              <div class="table-scroll"><table class="records-table"><thead id="recordsHead"></thead><tbody id="recordsBody"></tbody></table></div>
+              <div class="table-empty" id="tableEmpty" hidden><span class="empty-mark" aria-hidden="true">✳</span><h3>No records yet</h3><p>When you add information, it will appear here.</p></div>
+              <div class="table-loading" id="tableLoading" hidden>Loading records…</div>
+            </div>
+          </section>
+
+          <section class="search-view" id="searchView" hidden>
+            <div class="page-heading"><div><span class="eyebrow">WORKSPACE SEARCH</span><h1>Search results</h1><p id="searchSummary"></p></div></div>
+            <div class="table-card"><div class="table-scroll"><table class="records-table"><thead><tr><th>Record</th><th>Module</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody id="searchResults"></tbody></table></div><div class="table-empty" id="searchEmpty" hidden><h3>No results found</h3><p>Try a different search term.</p></div></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="record-dialog pricing-service-dialog" id="pricingServiceDialog" aria-labelledby="pricingServiceDialogTitle">
+    <form id="pricingServiceForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">SERVICE DETAILS</span><h2 id="pricingServiceDialogTitle">Edit service</h2></div><button class="icon-button dialog-close" id="pricingServiceDialogClose" type="button" aria-label="Close dialog">×</button></div>
+      <input id="pricingServiceId" type="hidden">
+      <div class="pricing-service-fields">
+        <div><label class="field-label" for="pricingServiceName">Service name</label><input class="form-control" id="pricingServiceName" required maxlength="120"></div>
+        <div><label class="field-label" for="pricingServiceCategory">Category</label><input class="form-control" id="pricingServiceCategory" required maxlength="100"></div>
+        <div><label class="field-label" for="pricingServiceDepartment">Department</label><select class="form-control" id="pricingServiceDepartment" required><option value="">Select a department</option><option value="technology">Technology Department</option><option value="digital">Digital Department</option><option value="creativity">Creativity Department</option><option value="advanced">Advanced Department</option></select></div>
+        <div><label class="field-label" for="pricingServiceIcon">Icon or emoji</label><input class="form-control" id="pricingServiceIcon" required maxlength="100"></div>
+        <div><label class="field-label" for="pricingServiceBilling">Billing type</label><select class="form-control" id="pricingServiceBilling"><option value="once">One-time</option><option value="monthly">Monthly</option></select></div>
+        <div><label class="field-label" for="pricingServicePrice">Basic starting price (INR)</label><input class="form-control" id="pricingServicePrice" type="number" min="1" max="10000000" step="1" required></div>
+        <div><label class="field-label" for="pricingServiceMinimum">Minimum price (INR)</label><input class="form-control" id="pricingServiceMinimum" type="number" min="0" max="10000000" step="1" required></div>
+        <div><label class="field-label" for="pricingServiceMaximum">Maximum price (INR, optional)</label><input class="form-control" id="pricingServiceMaximum" type="number" min="0" max="10000000" step="1"></div>
+        <label class="publish-toggle"><input id="pricingServiceEnabled" type="checkbox"><span>Show this service on the public website</span></label>
+        <div class="pricing-service-wide"><label class="field-label" for="pricingServiceDescription">Short description</label><textarea class="form-control" id="pricingServiceDescription" rows="2" required maxlength="1000"></textarea></div>
+        <div class="pricing-service-wide"><label class="field-label" for="pricingServiceOverview">Service overview</label><textarea class="form-control" id="pricingServiceOverview" rows="2" required maxlength="2000"></textarea></div>
+        <div><label class="field-label" for="pricingServiceBenefits">Benefits (one per line)</label><textarea class="form-control" id="pricingServiceBenefits" rows="4" required></textarea></div>
+        <div><label class="field-label" for="pricingServiceDeliverables">Deliverables (one per line)</label><textarea class="form-control" id="pricingServiceDeliverables" rows="4" required></textarea></div>
+        <div class="pricing-service-wide"><label class="field-label" for="pricingServiceTechnologies">Technologies used (one per line)</label><textarea class="form-control" id="pricingServiceTechnologies" rows="2"></textarea></div>
+      </div>
+      <h3 class="pricing-package-editor-heading">Package details</h3>
+      <p class="editor-help">For monthly services, you can optionally set an annual price. Annual requests are recorded as one-time totals.</p>
+      <div class="pricing-package-editor" id="pricingPackageEditor"></div>
+      <label class="field-label" for="pricingServiceAddons">Additional features and prices (JSON)</label>
+      <textarea class="form-control pricing-addons-editor" id="pricingServiceAddons" rows="8" spellcheck="false" required></textarea>
+      <p class="editor-help">An unapproved add-on price remains quote-based. Billing must match the service's one-time or monthly charge.</p>
+      <div class="form-error" id="pricingServiceError" role="alert" hidden></div>
+      <div class="form-actions"><button class="button button-secondary" id="cancelPricingService" type="button">Cancel</button><button class="button button-primary" type="submit">Save service draft</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog pricing-service-dialog" id="orderQuotationDialog" aria-labelledby="orderQuotationTitle">
+    <form id="orderQuotationForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">CLIENT QUOTATION</span><h2 id="orderQuotationTitle">Issue final quotation</h2></div><button class="icon-button dialog-close" id="orderQuotationClose" type="button" aria-label="Close dialog">×</button></div>
+      <input id="orderQuotationId" type="hidden">
+      <p class="editor-help" id="orderQuotationClient"></p>
+      <div class="pricing-service-fields">
+        <div><label class="field-label" for="orderQuotationOneTime">One-time total (INR)</label><input class="form-control" id="orderQuotationOneTime" type="number" min="0" max="10000000" step="1" required></div>
+        <div><label class="field-label" for="orderQuotationMonthly">Monthly total (INR)</label><input class="form-control" id="orderQuotationMonthly" type="number" min="0" max="10000000" step="1" required></div>
+        <div><label class="field-label" for="orderQuotationDays">Estimated delivery days</label><input class="form-control" id="orderQuotationDays" type="number" min="1" max="365" step="1" required></div>
+        <div><label class="field-label" for="orderQuotationRevisions">Revision limit / policy</label><input class="form-control" id="orderQuotationRevisions" maxlength="300" required></div>
+        <div class="pricing-service-wide"><label class="field-label" for="orderQuotationSupport">Support duration</label><input class="form-control" id="orderQuotationSupport" maxlength="300" required></div>
+        <div class="pricing-service-wide"><label class="field-label" for="orderQuotationScope">Approved project scope and deliverables</label><textarea class="form-control" id="orderQuotationScope" rows="4" maxlength="5000" required></textarea></div>
+        <div class="pricing-service-wide"><label class="field-label" for="orderQuotationTerms">Payment terms</label><textarea class="form-control" id="orderQuotationTerms" rows="3" maxlength="2000" required></textarea></div>
+      </div>
+      <div class="form-error" id="orderQuotationError" role="alert" hidden></div>
+      <div class="form-actions"><button class="button button-secondary" id="orderQuotationCancel" type="button">Cancel</button><button class="button button-primary" type="submit">Issue quotation</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog" id="recordDialog" aria-labelledby="dialogTitle">
+    <form id="recordForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">RECORD DETAILS</span><h2 id="dialogTitle">New record</h2></div><button class="icon-button dialog-close" id="dialogClose" type="button" aria-label="Close dialog">×</button></div>
+      <div class="form-error" id="recordError" role="alert" hidden></div>
+      <label class="field-label" for="recordTitle">Name / title</label><input class="form-control" id="recordTitle" required maxlength="160">
+      <label class="field-label" for="recordStatus">Status</label><select class="form-control" id="recordStatus"></select>
+      <label class="field-label" for="recordDescription">Description / notes</label><textarea class="form-control" id="recordDescription" rows="3" maxlength="5000"></textarea>
+      <div class="form-row" id="recordExtraFields"></div>
+      <details class="metadata-details"><summary>Additional details (JSON)</summary><textarea class="form-control metadata-input" id="recordMetadata" rows="5" spellcheck="false">{}</textarea><small>Credentials, tokens, and API keys are not accepted.</small></details>
+      <div class="form-actions"><button class="button button-secondary" id="cancelRecord" type="button">Cancel</button><button class="button button-primary" id="saveRecord" type="submit">Save record</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog firebase-record-dialog" id="firebaseRecordDialog" aria-labelledby="firebaseDialogTitle">
+    <form id="firebaseRecordForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">FIREBASE WORKSPACE</span><h2 id="firebaseDialogTitle">Create record</h2></div><button class="icon-button dialog-close" id="firebaseDialogClose" type="button" aria-label="Close dialog">×</button></div>
+      <p class="editor-help">Changes are saved to the JEXOLYT Firebase project and recorded in the admin audit log.</p>
+      <div class="form-error" id="firebaseFormError" role="alert" hidden></div>
+      <div class="firebase-form-grid" id="firebaseFormFields"></div>
+      <div class="form-actions"><button class="button button-secondary" id="cancelFirebaseRecord" type="button">Cancel</button><button class="button button-primary" type="submit">Save changes</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog attendance-detail-dialog" id="attendanceDetailDialog" aria-labelledby="attendanceDetailTitle">
+    <div class="dialog-heading"><div><span class="eyebrow">ATTENDANCE ENTRY</span><h2 id="attendanceDetailTitle">Staff check-in</h2></div><button class="icon-button dialog-close" id="attendanceDetailClose" type="button" aria-label="Close attendance details">×</button></div>
+    <dl class="attendance-detail-list" id="attendanceDetailList"></dl>
+    <div class="form-actions"><button class="button button-secondary" id="attendanceDetailDone" type="button">Close</button></div>
+  </dialog>
+
+  <dialog class="record-dialog permission-dialog" id="permissionDialog" aria-labelledby="permissionDialogTitle">
+    <form id="permissionForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">ROLE ACCESS</span><h2 id="permissionDialogTitle">Admin permissions</h2></div><button class="icon-button dialog-close" id="permissionDialogClose" type="button" aria-label="Close dialog">×</button></div>
+      <p class="editor-help" id="permissionUserLabel"></p>
+      <div class="permissions-grid" id="permissionsGrid"></div>
+      <div class="form-actions"><button class="button button-secondary" id="cancelPermissions" type="button">Cancel</button><button class="button button-primary" type="submit">Save permissions</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog" id="userDialog" aria-labelledby="userDialogTitle">
+    <form id="userForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">TEAM ACCESS</span><h2 id="userDialogTitle">Create admin account</h2></div><button class="icon-button dialog-close" id="userDialogClose" type="button" aria-label="Close dialog">×</button></div>
+      <div class="form-error" id="userError" role="alert" hidden></div>
+      <label class="field-label" for="userFullName">Full name</label><input class="form-control" id="userFullName" autocomplete="name" required maxlength="100">
+      <label class="field-label" for="userEmail">Email address</label><input class="form-control" id="userEmail" type="email" autocomplete="username" required maxlength="254">
+      <label class="field-label" for="userPassword">Temporary password</label><input class="form-control" id="userPassword" type="password" autocomplete="new-password" minlength="12" maxlength="1024" required>
+      <small class="editor-help">At least 12 characters. The password is hashed before it is stored.</small>
+      <div class="form-actions"><button class="button button-secondary" id="cancelUser" type="button">Cancel</button><button class="button button-primary" type="submit">Create admin</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script type="module" src="../js/admin-panel.js"></script>
+</body>
+</html>
