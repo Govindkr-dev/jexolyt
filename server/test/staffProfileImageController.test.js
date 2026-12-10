@@ -114,7 +114,7 @@ test("active staff can upload a small image to their own Firestore document", as
 
 test("the configured Founder can upload without a team document", async () => {
     const { handlers, images } = createHandlers({
-        claims: { uid: "founder-uid", email: "GOVINDSH.DEV@GMAIL.COM", email_verified: true },
+        claims: { uid: "founder-uid", email: "GOVINDSH.DEV@GMAIL.COM", email_verified: false },
         profile: null
     });
     const res = createResponse();
@@ -125,6 +125,17 @@ test("the configured Founder can upload without a team document", async () => {
     assert.match(res.body.key, /^team-profiles\/founder-uid\/[\da-f-]{36}\.webp$/i);
     const imageId = res.body.key.split("/").pop().split(".")[0];
     assert.equal(images.get(imageId).uid, "founder-uid");
+});
+
+test("unverified non-Founder accounts cannot upload", async () => {
+    const { handlers, images } = createHandlers({
+        claims: { uid: "staff-uid", email: "staff@example.com", email_verified: false }
+    });
+    const res = createResponse();
+    await handlers.upload(request(PNG), res, error => { throw error; });
+
+    assert.equal(res.statusCode, 403);
+    assert.equal(images.size, 0);
 });
 
 test("inactive and mismatched staff identities cannot upload", async () => {

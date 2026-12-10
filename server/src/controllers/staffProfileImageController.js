@@ -42,11 +42,15 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
         }
 
         const email = typeof claims?.email === "string" ? claims.email.trim().toLowerCase() : "";
-        if (!claims?.uid || !email || claims.email_verified !== true) {
+        if (!claims?.uid || !email) {
             res.status(403).json({ success: false, message: "A verified Firebase account is required to upload a profile picture." });
             return null;
         }
         if (email === OWNER_EMAIL) return { uid: claims.uid, email };
+        if (claims.email_verified !== true) {
+            res.status(403).json({ success: false, message: "A verified Firebase account is required to upload a profile picture." });
+            return null;
+        }
 
         try {
             const profileSnapshot = await getFirestore().collection("team").doc(email).get();
