@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Studio Dashboard — Jexolyt</title>
-  <link rel="stylesheet" href="../css/main.css"/>
+  <meta name="roteek-api-url" content="https://jexolyt.onrender.com">
+  <title>Firebase Admin — ROTEEK</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="../css/main.css?v=navbar-20261213-8"/>
   <style>
     /* ── RESET FOR DASHBOARD ── */
     body { background: #0f0d0b; min-height: 100vh; }
@@ -363,7 +366,9 @@
       .dt-greeting { font-size:.67rem; }
     }
   </style>
-  <link rel="stylesheet" href="../css/neon-theme.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="../css/neon-theme.css?v=navbar-20261215-19">
   <style>
     html {
       color-scheme: dark;
@@ -583,6 +588,242 @@
       color: #FFFFFF !important;
     }
 
+    body.studio-dashboard #tab-team .team-create-card {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-bottom: 24px;
+      padding: clamp(20px, 3vw, 34px);
+      border: 1px solid rgba(147, 197, 253, .28) !important;
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 92% 0%, rgba(121, 82, 232, .24), transparent 38%),
+        linear-gradient(135deg, rgba(20, 33, 78, .92), rgba(11, 20, 52, .9)) !important;
+      color: #E2E8FF !important;
+      box-shadow: 0 24px 60px rgba(2, 8, 35, .28), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(22px) saturate(145%);
+    }
+
+    body.studio-dashboard #tab-team .team-create-card::before {
+      position: absolute;
+      z-index: -1;
+      top: -110px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, .09);
+      filter: blur(8px);
+      content: "";
+      pointer-events: none;
+    }
+
+    body.studio-dashboard #tab-team .team-create-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    body.studio-dashboard #tab-team .team-create-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      place-items: center;
+      border: 1px solid rgba(125, 211, 252, .32);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(121, 82, 232, .32), rgba(49, 87, 232, .24));
+      color: #C4B5FD;
+      font-size: 1.65rem;
+      line-height: 1;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+
+    body.studio-dashboard #tab-team .team-create-heading h3 {
+      margin: 0 0 4px;
+      color: #FFFFFF !important;
+      font-size: clamp(1.15rem, 2vw, 1.4rem);
+      letter-spacing: -.025em;
+    }
+
+    body.studio-dashboard #tab-team .team-create-heading p {
+      margin: 0;
+      color: #B8C6F0 !important;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+
+    body.studio-dashboard #tab-team .team-create-badge {
+      margin-left: auto;
+      padding: 7px 11px;
+      border: 1px solid rgba(125, 211, 252, .24);
+      border-radius: 999px;
+      background: rgba(49, 87, 232, .17);
+      color: #BAE6FD;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+
+    body.studio-dashboard #tab-team .team-create-section {
+      padding: 20px 0;
+      border-top: 1px solid rgba(165, 180, 252, .15);
+    }
+
+    body.studio-dashboard #tab-team .team-create-section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    body.studio-dashboard #tab-team .team-create-section-heading h4 {
+      margin: 0;
+      color: #F8FAFC !important;
+      font-size: .94rem;
+      font-weight: 700;
+    }
+
+    body.studio-dashboard #tab-team .team-create-section-heading p {
+      margin: 0;
+      color: #98A8D8 !important;
+      font-size: .72rem;
+    }
+
+    body.studio-dashboard #tab-team .team-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field > label {
+      color: #DCE7FF !important;
+      font-size: .76rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field > label span {
+      color: #FCA5A5 !important;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field :is(input, select, textarea) {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      border: 1px solid rgba(165, 180, 252, .24) !important;
+      border-radius: 11px;
+      background: rgba(5, 13, 39, .56) !important;
+      color: #F8FAFC !important;
+      font: 500 .84rem/1.4 var(--font-body);
+      color-scheme: dark;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field :is(input, select, textarea)::placeholder {
+      color: #91A1D0 !important;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field :is(input, select, textarea):focus {
+      border-color: rgba(56, 189, 248, .76) !important;
+      outline: 0 !important;
+      background: rgba(7, 16, 48, .82) !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, .14), 0 0 22px rgba(49, 87, 232, .14) !important;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field select {
+      cursor: pointer;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field select option {
+      background: #101A3A;
+      color: #F8FAFC;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field input[type="file"] {
+      padding: 7px;
+      color: #C7D2FE !important;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      padding: 7px 11px;
+      border: 1px solid rgba(125, 211, 252, .28);
+      border-radius: 7px;
+      background: rgba(49, 87, 232, .24);
+      color: #E0E7FF;
+      font: 600 .75rem var(--font-body);
+      cursor: pointer;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field input[type="file"]::file-selector-button:hover {
+      background: rgba(121, 82, 232, .34);
+    }
+
+    body.studio-dashboard #tab-team .team-form-field--wide {
+      grid-column: 1 / -1;
+    }
+
+    body.studio-dashboard #tab-team .team-form-field textarea {
+      min-height: 116px;
+      resize: vertical;
+    }
+
+    body.studio-dashboard #tab-team .team-create-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(165, 180, 252, .15);
+    }
+
+    body.studio-dashboard #tab-team .team-create-note {
+      max-width: 680px;
+      margin: 0;
+      color: #AEBCE5 !important;
+      font-size: .74rem;
+      line-height: 1.65;
+    }
+
+    body.studio-dashboard #tab-team .team-create-submit {
+      min-height: 46px;
+      flex: 0 0 auto;
+      padding: 11px 20px !important;
+      border: 1px solid rgba(125, 211, 252, .36) !important;
+      border-radius: 12px;
+      background: linear-gradient(110deg, #7952E8, #3157E8 66%, #38BDF8) !important;
+      color: #FFFFFF !important;
+      font-size: .84rem !important;
+      font-weight: 700 !important;
+      box-shadow: 0 10px 24px rgba(49, 87, 232, .26) !important;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    body.studio-dashboard #tab-team .team-create-submit:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 28px rgba(49, 87, 232, .36) !important;
+    }
+
+    body.studio-dashboard #tab-team .team-create-submit:disabled {
+      cursor: wait;
+      opacity: .65;
+    }
+
     body.studio-dashboard .data-table {
       container-name: studio-table;
       container-type: inline-size;
@@ -611,6 +852,831 @@
         padding: 5px 7px;
       }
     }
+
+    @media (max-width: 820px) {
+      body.studio-dashboard #tab-team .team-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      body.studio-dashboard #tab-team .team-create-card {
+        padding: 22px 18px;
+        border-radius: 19px;
+      }
+      body.studio-dashboard #tab-team .team-create-heading {
+        align-items: flex-start;
+        gap: 11px;
+      }
+      body.studio-dashboard #tab-team .team-create-icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        border-radius: 13px;
+      }
+      body.studio-dashboard #tab-team .team-create-badge {
+        display: none;
+      }
+      body.studio-dashboard #tab-team .team-create-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+      }
+      body.studio-dashboard #tab-team .team-form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      body.studio-dashboard #tab-team .team-form-field--wide {
+        grid-column: auto;
+      }
+      body.studio-dashboard #tab-team .team-create-footer {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      body.studio-dashboard #tab-team .team-create-submit {
+        width: 100%;
+      }
+    }
+
+    body.studio-dashboard .dash-sidebar {
+      width: 250px;
+      flex: 0 0 250px;
+      padding: 26px 16px;
+      background: linear-gradient(160deg, rgba(17, 26, 70, .98), rgba(8, 14, 37, .98)) !important;
+      box-shadow: 16px 0 44px rgba(2, 8, 35, .22) !important;
+    }
+
+    body.studio-dashboard .admin-brand {
+      min-height: 54px;
+      margin: 0 4px 12px;
+      padding: 0 6px 18px;
+    }
+
+    body.studio-dashboard .admin-brand .admin-brand-icon {
+      width: 40px;
+    }
+
+    body.studio-dashboard .admin-brand .admin-brand-wordmark {
+      width: 104px;
+    }
+
+    body.studio-dashboard .sidebar-label {
+      margin: 15px 0 7px;
+      padding: 5px 12px;
+      color: #8293C4 !important;
+      font-size: .64rem;
+      letter-spacing: .14em;
+    }
+
+    body.studio-dashboard .sidebar-item {
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: .82rem;
+      transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    body.studio-dashboard .sidebar-item:hover {
+      transform: translateX(2px);
+    }
+
+    body.studio-dashboard .sidebar-item.active {
+      box-shadow: inset 3px 0 0 #7DD3FC, 0 8px 20px rgba(49, 87, 232, .15);
+    }
+
+    body.studio-dashboard .admin-nav.is-open {
+      border-color: rgba(165, 180, 252, .16) !important;
+      background: rgba(7, 15, 44, .96) !important;
+    }
+
+    body.studio-dashboard .sidebar-owner {
+      margin-top: auto;
+      padding: 15px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(49, 87, 232, .17), rgba(9, 20, 57, .76)) !important;
+    }
+
+    body.studio-dashboard .so-avatar {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid rgba(125, 211, 252, .28);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #7952E8, #3157E8) !important;
+      box-shadow: 0 8px 18px rgba(49, 87, 232, .24);
+    }
+
+    body.studio-dashboard .dash-main {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      padding: clamp(26px, 3vw, 46px);
+      background:
+        radial-gradient(ellipse at 86% 4%, rgba(49, 87, 232, .16), transparent 34%),
+        radial-gradient(ellipse at 12% 35%, rgba(121, 82, 232, .06), transparent 32%),
+        #080F2D !important;
+    }
+
+    body.studio-dashboard .dash-topbar {
+      min-height: 96px;
+      margin-bottom: 24px;
+      padding: 22px 26px;
+      border-radius: 20px;
+      background: linear-gradient(120deg, rgba(15, 27, 73, .94), rgba(9, 19, 53, .78)) !important;
+      box-shadow: 0 16px 42px rgba(2, 8, 35, .2), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+    }
+
+    body.studio-dashboard .dt-title {
+      font-size: clamp(1.55rem, 2.4vw, 2rem);
+      letter-spacing: -.035em;
+    }
+
+    body.studio-dashboard .dt-subtitle {
+      margin-top: 6px;
+      color: #AEBCE5 !important;
+      font-size: .84rem;
+    }
+
+    body.studio-dashboard .dt-greeting {
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(49, 87, 232, .18) !important;
+      color: #BAE6FD !important;
+      font-size: .76rem;
+      letter-spacing: .02em;
+    }
+
+    body.studio-dashboard .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    body.studio-dashboard .stat-card {
+      min-width: 0;
+      min-height: 158px;
+      padding: 21px;
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(26, 43, 102, .78), rgba(10, 21, 58, .92)) !important;
+      box-shadow: 0 15px 34px rgba(2, 8, 35, .2), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+    }
+
+    body.studio-dashboard .stat-card:hover {
+      border-color: rgba(125, 211, 252, .38) !important;
+      transform: translateY(-3px);
+    }
+
+    body.studio-dashboard .stat-card::before {
+      width: 130px;
+      height: 130px;
+      opacity: .14;
+      filter: blur(1px);
+    }
+
+    body.studio-dashboard .sc-icon {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(165, 180, 252, .12);
+      border-radius: 13px;
+      font-size: 1.15rem;
+    }
+
+    body.studio-dashboard .sc-trend {
+      border: 1px solid rgba(165, 180, 252, .13);
+      background: rgba(7, 16, 48, .46) !important;
+      color: #B8C6F0 !important;
+    }
+
+    body.studio-dashboard .sc-num {
+      font-size: clamp(1.8rem, 2.4vw, 2.25rem);
+      letter-spacing: -.04em;
+    }
+
+    body.studio-dashboard .sc-label {
+      color: #AEBCE5 !important;
+      font-size: .74rem;
+    }
+
+    body.studio-dashboard .dash-tabs {
+      display: flex;
+      width: fit-content;
+      max-width: 100%;
+      gap: 5px;
+      margin-bottom: 20px;
+      padding: 6px;
+      border: 1px solid rgba(165, 180, 252, .16);
+      border-radius: 15px;
+      background: rgba(12, 23, 60, .76) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+
+    body.studio-dashboard .dash-tab {
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent !important;
+      color: #AEBCE5 !important;
+      font-size: .78rem;
+      font-weight: 600;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+
+    body.studio-dashboard .dash-tab:hover {
+      background: rgba(255, 255, 255, .06) !important;
+      color: #F8FAFC !important;
+    }
+
+    body.studio-dashboard .dash-tab.active {
+      border-color: rgba(125, 211, 252, .26) !important;
+      background: linear-gradient(110deg, rgba(121, 82, 232, .92), rgba(49, 87, 232, .92)) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 7px 18px rgba(49, 87, 232, .24) !important;
+    }
+
+    body.studio-dashboard .tab-pill {
+      min-width: 20px;
+      padding: 2px 6px;
+      border: 1px solid rgba(165, 180, 252, .15);
+      background: rgba(7, 16, 48, .42) !important;
+      color: #DCE7FF !important;
+      text-align: center;
+    }
+
+    body.studio-dashboard .data-table,
+    body.studio-dashboard .form-card,
+    body.studio-dashboard .modal-box {
+      border: 1px solid rgba(165, 180, 252, .2) !important;
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(20, 34, 82, .88), rgba(9, 19, 52, .94)) !important;
+      box-shadow: 0 18px 44px rgba(2, 8, 35, .22), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      backdrop-filter: blur(18px) saturate(135%);
+    }
+
+    body.studio-dashboard .form-card {
+      margin-bottom: 20px;
+      padding: clamp(20px, 2.5vw, 30px);
+    }
+
+    body.studio-dashboard .form-card > h3,
+    body.studio-dashboard .modal-box h3 {
+      color: #F8FAFC !important;
+      font-size: 1.08rem;
+    }
+
+    body.studio-dashboard .form-card > p,
+    body.studio-dashboard .modal-box p {
+      color: #AEBCE5 !important;
+    }
+
+    body.studio-dashboard #tab-categories .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    body.studio-dashboard #tab-categories .form-grid.full {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.studio-dashboard #tab-categories .form-field {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    body.studio-dashboard #tab-categories .form-field label,
+    body.studio-dashboard #tab-categories .category-active-toggle {
+      color: #DCE7FF !important;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    body.studio-dashboard #tab-categories .form-field :is(input:not([type="color"]), textarea) {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      border: 1px solid rgba(165, 180, 252, .24) !important;
+      border-radius: 11px;
+      background: rgba(5, 13, 39, .56) !important;
+      color: #F8FAFC !important;
+      font: 500 .84rem/1.4 var(--font-body);
+    }
+
+    body.studio-dashboard #tab-categories .form-field textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    body.studio-dashboard #tab-categories .form-field input[type="color"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 5px;
+      border: 1px solid rgba(165, 180, 252, .24);
+      border-radius: 11px;
+      background: rgba(5, 13, 39, .56);
+      cursor: pointer;
+    }
+
+    body.studio-dashboard #tab-categories .category-active-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 4px 0 16px !important;
+      padding: 10px 12px;
+      border: 1px solid rgba(165, 180, 252, .16);
+      border-radius: 10px;
+      background: rgba(7, 16, 48, .42);
+    }
+
+    body.studio-dashboard #tab-categories .category-active-toggle input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    body.studio-dashboard #tab-categories .submit-btn {
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: .82rem;
+    }
+
+    body.studio-dashboard #tab-categories .member-message {
+      margin-top: 12px;
+      color: #BAE6FD !important;
+      font-size: .8rem;
+    }
+
+    body.studio-dashboard .data-table thead th {
+      padding: 14px 16px;
+      background: rgba(6, 14, 41, .7) !important;
+      color: #B8C6F0 !important;
+      font-size: .67rem;
+      letter-spacing: .1em;
+    }
+
+    body.studio-dashboard .data-table tbody td {
+      padding: 15px 16px;
+      color: #DCE7FF !important;
+      font-size: .8rem;
+      line-height: 1.55;
+    }
+
+    body.studio-dashboard .td-name {
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .td-sub,
+    body.studio-dashboard .td-msg {
+      color: #AEBCE5 !important;
+    }
+
+    body.studio-dashboard .data-table tbody tr:hover {
+      background: rgba(56, 189, 248, .07) !important;
+    }
+
+    body.studio-dashboard .badge {
+      padding: 5px 10px;
+      border: 1px solid rgba(165, 180, 252, .2) !important;
+      border-radius: 999px;
+      background: rgba(49, 87, 232, .16) !important;
+      color: #DCE7FF !important;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+
+    body.studio-dashboard .badge-pending {
+      border-color: rgba(251, 191, 36, .24) !important;
+      background: rgba(234, 179, 8, .12) !important;
+      color: #FCD34D !important;
+    }
+
+    body.studio-dashboard .badge-new {
+      border-color: rgba(125, 211, 252, .24) !important;
+      background: rgba(56, 189, 248, .12) !important;
+      color: #BAE6FD !important;
+    }
+
+    body.studio-dashboard .badge-read {
+      border-color: rgba(165, 180, 252, .16) !important;
+      background: rgba(165, 180, 252, .08) !important;
+      color: #B8C6F0 !important;
+    }
+
+    body.studio-dashboard .badge-accepted {
+      border-color: rgba(74, 222, 128, .24) !important;
+      background: rgba(34, 197, 94, .12) !important;
+      color: #86EFAC !important;
+    }
+
+    body.studio-dashboard .badge-rejected {
+      border-color: rgba(248, 113, 113, .24) !important;
+      background: rgba(239, 68, 68, .12) !important;
+      color: #FCA5A5 !important;
+    }
+
+    body.studio-dashboard .notif-item {
+      border: 1px solid rgba(165, 180, 252, .18);
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(20, 34, 82, .78), rgba(9, 19, 52, .9)) !important;
+      color: #DCE7FF !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+
+    body.studio-dashboard .notif-item.unread {
+      border-left: 3px solid #7DD3FC;
+    }
+
+    body.studio-dashboard .notif-msg {
+      color: #E2E8FF !important;
+    }
+
+    body.studio-dashboard .notif-time {
+      color: #98A8D8 !important;
+    }
+
+    body.studio-dashboard .empty-state p,
+    body.studio-dashboard .loading-row {
+      color: #AEBCE5 !important;
+    }
+
+    body.studio-dashboard .modal-overlay {
+      padding: 20px;
+      background: rgba(3, 8, 27, .76);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    body.studio-dashboard .modal-box {
+      max-height: min(90vh, 760px);
+      overflow-y: auto;
+    }
+
+    body.studio-dashboard :is(.dash-tab, .sidebar-item, .act-btn, .submit-btn, .team-create-submit):focus-visible {
+      outline: 2px solid #7DD3FC !important;
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 1100px) {
+      body.studio-dashboard .dash-sidebar {
+        width: 220px;
+        flex-basis: 220px;
+      }
+      body.studio-dashboard .dash-main {
+        padding: 26px 24px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      body.studio-dashboard .dash-sidebar {
+        width: 100%;
+        flex-basis: auto;
+        padding: 8px 14px;
+        background: rgba(9, 16, 43, .96) !important;
+        box-shadow: 0 10px 28px rgba(2, 8, 35, .22) !important;
+      }
+      body.studio-dashboard .dash-main {
+        padding: 24px 20px 36px;
+      }
+      body.studio-dashboard .dash-topbar {
+        min-height: 80px;
+        padding: 19px 22px;
+      }
+      body.studio-dashboard .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      body.studio-dashboard .dash-tabs {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body.studio-dashboard .dash-main {
+        padding: 18px 12px 30px;
+      }
+      body.studio-dashboard .dash-topbar {
+        min-height: 0;
+        align-items: flex-start;
+        padding: 18px 16px;
+        border-radius: 16px;
+      }
+      body.studio-dashboard .dt-title {
+        font-size: 1.35rem;
+      }
+      body.studio-dashboard .dt-subtitle {
+        max-width: 66vw;
+        font-size: .72rem;
+        overflow-wrap: anywhere;
+      }
+      body.studio-dashboard .dt-greeting {
+        min-height: 32px;
+        padding: 6px 10px;
+        font-size: .68rem;
+      }
+      body.studio-dashboard .stats-grid {
+        gap: 10px;
+      }
+      body.studio-dashboard .stat-card {
+        min-height: 132px;
+        padding: 15px 13px;
+        border-radius: 15px;
+      }
+      body.studio-dashboard .sc-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+      }
+      body.studio-dashboard .sc-num {
+        font-size: 1.65rem;
+      }
+      body.studio-dashboard .dash-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px;
+        overflow: visible;
+        padding: 8px;
+        border-radius: 13px;
+      }
+      body.studio-dashboard .dash-tab {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        justify-content: flex-start;
+        padding: 9px 10px;
+        text-align: left;
+        white-space: normal;
+        line-height: 1.3;
+      }
+      body.studio-dashboard #tabBtn-activity {
+        grid-column: 1 / -1;
+      }
+      body.studio-dashboard .dash-tab .tab-pill {
+        margin-left: auto;
+      }
+      body.studio-dashboard .data-table,
+      body.studio-dashboard .form-card {
+        border-radius: 16px;
+      }
+      body.studio-dashboard .form-card {
+        padding: 18px 14px;
+      }
+      body.studio-dashboard .data-table table {
+        min-width: 680px;
+      }
+      body.studio-dashboard .data-table {
+        overflow: visible !important;
+      }
+      body.studio-dashboard .data-table table {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+        border-collapse: separate;
+        table-layout: auto;
+      }
+      body.studio-dashboard .data-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      body.studio-dashboard .data-table tbody {
+        display: grid;
+        gap: 10px;
+      }
+      body.studio-dashboard .data-table tbody tr {
+        display: grid;
+        min-width: 0;
+        margin: 0;
+        padding: 8px 13px;
+        border: 1px solid rgba(165, 180, 252, .18);
+        border-radius: 14px;
+        background: linear-gradient(145deg, rgba(20, 34, 82, .88), rgba(9, 19, 52, .94)) !important;
+      }
+      body.studio-dashboard .data-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(88px, .7fr) minmax(0, 1.3fr);
+        align-items: start;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 10px 2px !important;
+        border-bottom: 1px solid rgba(165, 180, 252, .12);
+        overflow-wrap: anywhere;
+      }
+      body.studio-dashboard .data-table tbody td::before {
+        color: #98A8D8;
+        content: attr(data-label);
+        font-size: .64rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+      body.studio-dashboard .data-table tbody td:last-child {
+        border-bottom: 0;
+      }
+      body.studio-dashboard .data-table tbody td:last-child .action-btns {
+        justify-content: flex-start;
+        gap: 7px;
+      }
+      body.studio-dashboard .data-table tbody td:last-child .act-btn {
+        min-height: 34px;
+        padding: 7px 9px;
+      }
+      body.studio-dashboard .data-table tbody td[colspan] {
+        display: block;
+        padding: 16px 4px !important;
+        border-bottom: 0;
+        text-align: center;
+      }
+      body.studio-dashboard .data-table tbody td[colspan]::before {
+        content: none;
+      }
+      body.studio-dashboard .data-table tbody td .td-msg {
+        max-width: 100%;
+        overflow: visible;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      body.studio-dashboard .data-table tbody td select {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+      }
+      body.studio-dashboard #tab-categories .form-grid,
+      body.studio-dashboard #tab-categories .form-grid.full {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      body.studio-dashboard .modal-overlay {
+        padding: 12px;
+      }
+      body.studio-dashboard .modal-box {
+        width: 100%;
+        max-height: 92vh;
+        padding: 24px 18px;
+      }
+    }
+
+    body.studio-dashboard .dash-sidebar .sidebar-item {
+      min-height: 44px;
+      border: 1px solid rgba(148, 163, 184, .12) !important;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .025) !important;
+      color: #DCE7FF !important;
+      font-weight: 600;
+    }
+
+    body.studio-dashboard .dash-sidebar .sidebar-item:hover {
+      border-color: rgba(125, 211, 252, .24) !important;
+      background: rgba(49, 87, 232, .18) !important;
+      color: #FFFFFF !important;
+    }
+
+    body.studio-dashboard .dash-sidebar .sidebar-item.active {
+      border-color: rgba(125, 211, 252, .42) !important;
+      background: linear-gradient(105deg, rgba(91, 76, 222, .58), rgba(37, 99, 235, .48)) !important;
+      color: #FFFFFF !important;
+      box-shadow: inset 3px 0 0 #7DD3FC, 0 8px 20px rgba(49, 87, 232, .2);
+    }
+
+    body.studio-dashboard .dash-sidebar .sidebar-item .s-badge {
+      min-width: 25px;
+      padding: 3px 8px;
+      border: 1px solid rgba(165, 180, 252, .2) !important;
+      background: rgba(49, 87, 232, .24) !important;
+      color: #E2E8FF !important;
+      text-align: center;
+    }
+
+    body.studio-dashboard .dash-sidebar .sidebar-item.active .s-badge {
+      border-color: rgba(186, 230, 253, .3) !important;
+      background: rgba(125, 211, 252, .2) !important;
+      color: #FFFFFF !important;
+    }
+
+    @media (max-width: 820px) {
+      body.studio-dashboard .dash-sidebar .admin-nav.is-open {
+        gap: 7px;
+        margin-top: 8px;
+        padding: 14px;
+        border: 1px solid rgba(165, 180, 252, .2) !important;
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(18, 30, 75, .98), rgba(7, 14, 39, .99)) !important;
+        box-shadow: 0 18px 40px rgba(2, 8, 35, .32);
+      }
+
+      body.studio-dashboard .dash-sidebar .admin-nav.is-open .sidebar-item {
+        min-height: 46px;
+        padding: 10px 13px;
+        background: rgba(255, 255, 255, .035) !important;
+      }
+
+      body.studio-dashboard .dash-sidebar .admin-nav.is-open .sidebar-item.active {
+        background: linear-gradient(105deg, rgba(91, 76, 222, .62), rgba(37, 99, 235, .52)) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body.studio-dashboard *,
+      body.studio-dashboard *::before,
+      body.studio-dashboard *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    body.studio-dashboard #tab-team .data-table {
+      border: 1px solid rgba(165, 180, 252, .16);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(20, 30, 70, .7), rgba(8, 15, 42, .78));
+      box-shadow: 0 16px 36px rgba(2, 8, 35, .18);
+    }
+
+    body.studio-dashboard #tab-team .action-btns {
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    body.studio-dashboard #tab-team .action-btns .act-btn {
+      min-height: 34px;
+      border-radius: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .team-list-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:4px 2px 12px; }
+    .team-list-heading h3 { margin:0 0 4px; color:#f7f9ff; font-size:1rem; }
+    .team-list-heading p { margin:0; color:#9eacd2; font-size:.78rem; line-height:1.5; }
+    .team-list-heading--embedded { margin:0 0 14px; }
+    .team-list-count { flex:none; padding:7px 10px; border:1px solid rgba(125,211,252,.2); border-radius:999px; background:rgba(56,189,248,.08); color:#aeeaff; font-size:.68rem; font-weight:800; letter-spacing:.03em; }
+
+    body.studio-dashboard .profile-editor-dialog {
+      width: min(860px, calc(100vw - 28px));
+      max-width: none;
+      max-height: min(90dvh, 900px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(165, 180, 252, .25);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #172653, #0b1438);
+      color: #eef2ff;
+      box-shadow: 0 28px 90px rgba(2, 8, 35, .65);
+    }
+
+    body.studio-dashboard .profile-editor-dialog::backdrop {
+      background: rgba(3, 7, 24, .76);
+      backdrop-filter: blur(9px);
+    }
+
+    .profile-editor-form { padding: clamp(18px, 4vw, 32px); }
+    .profile-editor-heading,.profile-editor-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .profile-editor-heading { margin-bottom:22px; }
+    .profile-editor-heading h2 { margin:5px 0; color:#fff; font-size:clamp(1.3rem,3vw,1.8rem); }
+    .profile-editor-heading p { max-width:620px; margin:0; color:#b8c5ed; font-size:.84rem; line-height:1.55; }
+    .profile-editor-kicker { color:#8ee4ff; font-size:.68rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    .profile-editor-close { width:38px; height:38px; flex:none; border:1px solid rgba(191,208,255,.2); border-radius:12px; background:rgba(255,255,255,.06); color:#fff; font-size:1.2rem; cursor:pointer; }
+    .profile-editor-section { margin:0 0 16px; padding:16px; border:1px solid rgba(165,180,252,.14); border-radius:16px; background:rgba(255,255,255,.035); }
+    .profile-editor-section h3 { margin:0 0 12px; color:#dce7ff; font-size:.9rem; }
+    .profile-editor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .profile-editor-field { display:grid; min-width:0; gap:6px; color:#b9c8ee; font-size:.74rem; font-weight:750; }
+    .profile-editor-field--wide { grid-column:1/-1; }
+    .profile-editor-field :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; border:1px solid rgba(165,180,252,.2); border-radius:10px; outline:0; background:rgba(3,9,31,.6); color:#f8faff; padding:10px 11px; font:inherit; font-size:.84rem; }
+    .profile-editor-field :is(input,select,textarea):focus { border-color:#70d9ff; box-shadow:0 0 0 3px rgba(56,189,248,.13); }
+    .profile-editor-field textarea { min-height:96px; resize:vertical; }
+    .profile-editor-footer { justify-content:flex-end; padding-top:4px; }
+    .profile-editor-footer .act-btn { min-height:42px; padding:10px 17px; border-radius:11px; font-weight:800; }
+    .profile-editor-footer .act-btn:disabled { opacity:.55; cursor:wait; }
+    .profile-editor-note { margin:0 auto 0 0; color:#9eacd2; font-size:.72rem; line-height:1.45; }
+
+    @media (max-width: 620px) {
+      .profile-editor-grid { grid-template-columns:1fr; }
+      .profile-editor-field--wide { grid-column:auto; }
+      .profile-editor-section { padding:13px; }
+      .profile-editor-footer { align-items:stretch; flex-direction:column; }
+      .profile-editor-footer .act-btn { width:100%; }
+    }
   </style>
 </head>
 <body class="studio-dashboard">
@@ -619,9 +1685,9 @@
 
     <!-- ── SIDEBAR ── -->
     <aside class="dash-sidebar">
-      <a class="admin-brand" href="../index.html" aria-label="Jexolyt admin home">
-        <img class="admin-brand-icon" src="../assets/jexolyt-icon-red.png" alt="" aria-hidden="true">
-        <img class="admin-brand-wordmark" src="../assets/jexolyt-wordmark-red.png" alt="" aria-hidden="true"><small>ADMIN</small>
+      <a class="admin-brand" href="../index.html" aria-label="Roteek admin home">
+        <img class="admin-brand-icon" src="../assets/roteek-mark.svg" alt="" aria-hidden="true">
+        <img class="admin-brand-wordmark" src="../assets/roteek-wordmark.svg" alt="" aria-hidden="true"><small>ADMIN</small>
       </a>
       <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-expanded="false" aria-controls="adminNav"><span aria-hidden="true">☰</span><span>More</span></button>
       <div class="admin-nav" id="adminNav">
@@ -647,7 +1713,13 @@
         💬 Client Chats
       </button>
       <button class="sidebar-item" onclick="window.location.href='../pages/admin-panel.html'">
-        ◈ JEXOLYT Admin Panel
+        ◈ ROTEEK Admin Panel
+      </button>
+      <button class="sidebar-item" onclick="window.location.href='../pages/staff-dashboard.html?view=projects'">
+        🗂️ Project Workspace
+      </button>
+      <button class="sidebar-item" onclick="window.location.href='../pages/staff-dashboard.html?view=profile'">
+        👑 Founder Profile
       </button>
       <button class="sidebar-item admin-signout" id="adminSignOut" type="button">
         ↪ Sign out
@@ -668,7 +1740,7 @@
       <!-- Top Bar -->
       <div class="dash-topbar">
         <div>
-          <div class="dt-title">Dashboard</div>
+          <div class="dt-title">Firebase Admin</div>
           <div class="dt-subtitle" id="dashSubtitle">Loading...</div>
         </div>
         <div class="dt-greeting" id="dashGreeting">Live</div>
@@ -775,7 +1847,7 @@
             <div class="form-field"><label for="themeSecondary">Secondary color</label><input id="themeSecondary" type="color" value="#0f172a"></div>
             <div class="form-field"><label for="themeAccent">Accent color</label><input id="themeAccent" type="color" value="#38bdf8"></div>
           </div>
-          <label style="display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,0.65);font-size:0.82rem;margin:10px 0;"><input id="categoryActive" type="checkbox" checked> Active category</label>
+          <label class="category-active-toggle"><input id="categoryActive" type="checkbox" checked> Active category</label>
           <div style="display:flex;gap:10px;align-items:center;">
             <button class="submit-btn" id="categorySave" type="button" onclick="saveCategory()">Save category</button>
             <button class="act-btn reply" id="categoryCancel" type="button" onclick="resetCategoryForm()" hidden>Cancel edit</button>
@@ -806,24 +1878,207 @@
       <!-- Team Tab -->
       <div class="tab-panel" id="tab-team">
         <!-- Add Member -->
-        <div style="background:#1a1612;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:20px;margin-bottom:20px;">
-          <h3 style="font-family:var(--font-heading);font-size:1.05rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:14px;">➕ Add Staff Account</h3>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) auto;gap:10px;">
-            <input type="email" id="newMemberEmail" placeholder="Email" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
-            <input type="text" id="newMemberName" placeholder="Name" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
-            <input type="text" id="newMemberRole" placeholder="Designation (e.g. Frontend Developer)" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
-            <select id="newMemberDepartment" aria-label="Department" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
-              <option value="">Select department</option><option>Technology</option><option>Video Editing &amp; Design</option><option>Digital Marketing</option><option>Operations</option><option>Website Maintenance</option>
-            </select>
-            <select id="newMemberAccessRole" aria-label="Access role" style="padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,0.1);background:#0f0d0b;color:rgba(255,255,255,0.85);font-family:var(--font-body);font-size:0.85rem;">
-              <option value="employee">Employee</option><option value="team_leader">Team Leader</option><option value="department_head">Department Head</option><option value="admin">Admin</option>
-            </select>
-            <button class="act-btn accept" style="padding:10px 18px;" onclick="addTeamMember()">Add</button>
+        <div class="team-create-card">
+          <div class="team-create-heading">
+            <span class="team-create-icon" aria-hidden="true">+</span>
+            <div>
+              <h3>Add Team Member</h3>
+              <p>Create a complete team profile with role, contact, and public links.</p>
+            </div>
+            <span class="team-create-badge">NEW PROFILE</span>
           </div>
-          <p style="font-size:0.72rem;color:rgba(255,255,255,0.42);margin-top:10px;">Add an existing Firebase Auth email, then assign a department and least-privilege role. Employees sign in at <code>/pages/login.html</code> and open <code>/pages/staff-dashboard.html</code>.</p>
+
+          <div class="team-create-section">
+            <div class="team-create-section-heading">
+              <h4>Personal details</h4>
+              <p>Basic information used for the member account.</p>
+            </div>
+            <div class="team-form-grid">
+              <div class="team-form-field">
+                <label for="newMemberName">Full name <span>*</span></label>
+                <input type="text" id="newMemberName" placeholder="e.g. Aanya Sharma" autocomplete="name" required>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberEmail">Email address <span>*</span></label>
+                <input type="email" id="newMemberEmail" placeholder="name@example.com" autocomplete="email" required>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberPhone">Contact number</label>
+                <input type="tel" id="newMemberPhone" placeholder="+91 98765 43210" autocomplete="tel">
+              </div>
+            </div>
+          </div>
+
+          <div class="team-create-section">
+            <div class="team-create-section-heading">
+              <h4>Role and access</h4>
+              <p>Choose the team placement and dashboard permissions.</p>
+            </div>
+            <div class="team-form-grid">
+              <div class="team-form-field">
+                <label for="newMemberRole">Designation <span>*</span></label>
+                <input type="text" id="newMemberRole" placeholder="e.g. Frontend Developer" required>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberExperience">Experience level</label>
+                <input type="text" id="newMemberExperience" placeholder="Entry, Senior, Expert">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberDepartment">Department <span>*</span></label>
+                <select id="newMemberDepartment" required>
+                  <option value="">Select department</option>
+                  <option>Technology</option>
+                  <option>Video Editing &amp; Design</option>
+                  <option>Digital Marketing</option>
+                  <option>Operations</option>
+                  <option>Website Maintenance</option>
+                </select>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberProfileType">Profile type</label>
+                <select id="newMemberProfileType">
+                  <option value="general">General profile</option>
+                  <option value="technical">Technical</option>
+                  <option value="digital">Digital / Marketing</option>
+                  <option value="influencer">Social Media Influencer</option>
+                </select>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberAccessRole">Dashboard access</label>
+                <select id="newMemberAccessRole">
+                  <option value="employee">Employee</option>
+                  <option value="team_leader">Team Leader</option>
+                  <option value="department_head">Department Head</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberLeadershipRole">Team position</label>
+                <select id="newMemberLeadershipRole">
+                  <option value="member">Team member</option>
+                  <option value="co_founder">Co-Founder</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-create-section">
+            <div class="team-create-section-heading">
+              <h4>Skills and profile photo</h4>
+              <p>Help visitors understand what this person does best.</p>
+            </div>
+            <div class="team-form-grid">
+              <div class="team-form-field">
+                <label for="newMemberSkills">Skills</label>
+                <input type="text" id="newMemberSkills" placeholder="Design, React, video editing">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberTools">Tools</label>
+                <input type="text" id="newMemberTools" placeholder="Figma, Photoshop, VS Code">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberPhoto">Profile photo</label>
+                <input type="file" id="newMemberPhoto" accept="image/jpeg,image/png,image/webp">
+              </div>
+            </div>
+          </div>
+
+          <div class="team-create-section">
+            <div class="team-create-section-heading">
+              <h4>Social and portfolio links</h4>
+              <p>All links are optional; add only public profiles.</p>
+            </div>
+            <div class="team-form-grid">
+              <div class="team-form-field">
+                <label for="newMemberInstagramId">Instagram ID</label>
+                <input type="text" id="newMemberInstagramId" placeholder="@username">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberInstagramUrl">Instagram profile link</label>
+                <input type="url" id="newMemberInstagramUrl" placeholder="https://instagram.com/username">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberInstagramFollowers">Instagram followers</label>
+                <input type="text" id="newMemberInstagramFollowers" placeholder="e.g. 12.5K">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberYoutubeName">YouTube channel name</label>
+                <input type="text" id="newMemberYoutubeName" placeholder="Channel name">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberYoutubeUrl">YouTube channel link</label>
+                <input type="url" id="newMemberYoutubeUrl" placeholder="https://youtube.com/@channel">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberYoutubeSubscribers">YouTube subscribers</label>
+                <input type="text" id="newMemberYoutubeSubscribers" placeholder="e.g. 8.2K">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberLinkedinUrl">LinkedIn profile link</label>
+                <input type="url" id="newMemberLinkedinUrl" placeholder="https://linkedin.com/in/username">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberGithubUrl">GitHub profile link</label>
+                <input type="url" id="newMemberGithubUrl" placeholder="https://github.com/username">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberPortfolioUrl">Portfolio link</label>
+                <input type="url" id="newMemberPortfolioUrl" placeholder="https://your-portfolio.com">
+              </div>
+            </div>
+          </div>
+
+          <div class="team-create-section">
+            <div class="team-create-section-heading">
+              <h4>Location</h4>
+              <p>Optional public location details for the profile.</p>
+            </div>
+            <div class="team-form-grid">
+              <div class="team-form-field">
+                <label for="newMemberAddress">Address</label>
+                <input type="text" id="newMemberAddress" placeholder="Street or area">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberCity">City</label>
+                <input type="text" id="newMemberCity" placeholder="City">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberDistrict">District</label>
+                <input type="text" id="newMemberDistrict" placeholder="District">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberState">State</label>
+                <input type="text" id="newMemberState" placeholder="State">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberCountry">Country</label>
+                <input type="text" id="newMemberCountry" placeholder="Country">
+              </div>
+              <div class="team-form-field">
+                <label for="newMemberPincode">Pincode</label>
+                <input type="text" id="newMemberPincode" placeholder="Postal code">
+              </div>
+              <div class="team-form-field team-form-field--wide">
+                <label for="newMemberAbout">About the team member</label>
+                <textarea id="newMemberAbout" maxlength="1000" placeholder="Write a short introduction, experience, and what they bring to the team."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-create-footer">
+            <p class="team-create-note">New accounts receive a unique one-time password shown only in the Super Admin confirmation. Share it privately; staff must change it at first login. Existing account credentials are preserved.</p>
+            <button class="act-btn accept team-create-submit" type="button" onclick="addTeamMember()">Create team member</button>
+          </div>
         </div>
 
         <!-- Members Table -->
+        <div class="team-list-heading">
+          <div>
+            <h3>Team accounts</h3>
+            <p>Edit public profile details, manage access, or remove a profile.</p>
+          </div>
+          <span class="team-list-count" id="teamProfileCount">Live directory</span>
+        </div>
         <div class="data-table" style="margin-bottom:24px;">
           <table>
             <thead><tr><th>Name / Email</th><th>Designation / Department</th><th>Access role</th><th>Status</th><th>Added</th><th>Actions</th></tr></thead>
@@ -832,8 +2087,13 @@
         </div>
 
         <div class="form-card" style="margin-bottom:20px;">
-          <h3>🧑‍💻 Member profile approvals</h3>
-          <p style="color:rgba(255,255,255,0.42);font-size:0.8rem;margin:-8px 0 16px;">Review Firestore member accounts. Approval status is enforced by Firestore rules.</p>
+          <div class="team-list-heading team-list-heading--embedded">
+            <div>
+              <h3>Network member profiles</h3>
+              <p>Review access status and edit or remove member profile data.</p>
+            </div>
+            <span class="team-list-count" id="memberProfileCount">Live profiles</span>
+          </div>
           <div class="data-table">
             <table>
               <thead><tr><th>Name / Email</th><th>Profession</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
@@ -879,19 +2139,38 @@
     <p id="modalBody"></p>
   </div>
 </div>
+<dialog id="workforceProfileDialog" class="profile-editor-dialog"></dialog>
 
 <script type="module">
-  import { showToast } from '../js/navbar.js';
-  import { auth, db, OWNER_EMAILS } from '../js/firebase-config.js';
+  import { showToast } from '../js/navbar-v5.js?v=navbar-20261216-5';
+  import { auth, db, storage, OWNER_EMAILS } from '../js/firebase-config.js';
   import { parseExternalLink } from '../js/external-links.mjs';
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
   import {
     collection, query, orderBy, onSnapshot,
     addDoc, collectionGroup, doc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, where, serverTimestamp, writeBatch
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  document.querySelectorAll('.data-table table').forEach(table => {
+    const labels = Array.from(table.querySelectorAll('thead th'), heading => heading.textContent.trim());
+    const updateLabels = () => {
+      Array.from(table.tBodies[0]?.rows || []).forEach(row => {
+        Array.from(row.cells).forEach((cell, index) => {
+          if (cell.colSpan === 1 && labels[index]) cell.dataset.label = labels[index];
+        });
+      });
+    };
+    updateLabels();
+    if (table.tBodies[0]) new MutationObserver(updateLabels).observe(table.tBodies[0], { childList: true });
+  });
 
   const contactRecords = new Map();
   const applicationRecords = new Map();
+  const workforceProfileRecords = {
+    staff: new Map(),
+    member: new Map()
+  };
   let editingCategoryId = '';
   const adminNav = document.getElementById('adminNav');
   const adminMenuToggle = document.getElementById('adminMenuToggle');
@@ -910,6 +2189,16 @@
     if (event.key === 'Escape') {
       adminNav.classList.remove('is-open');
       adminMenuToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-profile-action]');
+    if (!button) return;
+    const { profileAction, profileType, profileId } = button.dataset;
+    if (profileAction === 'edit') openWorkforceProfileEditor(profileType, profileId);
+    if (profileAction === 'delete') {
+      const record = workforceProfileRecords[profileType]?.get(profileId);
+      deleteWorkforceProfile(profileType, profileId, record?.name || profileId);
     }
   });
   document.getElementById('adminSignOut').addEventListener('click', async () => {
@@ -1285,8 +2574,8 @@
           <td>${portfolioUrl ? `<a href="${escapeHtml(portfolioUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-warm);font-size:0.78rem;">View →</a>` : '—'}</td>
           <td><span class="badge ${statusClass}">${escapeHtml(a.status)}</span></td>
           <td><div class="action-btns">
-            <button class="act-btn accept" onclick="updateStatus('applications','${d.id}','accepted')">Accept</button>
-            <button class="act-btn reject" onclick="updateStatus('applications','${d.id}','rejected')">Reject</button>
+            <button class="act-btn accept" onclick="updateStatus('applications','${d.id}','accepted',this)">Accept</button>
+            <button class="act-btn reject" onclick="updateStatus('applications','${d.id}','rejected',this)">Reject</button>
             <button class="act-btn reply" onclick="openApplicationReason('${d.id}')">Why</button>
           </div></td>
         </tr>`;
@@ -1329,8 +2618,10 @@
   function loadTeam() {
     const q = query(collection(db, 'team'), orderBy('addedAt', 'desc'));
     onSnapshot(q, (snap) => {
+      workforceProfileRecords.staff = new Map(snap.docs.map(document => [document.id, document.data()]));
       document.getElementById('sbTeam').textContent = snap.size;
       document.getElementById('tp-team').textContent = snap.size;
+      document.getElementById('teamProfileCount').textContent = `${snap.size} account${snap.size === 1 ? '' : 's'}`;
       snap.docs.forEach(async memberDoc => {
         const member = memberDoc.data();
         try {
@@ -1380,9 +2671,10 @@
           <td><span class="badge ${active ? 'badge-accepted' : 'badge-rejected'}">${active ? 'Active' : 'Inactive'}</span></td>
           <td><span style="color:rgba(255,255,255,0.4);font-size:0.78rem;">${date}</span></td>
           <td><div class="action-btns">
+            <button class="act-btn reply" data-profile-action="edit" data-profile-type="staff" data-profile-id="${escapeHtml(d.id)}">Edit profile</button>
             <button class="act-btn reply" onclick="saveTeamAssignment(this)">Save access</button>
             <button class="act-btn ${active ? 'reject' : 'accept'}" onclick="toggleMember('${d.id}', ${active})">${active ? 'Deactivate' : 'Activate'}</button>
-            <button class="act-btn reject" onclick="removeMember('${d.id}')">Delete</button>
+            <button class="act-btn reject" data-profile-action="delete" data-profile-type="staff" data-profile-id="${escapeHtml(d.id)}">Delete profile</button>
           </div></td>
         </tr>`;
       }).join('');
@@ -1393,6 +2685,8 @@
     const q = query(collection(db, 'members'), orderBy('createdAt', 'desc'));
     onSnapshot(q, (snap) => {
       const tbody = document.getElementById('memberProfilesBody');
+      workforceProfileRecords.member = new Map(snap.docs.map(document => [document.id, document.data()]));
+      document.getElementById('memberProfileCount').textContent = `${snap.size} profile${snap.size === 1 ? '' : 's'}`;
       if (snap.empty) {
         tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>No member profiles yet.</p></div></td></tr>';
         return;
@@ -1409,6 +2703,8 @@
           <td><span class="badge ${statusClass}">${escapeHtml(status)}</span></td>
           <td>${joined}</td>
           <td><div class="action-btns">
+            <button class="act-btn reply" data-profile-action="edit" data-profile-type="member" data-profile-id="${escapeHtml(d.id)}">Edit profile</button>
+            <button class="act-btn reject" data-profile-action="delete" data-profile-type="member" data-profile-id="${escapeHtml(d.id)}">Delete profile</button>
             <button class="act-btn reply" onclick="toggleMemberFeatured('${d.id}', ${member.featured === true})">${member.featured ? 'Unfeature' : 'Feature'}</button>
             ${status !== 'approved' ? `<button class="act-btn accept" onclick="setMemberStatus('${d.id}','approved')">Approve</button>` : ''}
             ${status !== 'rejected' ? `<button class="act-btn reject" onclick="setMemberStatus('${d.id}','rejected')">Reject</button>` : ''}
@@ -1508,29 +2804,80 @@
     const role = document.getElementById('newMemberRole').value.trim();
     const department = document.getElementById('newMemberDepartment').value;
     const accessRole = document.getElementById('newMemberAccessRole').value;
-    if (!email || !name) { showToast('Email and name are required.', 'error'); return; }
+    if (!email || !name || !role || !department) { showToast('Name, email, work role, and department are required.', 'error'); return; }
     if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
       showToast('Enter a valid staff email address.', 'error');
       return;
     }
+    const button = document.querySelector('#tab-team .act-btn.accept');
+    if (button) button.disabled = true;
+    let photoUrl = '';
     try {
-      await setDoc(doc(db, 'team', email), {
-        name, email, role: role || 'Team Member', designation: role || 'Team Member',
-        department, accessRole,
-        active: true, addedAt: new Date()
-      }, { merge: true });
-      await setDoc(doc(db, 'staffDirectory', email), {
-        email, name, department, designation: role || 'Team Member',
-        accessRole, active: true, addedAt: new Date(), updatedAt: serverTimestamp()
-      }, { merge: true });
-      showToast('Team member added!', 'success');
-      document.getElementById('newMemberEmail').value = '';
-      document.getElementById('newMemberName').value = '';
-      document.getElementById('newMemberRole').value = '';
+      const photo = document.getElementById('newMemberPhoto').files[0];
+      if (photo) {
+        if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 5 * 1024 * 1024) {
+          throw new Error('Profile photo must be JPG, PNG, or WebP and smaller than 5 MB.');
+        }
+        const extension = photo.type === 'image/jpeg' ? 'jpg' : photo.type.split('/')[1];
+        const photoRef = storageRef(storage, `team-profiles/${email.replace(/[^a-z0-9]/gi, '-')}-${Date.now()}.${extension}`);
+        await uploadBytes(photoRef, photo, { contentType: photo.type });
+        photoUrl = await getDownloadURL(photoRef);
+      }
+      const payload = {
+        email, name, designation: role, department, accessRole,
+        leadershipRole: document.getElementById('newMemberLeadershipRole').value,
+        profileType: document.getElementById('newMemberProfileType').value,
+        phone: document.getElementById('newMemberPhone').value.trim(),
+        experience: document.getElementById('newMemberExperience').value.trim(),
+        skills: document.getElementById('newMemberSkills').value.split(',').map(v => v.trim()).filter(Boolean),
+        tools: document.getElementById('newMemberTools').value.split(',').map(v => v.trim()).filter(Boolean),
+        about: document.getElementById('newMemberAbout').value.trim(),
+        photoUrl,
+        instagramId: document.getElementById('newMemberInstagramId').value.trim(),
+        instagramUrl: document.getElementById('newMemberInstagramUrl').value.trim(),
+        instagramFollowers: document.getElementById('newMemberInstagramFollowers').value.trim(),
+        youtubeName: document.getElementById('newMemberYoutubeName').value.trim(),
+        youtubeUrl: document.getElementById('newMemberYoutubeUrl').value.trim(),
+        youtubeSubscribers: document.getElementById('newMemberYoutubeSubscribers').value.trim(),
+        linkedinUrl: document.getElementById('newMemberLinkedinUrl').value.trim(),
+        githubUrl: document.getElementById('newMemberGithubUrl').value.trim(),
+        portfolioUrl: document.getElementById('newMemberPortfolioUrl').value.trim(),
+        address: document.getElementById('newMemberAddress').value.trim(),
+        city: document.getElementById('newMemberCity').value.trim(),
+        district: document.getElementById('newMemberDistrict').value.trim(),
+        state: document.getElementById('newMemberState').value.trim(),
+        country: document.getElementById('newMemberCountry').value.trim(),
+        pincode: document.getElementById('newMemberPincode').value.trim()
+      };
+      const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
+      if (!apiBase) throw new Error('The admin API URL is not configured.');
+      if (!auth.currentUser) throw new Error('Sign in again to continue.');
+      const idToken = await auth.currentUser.getIdToken();
+      const response = await fetch(`${apiBase}/api/admin/firebase/staff/provision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({ message: 'The team provisioning request failed.' }));
+      if (!response.ok) throw new Error(result.message || 'Could not create team member.');
+      showToast(result.createdAccount
+        ? typeof result.temporaryPassword === 'string' && result.temporaryPassword
+          ? `Team member created. One-time password (share privately): ${result.temporaryPassword}`
+          : 'Team member created, but its one-time password was not returned. Set a password securely in Firebase Auth.'
+        : 'Team member record updated. Existing account credentials were preserved.', result.createdAccount && !result.temporaryPassword ? 'error' : 'success');
+      ['newMemberEmail','newMemberName','newMemberPhone','newMemberRole','newMemberExperience','newMemberSkills','newMemberTools','newMemberInstagramId','newMemberInstagramUrl','newMemberInstagramFollowers','newMemberYoutubeName','newMemberYoutubeUrl','newMemberYoutubeSubscribers','newMemberLinkedinUrl','newMemberGithubUrl','newMemberPortfolioUrl','newMemberAddress','newMemberCity','newMemberDistrict','newMemberState','newMemberCountry','newMemberPincode','newMemberAbout'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('newMemberPhoto').value = '';
       document.getElementById('newMemberDepartment').value = '';
+      document.getElementById('newMemberProfileType').value = 'general';
       document.getElementById('newMemberAccessRole').value = 'employee';
+      document.getElementById('newMemberLeadershipRole').value = 'member';
+      await recordAdminActivity('staff.provisioned', 'staff', email, `Created ${name} in ${department}`);
     } catch (e) {
-      showToast('Error: ' + e.message, 'error');
+      showToast(e.message || 'Could not create team member.', 'error');
+    } finally {
+      if (button) button.disabled = false;
     }
   };
 
@@ -1581,17 +2928,7 @@
     }
   };
 
-  window.removeMember = async (id) => {
-    if (!confirm(`Remove ${id} from the team?`)) return;
-    try {
-      await deleteDoc(doc(db, 'team', id));
-      await deleteDoc(doc(db, 'staffDirectory', id));
-      showToast('Team member removed.', 'success');
-    } catch (error) {
-      console.error('Could not remove staff member:', error);
-      showToast(`Could not remove team member: ${error.message}`, 'error');
-    }
-  };
+  window.removeMember = (id) => window.deleteWorkforceProfile('staff', id, id);
 
   // ── ATTENDANCE ──
   function loadAttendance() {
@@ -1651,12 +2988,170 @@
   };
 
   function escapeHtml(str) {
-    return (str || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return (str || '').toString()
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function safeExternalUrl(value) {
     return parseExternalLink(value)?.url || '';
   }
+
+  async function firebaseOwnerApiRequest(method, path, body) {
+    const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
+    if (!apiBase) throw new Error('The admin API URL is not configured.');
+    if (!auth.currentUser) throw new Error('Sign in again to continue.');
+    const idToken = await auth.currentUser.getIdToken();
+    const response = await fetch(`${apiBase}/api/admin/firebase/${path}`, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) })
+    });
+    const result = await response.json().catch(() => ({
+      message: `Admin API returned HTTP ${response.status}.`
+    }));
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.message || 'The profile request failed.');
+    }
+    return result;
+  }
+
+  function profileEditorInput(name, label, value, type = 'text', required = false) {
+    return `<label class="profile-editor-field"><span>${label}</span><input data-profile-field="${name}" type="${type}" value="${escapeHtml(value || '')}" maxlength="1000" ${required ? 'required' : ''}></label>`;
+  }
+
+  function openWorkforceProfileEditor(type, id) {
+    if (!['staff', 'member'].includes(type)) return;
+    const record = workforceProfileRecords[type].get(id);
+    if (!record) {
+      showToast('This profile is no longer available. Refresh the list and try again.', 'error');
+      return;
+    }
+    const profileUid = type === 'staff' ? record.uid : id;
+    const dialog = document.getElementById('workforceProfileDialog');
+
+    (async () => {
+      try {
+        let publicProfile = {};
+        if (profileUid) {
+          const profileSnapshot = await getDoc(doc(db, 'publicProfiles', profileUid));
+          if (profileSnapshot.exists()) publicProfile = profileSnapshot.data() || {};
+        }
+        const profile = { ...record, ...publicProfile };
+        const socialUrl = label => Array.isArray(profile.socialLinks)
+          ? profile.socialLinks.find(link => link.label?.toLowerCase() === label.toLowerCase())?.url || ''
+          : '';
+        const title = type === 'staff'
+          ? publicProfile.professionalTitle || record.designation || record.role
+          : publicProfile.professionalTitle || record.professionalTitle;
+        const department = profile.department || '';
+        const about = publicProfile.bio || record.about || record.bio || '';
+        const photoUrl = publicProfile.profileImageUrl || record.photoUrl || record.profileImageUrl || '';
+        const skillsSource = Array.isArray(publicProfile.skills) && publicProfile.skills.length
+          ? publicProfile.skills
+          : record.skills;
+        const toolsSource = Array.isArray(publicProfile.tools) && publicProfile.tools.length
+          ? publicProfile.tools
+          : record.tools;
+        const skills = Array.isArray(skillsSource) ? skillsSource.join(', ') : '';
+        const tools = Array.isArray(toolsSource) ? toolsSource.join(', ') : '';
+        const departmentField = profileEditorInput('department', 'Department', department, 'text', type === 'staff');
+
+        dialog.innerHTML = `
+          <form class="profile-editor-form" id="workforceProfileForm">
+            <header class="profile-editor-heading">
+              <div>
+                <span class="profile-editor-kicker">${type === 'staff' ? 'Team account' : 'Network member'}</span>
+                <h2>Edit profile</h2>
+                <p>${escapeHtml(id)} · Email/account identity stays unchanged. You can update the profile details shown on the website.</p>
+              </div>
+              <button class="profile-editor-close" type="button" data-profile-close aria-label="Close profile editor">×</button>
+            </header>
+            <section class="profile-editor-section">
+              <h3>Identity and role</h3>
+              <div class="profile-editor-grid">
+                ${profileEditorInput('name', 'Full name', profile.name, 'text', true)}
+                ${profileEditorInput('title', type === 'staff' ? 'Designation' : 'Professional title', title, 'text', true)}
+                ${departmentField}
+              </div>
+            </section>
+            <section class="profile-editor-section">
+              <h3>Profile details</h3>
+              <div class="profile-editor-grid">
+                <label class="profile-editor-field profile-editor-field--wide"><span>About</span><textarea data-profile-field="about" maxlength="2000">${escapeHtml(about)}</textarea></label>
+                ${profileEditorInput('experience', 'Experience', profile.experience)}
+                ${profileEditorInput('phone', 'Phone (private)', record.phone)}
+                ${profileEditorInput('skills', 'Skills (comma separated)', skills)}
+                ${profileEditorInput('tools', 'Tools (comma separated)', tools)}
+                ${profileEditorInput('photoUrl', 'Profile photo URL', photoUrl, 'url')}
+                ${profileEditorInput('portfolioUrl', 'Portfolio URL', profile.portfolioUrl, 'url')}
+              </div>
+            </section>
+            <section class="profile-editor-section">
+              <h3>Social links</h3>
+              <div class="profile-editor-grid">
+                ${profileEditorInput('instagramUrl', 'Instagram URL', profile.instagramUrl || socialUrl('Instagram'), 'url')}
+                ${profileEditorInput('youtubeUrl', 'YouTube URL', profile.youtubeUrl || socialUrl('YouTube'), 'url')}
+                ${profileEditorInput('linkedinUrl', 'LinkedIn URL', profile.linkedinUrl || socialUrl('LinkedIn'), 'url')}
+                ${profileEditorInput('githubUrl', 'GitHub URL', profile.githubUrl || socialUrl('GitHub'), 'url')}
+              </div>
+            </section>
+            <footer class="profile-editor-footer">
+              <p class="profile-editor-note">Deleting a profile removes its Firestore profile data, but does not delete the Firebase sign-in account.</p>
+              <button class="act-btn" type="button" data-profile-close>Cancel</button>
+              <button class="act-btn accept" type="submit">Save profile</button>
+            </footer>
+          </form>`;
+
+        dialog.querySelectorAll('[data-profile-close]').forEach(button => {
+          button.addEventListener('click', () => dialog.close());
+        });
+        dialog.querySelector('form').addEventListener('submit', async event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const submit = form.querySelector('button[type="submit"]');
+          const payload = Object.fromEntries([...form.querySelectorAll('[data-profile-field]')]
+            .map(field => [field.dataset.profileField, field.value.trim()]));
+          submit.disabled = true;
+          try {
+            await firebaseOwnerApiRequest('PATCH', `profiles/${type}/${encodeURIComponent(id)}`, payload);
+            dialog.close();
+            showToast('Profile updated successfully.', 'success');
+          } catch (error) {
+            console.error('Profile update failed:', error);
+            showToast(`Could not update profile: ${error.message}`, 'error');
+          } finally {
+            submit.disabled = false;
+          }
+        });
+        dialog.showModal();
+      } catch (error) {
+        console.error('Could not open profile editor:', error);
+        showToast(`Could not load profile details: ${error.message}`, 'error');
+      }
+    })();
+  }
+
+  window.deleteWorkforceProfile = async (type, id, name) => {
+    if (!['staff', 'member'].includes(type)) return;
+    const confirmed = confirm(
+      `Delete ${name}'s profile data? Related public profile records will be removed. The Firebase sign-in account will remain.`
+    );
+    if (!confirmed) return;
+    try {
+      const result = await firebaseOwnerApiRequest('DELETE', `profiles/${type}/${encodeURIComponent(id)}`);
+      showToast(result.message || 'Profile records deleted.', 'success');
+    } catch (error) {
+      console.error('Profile deletion failed:', error);
+      showToast(`Could not delete profile: ${error.message}`, 'error');
+    }
+  };
 
   window.openContactMessage = (id) => {
     const contact = contactRecords.get(id);
@@ -1668,8 +3163,8 @@
       showToast('This contact does not have a valid email address.', 'error');
       return;
     }
-    const subject = encodeURIComponent('Re: Your enquiry with Jexolyt');
-    const body = encodeURIComponent(`Hi ${contact.name || ''},\n\nThank you for reaching out to Jexolyt.\n\nBest,\nJexolyt Studio`);
+    const subject = encodeURIComponent('Re: Your enquiry with Roteek');
+    const body = encodeURIComponent(`Hi ${contact.name || ''},\n\nThank you for reaching out to Roteek.\n\nBest,\nRoteek Studio`);
     window.open(`mailto:${encodeURIComponent(contact.email)}?subject=${subject}&body=${body}`);
   };
   window.openApplicationReason = (id) => {
@@ -1681,9 +3176,39 @@
     await updateDoc(doc(db, col, id), { read: true });
     showToast('Marked as read', 'success');
   };
-  window.updateStatus = async (col, id, status) => {
-    await updateDoc(doc(db, col, id), { status });
-    showToast(`Application ${status}!`, 'success');
+  window.updateStatus = async (col, id, status, button) => {
+    if (button) button.disabled = true;
+    try {
+      if (col !== 'applications' || !['accepted', 'rejected'].includes(status)) {
+        throw new Error('Choose a valid Join Us application action.');
+      }
+      const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
+      if (!apiBase) throw new Error('The admin API URL is not configured.');
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) throw new Error('Sign in again to continue.');
+      const response = await fetch(`${apiBase}/api/admin/firebase/applications/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify({ status })
+      });
+      const result = await response.json().catch(() => ({
+        message: `Admin API returned HTTP ${response.status}; deploy the latest server if this endpoint is missing.`
+      }));
+      if (!response.ok || result.success !== true) {
+        throw new Error(result.message || 'Could not update the application.');
+      }
+      showToast(col === 'applications' && status === 'accepted'
+        ? 'Accepted: profile is live and staff dashboard access is enabled.'
+        : `Application ${status}!`, 'success');
+    } catch (error) {
+      console.error('Could not update application status:', error);
+      showToast(`Could not update application: ${error.message}`, 'error');
+    } finally {
+      if (button) button.disabled = false;
+    }
   };
   window.deleteEntry = async (col, id) => {
     if (!confirm('Delete this entry?')) return;
@@ -1691,7 +3216,7 @@
     showToast('Deleted.', 'success');
   };
   window.replyEmail = (email, name) => {
-    window.open(`mailto:${email}?subject=Re: Your enquiry with Jexolyt&body=Hi ${name},%0D%0A%0D%0AThank you for reaching out to Jexolyt.%0D%0A%0D%0ABest,%0D%0AJexolyt Studio`);
+    window.open(`mailto:${email}?subject=Re: Your enquiry with Roteek&body=Hi ${name},%0D%0A%0D%0AThank you for reaching out to Roteek.%0D%0A%0D%0ABest,%0D%0ARoteek Studio`);
   };
 
   // ── TABS ──

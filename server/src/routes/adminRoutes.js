@@ -18,6 +18,7 @@ const {
 const { createServiceOrderHandlers } = require("../controllers/serviceOrderController");
 const ServiceOrder = require("../models/serviceOrder");
 const { getFirestore } = require("firebase-admin/firestore");
+const { getAuth } = require("firebase-admin/auth");
 const { getFirebaseAdminApp } = require("../services/firebaseAdminApp");
 
 const router = express.Router();
@@ -35,6 +36,7 @@ const ADMIN_DEFAULT_PERMISSIONS = {
     settings: { view: true, create: true, edit: true, delete: false },
     reports: { view: true, create: true, edit: true, delete: false },
     support: { view: true, create: true, edit: true, delete: false },
+    feedback: { view: true, create: true, edit: true, delete: true },
     pricing: { view: true, create: true, edit: true, delete: false }
 };
 
@@ -181,11 +183,18 @@ router.put("/orders/:orderId/quotation", requirePermission("pricing", "edit"), s
 router.post("/chat/firebase-token", createAdminChatToken);
 const firebaseHandlers = createFirebaseAdminHandlers(
     () => getFirestore(getFirebaseAdminApp()),
-    writeAudit
+    writeAudit,
+    () => getAuth(getFirebaseAdminApp())
 );
 router.get("/firebase/overview", createFirebaseAdminOverviewHandler(
     () => getFirestore(getFirebaseAdminApp())
 ));
+router.post("/firebase/staff/website-visibility", (req, res, next) => {
+    if (req.user?.role !== "super_admin") {
+        return res.status(403).json({ success: false, message: "Only the Super Admin can publish team profiles." });
+    }
+    return firebaseHandlers.setTeamWebsiteVisibility(req, res, next);
+});
 router.get("/firebase/:module", firebaseHandlers.list);
 router.post("/firebase/:module", firebaseHandlers.create);
 router.patch("/firebase/:module/:id", firebaseHandlers.update);
@@ -540,7 +549,7 @@ router.get("/reports/export", requirePermission("reports", "view"), async (req, 
         ];
         await writeAudit(req, "report.exported", "reports", module, `Exported ${module} records to CSV.`);
         res.setHeader("Content-Type", "text/csv; charset=utf-8");
-        res.setHeader("Content-Disposition", `attachment; filename="jexolyt-${module}-report.csv"`);
+        res.setHeader("Content-Disposition", `attachment; filename="roteek-${module}-report.csv"`);
         return res.send(`\uFEFF${rows.map(row => row.map(csvEscape).join(",")).join("\r\n")}`);
     } catch (error) {
         return next(error);

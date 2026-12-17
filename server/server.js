@@ -23,12 +23,14 @@ const { createStaffRouter } = require("./src/routes/staffRoutes");
 const AdminRecord = require("./src/models/record");
 const ServiceOrder = require("./src/models/serviceOrder");
 const { createClientRouter } = require("./src/routes/clientRoutes");
+const { createFirebaseOwnerRoutes } = require("./src/routes/firebaseOwnerRoutes");
 const ServicePayment = require("./src/models/servicePayment");
 const PaymentWebhookEvent = require("./src/models/paymentWebhookEvent");
 const { createPaymentHandlers } = require("./src/controllers/paymentController");
 
 // Initialize Express
 const app = express();
+const firebaseOwnerRoutes = createFirebaseOwnerRoutes();
 
 // ==========================================
 // ENVIRONMENT CONFIGURATION
@@ -46,12 +48,18 @@ const HOST = "0.0.0.0";
 
 // Allowed frontend origins
 const allowedOrigins = new Set([
+    "https://roteek.web.app",
+    "https://roteek.firebaseapp.com",
     "https://jexolyt.web.app",
     "https://jexolyt.firebaseapp.com",
     "http://localhost:5000",
     "http://127.0.0.1:5000",
     "http://localhost:5500",
     "http://127.0.0.1:5500",
+    "http://localhost:4181",
+    "http://127.0.0.1:4181",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
 
     ...(process.env.CLIENT_URL || "")
         .split(",")
@@ -271,7 +279,7 @@ app.get("/api/health", (req, res) => {
 
     return res.status(200).json({
         success: true,
-        service: "JEXOLYT Admin API",
+        service: "ROTEEK Admin API",
         status: "Running",
         environment: NODE_ENV,
         timestamp: new Date().toISOString()
@@ -365,6 +373,12 @@ app.use(
 );
 
 // Admin routes
+app.use(
+    "/api/admin/firebase",
+    requireTrustedOrigin,
+    firebaseOwnerRoutes
+);
+
 app.use(
     "/api/admin",
     requireTrustedOrigin,
@@ -541,7 +555,7 @@ async function startServer() {
 
             console.log("----------------------------------");
 
-            console.log("JEXOLYT BACKEND STARTED");
+            console.log("ROTEEK BACKEND STARTED");
 
             console.log(`Environment: ${NODE_ENV}`);
 
@@ -563,7 +577,7 @@ async function startServer() {
 
         console.error("----------------------------------");
 
-        console.error("JEXOLYT SERVER STARTUP FAILED");
+        console.error("ROTEEK SERVER STARTUP FAILED");
 
         console.error(error.name);
 

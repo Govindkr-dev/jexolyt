@@ -228,6 +228,7 @@ function buildPublicTeam(teamDocs, profileDocs, applicationDocs = [], memberDocs
         const application = document.data() || {};
         const email = firstEmail(application.email);
         if (application.status !== "accepted"
+            || application.profileDeleted === true
             || (email && (teamEmails.has(email) || seenEmails.has(email)))
             || teamUids.has(document.id)
             || activeTeamUids.has(document.id)

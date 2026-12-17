@@ -199,6 +199,19 @@ test("accepted Join Us applications appear without exposing applicant contact de
     assert.equal("why" in team[0], false);
 });
 
+test("deleted application profiles are excluded from the public team", () => {
+    const team = buildPublicTeam([], [], [
+        document("removed-application", {
+            name: "Removed applicant",
+            email: "removed@example.com",
+            status: "accepted",
+            profileDeleted: true
+        })
+    ]);
+
+    assert.deepEqual(team, []);
+});
+
 test("accepted applications already represented by a team record are not duplicated", () => {
     const team = buildPublicTeam([
         document("accepted@example.com", {
