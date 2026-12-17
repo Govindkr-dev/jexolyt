@@ -2,6 +2,9 @@ const express = require("express");
 const rateLimit = require("express-rate-limit");
 const AdminRecord = require("../models/record");
 const { createPricingHandlers } = require("../controllers/pricingController");
+const { createPublicTeamHandler } = require("../controllers/publicTeamController");
+const { getFirestore } = require("firebase-admin/firestore");
+const { getFirebaseAdminApp } = require("../services/firebaseAdminApp");
 
 const router = express.Router();
 const pricingHandlers = createPricingHandlers({ AdminRecord });
@@ -22,6 +25,7 @@ const pricingRequestLimiter = rateLimit({
 
 router.get("/pricing", pricingHandlers.publicCatalog);
 router.post("/pricing/requests", pricingRequestLimiter, pricingHandlers.submitRequest);
+router.get("/team", createPublicTeamHandler(() => getFirestore(getFirebaseAdminApp())));
 
 router.get("/content", async (req, res, next) => {
     try {
