@@ -137,9 +137,9 @@ test("public team includes opted-in Network Member profiles without contact deta
 test("public team deduplicates staff and public member records by normalized email", () => {
     const team = buildPublicTeam([
         document("staff@example.com", {
-            uid: "staff-uid",
+            uid: "member-uid",
             name: "Staff account",
-            email: "Staff@Example.com",
+            email: "not-an-email",
             active: true
         }),
         document("duplicate-staff-record", {
@@ -152,10 +152,17 @@ test("public team deduplicates staff and public member records by normalized ema
         document("member-uid", {
             name: "Public member profile",
             professionalTitle: "Designer",
+            email: "invalid-profile-email",
+            publishState: "public"
+        }),
+        document("legacy-member-uid", {
+            name: "Duplicate public member profile",
+            professionalTitle: "Designer",
             publishState: "public"
         })
     ], [], [
-        document("member-uid", { email: " STAFF@example.com " })
+        document("member-uid", { email: " STAFF@example.com " }),
+        document("legacy-member-uid", { email: "staff@example.com" })
     ]);
 
     assert.equal(team.length, 1);

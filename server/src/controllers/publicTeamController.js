@@ -18,6 +18,14 @@ function normalizeEmail(value) {
     return email.includes("@") ? email : "";
 }
 
+function firstEmail(...values) {
+    for (const value of values) {
+        const email = normalizeEmail(value);
+        if (email) return email;
+    }
+    return "";
+}
+
 function toPublicProfile(uid, profile, staff = {}) {
     const hasPublicProfile = Boolean(profile);
     const showDepartment = hasPublicProfile
@@ -173,19 +181,24 @@ function buildPublicTeam(teamDocs, profileDocs, applicationDocs = [], memberDocs
         .filter(profile => profile.publishState === "public");
     const profilesByUid = new Map(publicProfiles.map(profile => [profile.uid, profile]));
     const memberEmailsByUid = new Map(memberDocs
-        .map(document => [document.id, normalizeEmail(document.data()?.email)])
+        .map(document => [document.id, firstEmail(document.data()?.email)])
         .filter(([, email]) => email));
     const profilesByEmail = new Map();
+    const profileUidsByEmail = new Map();
     publicProfiles.forEach(profile => {
-        const email = normalizeEmail(profile.email || profile.personalEmail || memberEmailsByUid.get(profile.uid));
-        if (email && !profilesByEmail.has(email)) profilesByEmail.set(email, profile);
+        const email = firstEmail(profile.email, profile.personalEmail, memberEmailsByUid.get(profile.uid));
+        if (!email) return;
+        if (!profilesByEmail.has(email)) profilesByEmail.set(email, profile);
+        const profileUids = profileUidsByEmail.get(email) || [];
+        profileUids.push(profile.uid);
+        profileUidsByEmail.set(email, profileUids);
     });
     const teamUids = new Set(teamDocs
         .map(document => document.data()?.uid)
         .filter(uid => typeof uid === "string" && uid));
     const teamEmails = new Set(teamDocs.map(document => {
         const staff = document.data() || {};
-        return normalizeEmail(staff.email || document.id);
+        return firstEmail(staff.email, document.id);
     }).filter(Boolean));
     const activeTeamUids = new Set();
     const seenEmails = new Set();
@@ -197,12 +210,15 @@ function buildPublicTeam(teamDocs, profileDocs, applicationDocs = [], memberDocs
         if (staff.active === false) return;
 
         const uid = typeof staff.uid === "string" ? staff.uid : "";
-        const email = normalizeEmail(staff.email || document.id);
+        const email = firstEmail(staff.email, document.id);
         if ((email && seenEmails.has(email)) || (uid && seenUids.has(uid))) return;
         const profile = profilesByUid.get(uid) || profilesByEmail.get(email);
         const profileUid = profile?.uid || uid;
         if (uid) activeTeamUids.add(uid);
-        if (email) seenEmails.add(email);
+        if (email) {
+            seenEmails.add(email);
+            (profileUidsByEmail.get(email) || []).forEach(profileUidForEmail => seenUids.add(profileUidForEmail));
+        }
         if (uid) seenUids.add(uid);
         if (profileUid) seenUids.add(profileUid);
         members.push(toPublicProfile(profileUid, profile, staff));
@@ -210,7 +226,7 @@ function buildPublicTeam(teamDocs, profileDocs, applicationDocs = [], memberDocs
 
     applicationDocs.forEach(document => {
         const application = document.data() || {};
-        const email = normalizeEmail(application.email);
+        const email = firstEmail(application.email);
         if (application.status !== "accepted"
             || (email && (teamEmails.has(email) || seenEmails.has(email)))
             || teamUids.has(document.id)
@@ -223,7 +239,7 @@ function buildPublicTeam(teamDocs, profileDocs, applicationDocs = [], memberDocs
     });
 
     publicProfiles.forEach(profile => {
-        const email = normalizeEmail(profile.email || profile.personalEmail || memberEmailsByUid.get(profile.uid));
+        const email = firstEmail(profile.email, profile.personalEmail, memberEmailsByUid.get(profile.uid));
         if (teamUids.has(profile.uid)
             || activeTeamUids.has(profile.uid)
             || seenUids.has(profile.uid)
