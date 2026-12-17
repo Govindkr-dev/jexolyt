@@ -134,6 +134,37 @@ test("public team includes opted-in Network Member profiles without contact deta
     assert.equal("phone" in team[0], false);
 });
 
+test("public team deduplicates staff and public member records by normalized email", () => {
+    const team = buildPublicTeam([
+        document("staff@example.com", {
+            uid: "staff-uid",
+            name: "Staff account",
+            email: "Staff@Example.com",
+            active: true
+        }),
+        document("duplicate-staff-record", {
+            uid: "another-staff-uid",
+            name: "Duplicate staff account",
+            email: "staff@example.com",
+            active: true
+        })
+    ], [
+        document("member-uid", {
+            name: "Public member profile",
+            professionalTitle: "Designer",
+            publishState: "public"
+        })
+    ], [], [
+        document("member-uid", { email: " STAFF@example.com " })
+    ]);
+
+    assert.equal(team.length, 1);
+    assert.equal(team[0].uid, "member-uid");
+    assert.equal(team[0].name, "Public member profile");
+    assert.equal(team[0].canOpenProfile, true);
+    assert.equal("email" in team[0], false);
+});
+
 test("accepted Join Us applications appear without exposing applicant contact details", () => {
     const team = buildPublicTeam([], [], [
         document("accepted-application", {
@@ -193,6 +224,7 @@ test("public team endpoint queries active staff and published profiles", async (
     const teamDocs = [document("staff@example.com", { name: "Staff", active: true })];
     const profileDocs = [];
     const applicationDocs = [];
+    const memberDocs = [];
     const db = {
         collection(name) {
             calls.push(name);
@@ -202,7 +234,13 @@ test("public team endpoint queries active staff and published profiles", async (
                     return this;
                 },
                 async get() {
-                    return { docs: name === "team" ? teamDocs : name === "publicProfiles" ? profileDocs : applicationDocs };
+                    const docsByCollection = {
+                        team: teamDocs,
+                        publicProfiles: profileDocs,
+                        applications: applicationDocs,
+                        members: memberDocs
+                    };
+                    return { docs: docsByCollection[name] };
                 }
             };
         }
@@ -223,7 +261,8 @@ test("public team endpoint queries active staff and published profiles", async (
         "publicProfiles",
         ["publishState", "==", "public"],
         "applications",
-        ["status", "==", "accepted"]
+        ["status", "==", "accepted"],
+        "members"
     ]);
     assert.equal(response.body.team[0].name, "Staff");
 });
