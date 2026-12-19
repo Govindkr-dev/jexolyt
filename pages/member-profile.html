@@ -180,6 +180,17 @@
       return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : '';
     }
 
+    function cacheBustImageUrl(value) {
+      if (typeof value !== 'string' || !value) return '';
+      try {
+        const url = new URL(value, window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        return url.href;
+      } catch {
+        return value;
+      }
+    }
+
     async function findAdminAccountEmail(profile) {
       const [teamSnapshot, memberSnapshot, applicationSnapshot] = await Promise.all([
         getDocs(collection(db, 'team')),
@@ -305,7 +316,7 @@
       avatar.className = 'profile-avatar';
       if (profile.profileImageUrl) {
         const image = document.createElement('img');
-        image.src = profile.profileImageUrl;
+        image.src = cacheBustImageUrl(profile.profileImageUrl);
         image.alt = '';
         image.loading = 'lazy';
         image.addEventListener('error', () => {

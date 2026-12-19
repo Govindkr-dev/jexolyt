@@ -104,6 +104,17 @@
       return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : '';
     }
 
+    function cacheBustImageUrl(value) {
+      if (typeof value !== 'string' || !value) return '';
+      try {
+        const url = new URL(value, window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        return url.href;
+      } catch {
+        return value;
+      }
+    }
+
     function createTeamDirectoryCard(member, index) {
       const card = document.createElement('article');
       card.className = `public-team-card public-team-card--${getTeamRole(member)}`;
@@ -113,7 +124,7 @@
       avatar.className = 'public-team-avatar';
       if (member.profileImageUrl) {
         const image = document.createElement('img');
-        image.src = member.profileImageUrl;
+        image.src = cacheBustImageUrl(member.profileImageUrl);
         image.alt = normalizeBrandText(member.name) || 'ROTEEK team member';
         image.loading = 'lazy';
         avatar.append(image);
