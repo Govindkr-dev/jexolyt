@@ -127,6 +127,23 @@ test("the configured Founder can upload without a team document", async () => {
     assert.equal(images.get(imageId).uid, "founder-uid");
 });
 
+test("the configured Founder can upload for a target team profile", async () => {
+    const { handlers, images } = createHandlers({
+        claims: { uid: "founder-uid", email: "govindsh.dev@gmail.com", email_verified: false },
+        profile: null
+    });
+    const res = createResponse();
+    const req = request(PNG);
+    req.headers["x-profile-uid"] = "staff-target-uid";
+    await handlers.upload(req, res, error => { throw error; });
+
+    assert.equal(res.statusCode, 201);
+    assert.match(res.body.key, /^team-profiles\/staff-target-uid\/[\da-f-]{36}\.png$/i);
+    assert.equal(res.body.url, `/api/staff/profile-images/staff-target-uid/${res.body.key.split("/").pop()}`);
+    const imageId = res.body.key.split("/").pop().split(".")[0];
+    assert.equal(images.get(imageId).uid, "staff-target-uid");
+});
+
 test("unverified non-Founder accounts cannot upload", async () => {
     const { handlers, images } = createHandlers({
         claims: { uid: "staff-uid", email: "staff@example.com", email_verified: false }
@@ -187,7 +204,7 @@ test("public image reads require the matching published profile and permit cross
     publicProfiles.set("staff-uid", {
         isPublic: true,
         showPhoto: true,
-        profileImageUrl: `https://jexolyt.onrender.com${upload.body.url}`
+        profileImageUrl: `https://roteek.onrender.com${upload.body.url}`
     });
 
     const res = createResponse();
@@ -208,8 +225,8 @@ test("private, hidden, and stale profile images are not served", async () => {
     const fileName = upload.body.key.split("/").pop();
 
     for (const profile of [
-        { isPublic: false, showPhoto: true, profileImageUrl: `https://jexolyt.onrender.com${upload.body.url}` },
-        { isPublic: true, showPhoto: false, profileImageUrl: `https://jexolyt.onrender.com${upload.body.url}` },
+        { isPublic: false, showPhoto: true, profileImageUrl: `https://roteek.onrender.com${upload.body.url}` },
+        { isPublic: true, showPhoto: false, profileImageUrl: `https://roteek.onrender.com${upload.body.url}` },
         { isPublic: true, showPhoto: true, profileImageUrl: "https://old.example.com/profile.jpg" }
     ]) {
         publicProfiles.set("staff-uid", profile);

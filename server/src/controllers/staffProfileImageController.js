@@ -69,6 +69,12 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
     async function upload(req, res, next) {
         const identity = await authorize(req, res, next);
         if (!identity) return;
+        const requestedUid = typeof req.headers["x-profile-uid"] === "string"
+            ? req.headers["x-profile-uid"].trim()
+            : "";
+        const targetUid = identity.email === OWNER_EMAIL && /^[A-Za-z0-9_-]{1,128}$/.test(requestedUid)
+            ? requestedUid
+            : identity.uid;
 
         const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
         const extension = IMAGE_TYPES.get(contentType);
@@ -91,11 +97,11 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
 
         const imageId = randomUUID();
         const fileName = `${imageId}.${extension}`;
-        const key = `team-profiles/${identity.uid}/${fileName}`;
+        const key = `team-profiles/${targetUid}/${fileName}`;
         const imageRef = getFirestore().collection("teamProfileImages").doc(imageId);
         try {
             await imageRef.set({
-                uid: identity.uid,
+                uid: targetUid,
                 contentType,
                 imageBase64: req.body.toString("base64"),
                 createdAt: new Date().toISOString()
@@ -105,7 +111,7 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
             return;
         }
 
-        const url = `/api/staff/profile-images/${encodeURIComponent(identity.uid)}/${encodeURIComponent(fileName)}`;
+        const url = `/api/staff/profile-images/${encodeURIComponent(targetUid)}/${encodeURIComponent(fileName)}`;
         res.status(201).json({ success: true, key, url });
     }
 

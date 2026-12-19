@@ -3025,7 +3025,7 @@
     throw new Error('Could not compress the photo below 96 KB.');
   }
 
-  async function uploadAdminProfilePhotoFallback(file) {
+  async function uploadAdminProfilePhotoFallback(file, targetUid) {
     const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
     if (!apiBase) throw new Error('The profile-picture fallback API is not configured.');
     if (!auth.currentUser) throw new Error('Sign in again to continue.');
@@ -3033,7 +3033,11 @@
     const token = await auth.currentUser.getIdToken();
     const response = await fetch(`${apiBase}/api/staff/profile-images`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': compressed.type },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': compressed.type,
+        'X-Profile-Uid': targetUid
+      },
       body: compressed
     });
     const result = await response.json().catch(() => ({}));
@@ -3181,7 +3185,7 @@
               } catch (storageError) {
                 console.warn('Firebase Storage profile upload failed; trying the Firestore profile-picture fallback:', storageError);
                 try {
-                  payload.photoUrl = await uploadAdminProfilePhotoFallback(photoFile);
+                  payload.photoUrl = await uploadAdminProfilePhotoFallback(photoFile, profileUid);
                 } catch (fallbackError) {
                   throw new Error(`Firebase Storage failed (${storageError.code || 'unknown'}): ${storageError.message || 'Unknown Storage error.'} Profile fallback failed: ${fallbackError.message}`);
                 }
