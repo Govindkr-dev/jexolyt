@@ -368,7 +368,7 @@
   </style>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-  <link rel="stylesheet" href="../css/neon-theme.css?v=navbar-20261215-19">
+  <link rel="stylesheet" href="../css/neon-theme.css?v=brand-transition-20261219-2">
   <style>
     html {
       color-scheme: dark;
@@ -1638,11 +1638,11 @@
       max-height: min(90dvh, 900px);
       padding: 0;
       overflow: auto;
-      border: 1px solid rgba(165, 180, 252, .25);
-      border-radius: 22px;
-      background: linear-gradient(145deg, #172653, #0b1438);
-      color: #eef2ff;
-      box-shadow: 0 28px 90px rgba(2, 8, 35, .65);
+      border: 1px solid rgba(232, 199, 125, .34);
+      border-radius: 20px;
+      background: #f7f8fc;
+      color: #172554;
+      box-shadow: 0 30px 100px rgba(2, 8, 35, .72);
     }
 
     body.studio-dashboard .profile-editor-dialog::backdrop {
@@ -1650,25 +1650,28 @@
       backdrop-filter: blur(9px);
     }
 
-    .profile-editor-form { padding: clamp(18px, 4vw, 32px); }
+    .profile-editor-form { padding: clamp(18px, 4vw, 32px); background: linear-gradient(145deg, #ffffff 0%, #f4f6fc 100%); }
     .profile-editor-heading,.profile-editor-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .profile-editor-heading { margin-bottom:22px; }
-    .profile-editor-heading h2 { margin:5px 0; color:#fff; font-size:clamp(1.3rem,3vw,1.8rem); }
-    .profile-editor-heading p { max-width:620px; margin:0; color:#b8c5ed; font-size:.84rem; line-height:1.55; }
-    .profile-editor-kicker { color:#8ee4ff; font-size:.68rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
-    .profile-editor-close { width:38px; height:38px; flex:none; border:1px solid rgba(191,208,255,.2); border-radius:12px; background:rgba(255,255,255,.06); color:#fff; font-size:1.2rem; cursor:pointer; }
-    .profile-editor-section { margin:0 0 16px; padding:16px; border:1px solid rgba(165,180,252,.14); border-radius:16px; background:rgba(255,255,255,.035); }
-    .profile-editor-section h3 { margin:0 0 12px; color:#dce7ff; font-size:.9rem; }
+    .profile-editor-heading h2 { margin:5px 0; color:#172554; font-size:clamp(1.3rem,3vw,1.8rem); }
+    .profile-editor-heading p { max-width:620px; margin:0; color:#64748b; font-size:.84rem; line-height:1.55; }
+    .profile-editor-kicker { color:#9a7224; font-size:.68rem; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    .profile-editor-close { width:38px; height:38px; flex:none; border:1px solid #dbe2ef; border-radius:12px; background:#fff; color:#172554; font-size:1.2rem; cursor:pointer; }
+    .profile-editor-section { margin:0 0 16px; padding:16px; border:1px solid #dde3ef; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(30,41,59,.05); }
+    .profile-editor-section h3 { margin:0 0 12px; color:#293861; font-size:.9rem; }
     .profile-editor-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .profile-editor-field { display:grid; min-width:0; gap:6px; color:#b9c8ee; font-size:.74rem; font-weight:750; }
+    .profile-editor-field { display:grid; min-width:0; gap:6px; color:#475569; font-size:.74rem; font-weight:750; }
     .profile-editor-field--wide { grid-column:1/-1; }
-    .profile-editor-field :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; border:1px solid rgba(165,180,252,.2); border-radius:10px; outline:0; background:rgba(3,9,31,.6); color:#f8faff; padding:10px 11px; font:inherit; font-size:.84rem; }
-    .profile-editor-field :is(input,select,textarea):focus { border-color:#70d9ff; box-shadow:0 0 0 3px rgba(56,189,248,.13); }
+    .profile-editor-field :is(input,select,textarea) { width:100%; min-width:0; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:10px; outline:0; background:#fff; color:#172554; padding:10px 11px; font:inherit; font-size:.84rem; }
+    .profile-editor-field :is(input,select,textarea):focus { border-color:#3157e8; box-shadow:0 0 0 3px rgba(49,87,232,.12); }
     .profile-editor-field textarea { min-height:96px; resize:vertical; }
+    .profile-photo-picker { display:flex; align-items:center; gap:12px; min-height:48px; padding:8px; border:1px dashed #aebbd3; border-radius:11px; background:#f8fafc; }
+    .profile-photo-picker input { width:100%; padding:4px!important; border:0!important; background:transparent!important; box-shadow:none!important; }
+    .profile-photo-picker small { color:#64748b; }
     .profile-editor-footer { justify-content:flex-end; padding-top:4px; }
     .profile-editor-footer .act-btn { min-height:42px; padding:10px 17px; border-radius:11px; font-weight:800; }
     .profile-editor-footer .act-btn:disabled { opacity:.55; cursor:wait; }
-    .profile-editor-note { margin:0 auto 0 0; color:#9eacd2; font-size:.72rem; line-height:1.45; }
+    .profile-editor-note { margin:0 auto 0 0; color:#64748b; font-size:.72rem; line-height:1.45; }
 
     @media (max-width: 620px) {
       .profile-editor-grid { grid-template-columns:1fr; }
@@ -1686,8 +1689,8 @@
     <!-- ── SIDEBAR ── -->
     <aside class="dash-sidebar">
       <a class="admin-brand" href="../index.html" aria-label="Roteek admin home">
-        <img class="admin-brand-icon" src="../assets/roteek-mark.svg" alt="" aria-hidden="true">
-        <img class="admin-brand-wordmark" src="../assets/roteek-wordmark.svg" alt="" aria-hidden="true"><small>ADMIN</small>
+        <img class="admin-brand-icon" src="../assets/roteek-mark.svg?v=brand-transition-20261219-1" alt="" aria-hidden="true">
+        <img class="admin-brand-wordmark" src="../assets/roteek-wordmark.svg?v=brand-transition-20261219-1" alt="" aria-hidden="true"><small>ADMIN</small>
       </a>
       <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-expanded="false" aria-controls="adminNav"><span aria-hidden="true">☰</span><span>More</span></button>
       <div class="admin-nav" id="adminNav">
@@ -2139,10 +2142,11 @@
     <p id="modalBody"></p>
   </div>
 </div>
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
 <dialog id="workforceProfileDialog" class="profile-editor-dialog"></dialog>
 
 <script type="module">
-  import { showToast } from '../js/navbar-v5.js?v=navbar-20261216-5';
+  import { showToast } from '../js/navbar-v5.js?v=brand-transition-20261219-1';
   import { auth, db, storage, OWNER_EMAILS } from '../js/firebase-config.js';
   import { parseExternalLink } from '../js/external-links.mjs';
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -3000,6 +3004,47 @@
     return parseExternalLink(value)?.url || '';
   }
 
+  async function compressAdminProfilePhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    try {
+      for (const maxDimension of [512, 384, 256]) {
+        const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const context = canvas.getContext('2d');
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        for (const quality of [.82, .72, .62, .52]) {
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+          if (blob && blob.size <= 96 * 1024) return blob;
+        }
+      }
+    } finally {
+      bitmap.close();
+    }
+    throw new Error('Could not compress the photo below 96 KB.');
+  }
+
+  async function uploadAdminProfilePhotoFallback(file) {
+    const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
+    if (!apiBase) throw new Error('The profile-picture fallback API is not configured.');
+    if (!auth.currentUser) throw new Error('Sign in again to continue.');
+    const compressed = await compressAdminProfilePhoto(file);
+    const token = await auth.currentUser.getIdToken();
+    const response = await fetch(`${apiBase}/api/staff/profile-images`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': compressed.type },
+      body: compressed
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success !== true || typeof result.url !== 'string') {
+      throw new Error(result.message || `Profile-picture fallback failed with HTTP ${response.status}.`);
+    }
+    const imageUrl = new URL(result.url, apiBase);
+    if (imageUrl.origin !== new URL(apiBase).origin) throw new Error('The profile-picture service returned an invalid URL.');
+    return imageUrl.href;
+  }
+
   async function firebaseOwnerApiRequest(method, path, body) {
     const apiBase = (window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '').trim().replace(/\/+$/, '');
     if (!apiBase) throw new Error('The admin API URL is not configured.');
@@ -3089,7 +3134,7 @@
                 ${profileEditorInput('phone', 'Phone (private)', record.phone)}
                 ${profileEditorInput('skills', 'Skills (comma separated)', skills)}
                 ${profileEditorInput('tools', 'Tools (comma separated)', tools)}
-                ${profileEditorInput('photoUrl', 'Profile photo URL', photoUrl, 'url')}
+                <label class="profile-editor-field"><span>Profile photo</span><div class="profile-photo-picker"><input data-profile-field="photoFile" type="file" accept="image/jpeg,image/png,image/webp"><small>${photoUrl ? 'A photo is current. Choose a device file to replace it.' : 'Choose a JPG, PNG, or WebP from this device.'}</small></div></label>
                 ${profileEditorInput('portfolioUrl', 'Portfolio URL', profile.portfolioUrl, 'url')}
               </div>
             </section>
@@ -3117,9 +3162,31 @@
           const form = event.currentTarget;
           const submit = form.querySelector('button[type="submit"]');
           const payload = Object.fromEntries([...form.querySelectorAll('[data-profile-field]')]
+            .filter(field => field.dataset.profileField !== 'photoFile' && field.type !== 'file')
             .map(field => [field.dataset.profileField, field.value.trim()]));
+          const photoFile = form.querySelector('[data-profile-field="photoFile"]')?.files?.[0];
+          payload.photoUrl = photoUrl;
           submit.disabled = true;
           try {
+            if (photoFile) {
+              if (!['image/jpeg', 'image/png', 'image/webp'].includes(photoFile.type)
+                || photoFile.size === 0 || photoFile.size > 5 * 1024 * 1024) {
+                throw new Error('Choose a JPG, PNG, or WebP photo smaller than 5 MB.');
+              }
+              const extension = photoFile.type === 'image/jpeg' ? 'jpg' : photoFile.type.split('/')[1];
+              const photoRef = storageRef(storage, `team-profiles/${profileUid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`);
+              try {
+                await uploadBytes(photoRef, photoFile, { contentType: photoFile.type });
+                payload.photoUrl = await getDownloadURL(photoRef);
+              } catch (storageError) {
+                console.warn('Firebase Storage profile upload failed; trying the Firestore profile-picture fallback:', storageError);
+                try {
+                  payload.photoUrl = await uploadAdminProfilePhotoFallback(photoFile);
+                } catch (fallbackError) {
+                  throw new Error(`Firebase Storage failed (${storageError.code || 'unknown'}): ${storageError.message || 'Unknown Storage error.'} Profile fallback failed: ${fallbackError.message}`);
+                }
+              }
+            }
             await firebaseOwnerApiRequest('PATCH', `profiles/${type}/${encodeURIComponent(id)}`, payload);
             dialog.close();
             showToast('Profile updated successfully.', 'success');

@@ -3,17 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Discover approved JEXLYT professionals and explore their skills and portfolios.">
-  <title>Our professionals — JEXLYT</title>
-  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
-  <link rel="stylesheet" href="../css/main.css">
+  <meta name="description" content="Discover approved ROTEEK professionals and explore their skills and portfolios.">
+  <title>Our professionals — ROTEEK</title>
+  <link rel="icon" type="image/png" href="../assets/roteek-mark-color.png?v=brand-transition-20261219-1">
+  <link rel="stylesheet" href="../css/main.css?v=navbar-20261213-8">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="../css/neon-theme.css?v=brand-transition-20261219-2">
   <style>
-    body { padding-top:112px; }
+    body.professionals-page { padding-top:112px; min-height:100vh; background:radial-gradient(circle at 78% 12%,rgba(114,92,255,.28),transparent 28%),linear-gradient(135deg,#111a3a 0%,#172653 58%,#10172f 100%) !important; color:#fff; }
     .directory { width:min(1120px,calc(100% - 36px)); margin:30px auto 80px; }
     .directory-head { max-width:690px; margin-bottom:26px; }
     .directory-head h1 { font-size:clamp(2rem,5vw,3rem); color:#1b1712; line-height:1.1; }
     .directory-head p { color:#746d65; margin-top:10px; }
-    .directory-filters { display:grid; grid-template-columns:minmax(220px,1fr) minmax(200px,280px); gap:12px; margin-bottom:22px; }
+    .directory-filters { display:flex; margin-bottom:22px; }
+    .department-nav { display:flex; width:100%; gap:8px; overflow-x:auto; padding:5px; scrollbar-width:none; border:1px solid rgba(255,255,255,.12); border-radius:16px; background:rgba(255,255,255,.055); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+    .department-nav::-webkit-scrollbar { display:none; }
+    .department-tab { flex:0 0 auto; min-height:40px; border:1px solid transparent; border-radius:11px; padding:9px 14px; background:transparent; color:rgba(255,255,255,.68); font-family:inherit; font-size:.76rem; font-weight:800; cursor:pointer; transition:.18s ease; }
+    .department-tab:hover { color:#fff; background:rgba(255,255,255,.07); }
+    .department-tab.active { border-color:rgba(205,213,255,.24); background:linear-gradient(135deg,rgba(96,112,187,.82),rgba(69,83,149,.72)); color:#fff; box-shadow:0 8px 20px rgba(7,12,34,.18),inset 0 1px 0 rgba(255,255,255,.12); }
     .directory-filters input,.directory-filters select { width:100%; min-height:46px; border:1px solid #e1ddd6; border-radius:11px; background:white; padding:10px 13px; color:#29231d; }
     .directory-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:17px; }
     .professional-card { min-width:0; background:#fff; border:1px solid #ebe7e0; border-top:3px solid var(--category-accent,#ebe7e0); border-radius:17px; padding:21px; box-shadow:0 6px 24px rgba(34,27,19,.045); display:flex; flex-direction:column; }
@@ -25,51 +33,134 @@
     .professional-featured { margin-left:auto; border-radius:999px; padding:5px 8px; background:#fff3d6; color:#8a5a00; font-size:.68rem; font-weight:700; white-space:nowrap; }
     .professional-category { display:inline-flex; align-self:flex-start; margin:15px 0 8px; border-radius:999px; padding:5px 10px; background:#f0f3fb; color:#394f7f; font-size:.75rem; font-weight:700; }
     .professional-bio { color:#615c55; font-size:.88rem; line-height:1.55; }
+    .professional-meta { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .professional-meta span { color:#6e675f; background:#f7f5f1; border-radius:7px; padding:5px 8px; font-size:.72rem; }
     .professional-skills { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
     .professional-skills span { border:1px solid #ece8e2; border-radius:7px; padding:4px 8px; color:#686158; font-size:.73rem; }
     .professional-actions { margin-top:auto; padding-top:18px; display:flex; gap:12px; align-items:center; }
     .professional-actions a { color:#3156a4; font-weight:700; font-size:.83rem; text-decoration:none; }
     .directory-state { background:#fff; border:1px solid #e9e5de; border-radius:14px; color:#756e66; padding:22px; }
+    .directory { position:relative; z-index:1; }
+    .directory-head { padding:22px 24px; border:1px solid rgba(255,255,255,.16) !important; border-radius:20px; background:linear-gradient(135deg,rgba(49,62,118,.86),rgba(34,47,94,.76)) !important; box-shadow:0 18px 55px rgba(7,12,34,.22),inset 0 1px 0 rgba(255,255,255,.14); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    .directory-head .section-label { color:#dfe5ff; }
+    .directory-head h1 { color:#fff !important; text-shadow:0 8px 30px rgba(13,18,51,.28); }
+    .directory-head p { color:rgba(255,255,255,.72); }
+    .directory-filters input,.directory-filters select { border:1px solid rgba(255,255,255,.14) !important; border-radius:12px; background:rgba(255,255,255,.08) !important; color:#fff !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+    .directory-filters input::placeholder { color:rgba(255,255,255,.58); }
+    .directory-filters select option { color:#172554; background:#fff; }
+    .professional-card { border:1px solid rgba(255,255,255,.16) !important; border-top:1px solid rgba(255,255,255,.16) !important; border-radius:20px; background:linear-gradient(145deg,rgba(64,79,145,.88),rgba(32,46,94,.82)) !important; box-shadow:0 18px 45px rgba(5,10,35,.22),inset 0 1px 0 rgba(255,255,255,.14); backdrop-filter:blur(20px) saturate(135%); -webkit-backdrop-filter:blur(20px) saturate(135%); color:#fff; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+    .professional-card:hover { transform:translateY(-5px); border-color:rgba(255,255,255,.32) !important; box-shadow:0 24px 55px rgba(5,10,35,.32),inset 0 1px 0 rgba(255,255,255,.28); }
+    .professional-avatar { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.82) !important; color:#3157a9 !important; box-shadow:0 8px 22px rgba(7,12,34,.16); }
+    .professional-card h2 { color:#fff !important; }
+    .professional-title { color:rgba(255,255,255,.68) !important; }
+    .professional-featured { background:rgba(255,243,214,.16); border:1px solid rgba(255,231,166,.28); color:#ffe8a3; }
+    .professional-category { background:rgba(197,206,255,.16) !important; color:#fff !important; border:1px solid rgba(255,255,255,.12); }
+    .professional-bio { color:rgba(255,255,255,.72) !important; }
+    .professional-meta span { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.10); color:rgba(255,255,255,.82); }
+    .professional-skills span { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.78); }
+    .professional-actions { border-top:1px solid rgba(255,255,255,.09); }
+    .professional-actions a { color:#e8edff !important; }
+    .professional-card.is-co-founder { border-color:rgba(194,174,255,.44)!important; }
+    .professional-card.is-department-head { border-color:rgba(99,196,255,.44)!important; }
+    .professional-leadership-badge {
+      margin-left:auto;
+      flex:0 0 auto;
+      border:1px solid rgba(255,225,158,.42);
+      border-radius:999px;
+      padding:7px 11px;
+      background:linear-gradient(135deg,rgba(255,224,151,.2),rgba(180,137,53,.13));
+      color:#ffe7ae;
+      font-size:.7rem;
+      font-weight:900;
+      letter-spacing:.04em;
+      white-space:nowrap;
+    }
+    .professional-card.is-co-founder .professional-leadership-badge {
+      border-color:rgba(194,174,255,.4);
+      background:rgba(166,142,255,.15);
+      color:#e3d9ff;
+    }
+    .professional-card.is-department-head .professional-leadership-badge {
+      border-color:rgba(99,196,255,.4);
+      background:rgba(89,190,255,.15);
+      color:#c6eaff;
+    }
+    .directory-state { background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.14) !important; color:rgba(255,255,255,.78) !important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    body.professionals-page,
+    body.professionals-page main.directory,
+    body.professionals-page .directory-grid {
+      background-color:transparent !important;
+    }
+    body.professionals-page .directory-head {
+      background:linear-gradient(135deg,rgba(31,45,96,.94),rgba(20,31,72,.88)) !important;
+      border-color:rgba(185,198,255,.22) !important;
+    }
+    body.professionals-page .professional-card {
+      background:linear-gradient(145deg,rgba(45,61,125,.96),rgba(27,40,88,.92)) !important;
+      border-color:rgba(205,213,255,.20) !important;
+    }
+    body.professionals-page .professional-card.is-founder {
+      border-color:rgba(238,201,112,.62)!important;
+      background:radial-gradient(circle at 8% 0%,rgba(243,204,111,.17),transparent 36%),radial-gradient(circle at 96% 100%,rgba(177,130,45,.10),transparent 38%),linear-gradient(145deg,#29283d,#182342)!important;
+      box-shadow:0 18px 45px rgba(5,10,35,.28),inset 0 1px 0 rgba(255,232,175,.24),0 0 26px rgba(224,182,79,.14)!important;
+    }
+    body.professionals-page .professional-card.is-co-founder { border-color:rgba(194,174,255,.44)!important; }
+    body.professionals-page .professional-card.is-department-head {
+      border-color:rgba(99,196,255,.44)!important;
+      background:radial-gradient(circle at 92% 8%,rgba(89,190,255,.14),transparent 34%),linear-gradient(145deg,#263d61,#182847)!important;
+    }
+    body.professionals-page .department-nav {
+      background:linear-gradient(135deg,rgba(31,45,96,.92),rgba(20,31,72,.88)) !important;
+      border:1px solid rgba(185,198,255,.18) !important;
+      box-shadow:0 14px 38px rgba(7,12,34,.18),inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    body.professionals-page .department-tab {
+      color:rgba(255,255,255,.72) !important;
+    }
     @media(max-width:850px) { .directory-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media(max-width:560px) { .directory-grid,.directory-filters { grid-template-columns:1fr; } }
+    @media(max-width:560px) { .directory-grid { grid-template-columns:1fr; } .directory-filters { width:100%; } }
+    @media(max-width:768px) { body.professionals-page { padding-top:128px !important; } }
   </style>
-  <link rel="stylesheet" href="../css/neon-theme.css">
 </head>
-<body>
+<body class="public-site professionals-page">
   <main class="directory">
     <header class="directory-head">
-      <span class="section-label">People of JEXLYT</span>
+      <span class="section-label">People of ROTEEK</span>
       <h1>Meet the professionals</h1>
       <p>Explore approved members, their craft, and the work they choose to share.</p>
     </header>
     <div class="directory-filters">
-      <input id="memberSearch" type="search" placeholder="Search names, skills, or titles" aria-label="Search professionals">
-      <select id="categoryFilter" aria-label="Filter by professional category"><option value="">All categories</option></select>
+      <nav id="departmentFilter" class="department-nav" aria-label="Filter by department">
+        <button type="button" class="department-tab active" data-department="">All</button>
+        <button type="button" class="department-tab" data-department="Technology">Technology</button>
+        <button type="button" class="department-tab" data-department="Video Editing &amp; Design">Video &amp; Design</button>
+        <button type="button" class="department-tab" data-department="Digital Marketing">Marketing</button>
+        <button type="button" class="department-tab" data-department="Operations">Operations</button>
+        <button type="button" class="department-tab" data-department="Website Maintenance">Maintenance</button>
+      </nav>
     </div>
     <div id="directoryState" class="directory-state" role="status">Loading professionals…</div>
-    <section id="directoryGrid" class="directory-grid" aria-label="JEXLYT professionals"></section>
+    <section id="directoryGrid" class="directory-grid" aria-label="ROTEEK professionals"></section>
   </main>
   <script type="module">
     import { db } from '../js/firebase-config.js';
-    import { injectNavbar } from '../js/navbar.js';
+    import { normalizeBrandText } from '../js/brand-text.mjs';
+    import { getTeamRole, getTeamRoleLabel, sortTeamProfiles } from '../js/team-order.mjs';
+    import { injectNavbar } from '../js/navbar-v5.js?v=brand-transition-20261219-1';
     import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
     injectNavbar('team');
     let members = [];
     const grid = document.getElementById('directoryGrid');
     const state = document.getElementById('directoryState');
-    const search = document.getElementById('memberSearch');
-    const category = document.getElementById('categoryFilter');
+    const department = document.getElementById('departmentFilter');
+    let activeDepartment = '';
 
     function render() {
-      const term = search.value.trim().toLowerCase();
       const filtered = members.filter(member => {
-        const searchable = [
-          member.name, member.professionalTitle, member.primaryCategory,
-          ...(member.showSkills ? member.skills || [] : [])
-        ].join(' ').toLowerCase();
-        return searchable.includes(term)
-          && (!category.value || member.primaryCategory === category.value);
+        const isLeadership = getTeamRole(member) !== 'staff';
+        return isLeadership || !activeDepartment
+          || (member.showDepartment !== false && member.department === activeDepartment);
       });
       grid.replaceChildren();
       if (!filtered.length) {
@@ -79,8 +170,12 @@
       }
       state.hidden = true;
       filtered.forEach(member => {
+        const teamRole = getTeamRole(member);
+        const isFounder = teamRole === 'founder';
+        const isCoFounder = teamRole === 'co-founder';
+        const isDepartmentHead = teamRole === 'department-head';
         const card = document.createElement('article');
-        card.className = 'professional-card';
+        card.className = `professional-card${isFounder ? ' is-founder' : isCoFounder ? ' is-co-founder' : isDepartmentHead ? ' is-department-head' : ''}`;
         const categoryPrimary = member.categoryTheme?.primary;
         if (/^#[0-9a-f]{6}$/i.test(categoryPrimary || '')) {
           card.style.setProperty('--category-accent', categoryPrimary);
@@ -101,29 +196,42 @@
         }
         const identity = document.createElement('div');
         const name = document.createElement('h2');
-        name.textContent = member.name || 'JEXLYT professional';
+        name.textContent = normalizeBrandText(member.name) || 'ROTEEK professional';
         const title = document.createElement('p');
         title.className = 'professional-title';
-        title.textContent = member.professionalTitle || member.primaryCategory || 'Professional';
+        title.textContent = normalizeBrandText(member.professionalTitle || member.primaryCategory) || 'Professional';
         identity.append(name, title);
         head.append(avatar, identity);
-        if (member.featured === true) {
+        if (teamRole !== 'staff' || member.featured === true) {
           const featured = document.createElement('span');
-          featured.className = 'professional-featured';
-          featured.textContent = 'Featured';
+          featured.className = teamRole !== 'staff' ? 'professional-leadership-badge' : 'professional-featured';
+          featured.textContent = teamRole !== 'staff' ? getTeamRoleLabel(member) : 'Featured';
           head.append(featured);
         }
         const categoryLabel = document.createElement('span');
         categoryLabel.className = 'professional-category';
-        categoryLabel.textContent = member.categoryName || member.primaryCategory || 'Professional';
+        categoryLabel.textContent = isFounder ? 'SOFTWARE DEVELOPER' : normalizeBrandText(member.categoryName || member.primaryCategory) || 'Professional';
         if (/^#[0-9a-f]{6}$/i.test(categoryPrimary || '')) {
           categoryLabel.style.color = categoryPrimary;
           categoryLabel.style.backgroundColor = `${categoryPrimary}1a`;
         }
         const bio = document.createElement('p');
         bio.className = 'professional-bio';
-        bio.textContent = member.bio || 'JEXLYT community member.';
+        bio.textContent = normalizeBrandText(member.bio) || 'ROTEEK community member.';
         card.append(head, categoryLabel, bio);
+        const meta = document.createElement('div');
+        meta.className = 'professional-meta';
+        if (member.showDepartment && member.department) {
+          const department = document.createElement('span');
+          department.textContent = normalizeBrandText(member.department);
+          meta.append(department);
+        }
+        if (member.showExperience && member.experience) {
+          const experience = document.createElement('span');
+          experience.textContent = `${normalizeBrandText(member.experience)} experience`;
+          meta.append(experience);
+        }
+        if (meta.childElementCount) card.append(meta);
         if (member.showSkills && Array.isArray(member.skills) && member.skills.length) {
           const skills = document.createElement('div');
           skills.className = 'professional-skills';
@@ -149,6 +257,20 @@
           actions.append(portfolio);
         }
         card.append(actions);
+        card.style.cursor = 'pointer';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'link');
+        card.setAttribute('aria-label', `View ${normalizeBrandText(member.name) || 'ROTEEK professional'} profile`);
+        card.addEventListener('click', event => {
+          if (!event.target.closest('a')) window.location.href = profile.href;
+        });
+        card.addEventListener('keydown', event => {
+          if (event.target.closest('a')) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            window.location.href = profile.href;
+          }
+        });
         grid.append(card);
       });
     }
@@ -163,16 +285,21 @@
         ...item.data(),
         categoryName: categories.get(item.data().primaryCategory)?.name || item.data().primaryCategory,
         categoryTheme: categories.get(item.data().primaryCategory)?.theme
-      })).sort((a, b) => Number(b.featured === true) - Number(a.featured === true)
-        || (a.name || '').localeCompare(b.name || ''));
-      categorySnapshot.docs.forEach(item => category.add(new Option(item.data().name, item.id)));
+      }));
+      members = sortTeamProfiles(members);
       render();
     } catch (error) {
       console.error('Public directory could not load:', error);
       state.textContent = 'Could not load professionals right now. Please try again later.';
     }
-    search.addEventListener('input', render);
-    category.addEventListener('change', render);
+    department.querySelectorAll('.department-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        department.querySelectorAll('.department-tab').forEach(item => item.classList.remove('active'));
+        tab.classList.add('active');
+        activeDepartment = tab.dataset.department || '';
+        render();
+      });
+    });
   </script>
 </body>
 </html>

@@ -606,6 +606,7 @@ async function updateFirebaseRecord(db, module, id, body, actor, sendInvitation 
 function requireProfileUrl(value, label) {
     const text = requireText(value || "", label, 1000, { optional: true });
     if (!text) return "";
+    if (text.startsWith("/")) return text;
     let url;
     try {
         url = new URL(text);

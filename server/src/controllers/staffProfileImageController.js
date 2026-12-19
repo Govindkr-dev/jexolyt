@@ -56,7 +56,7 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
             const profileSnapshot = await getFirestore().collection("team").doc(email).get();
             const profile = profileSnapshot.exists ? profileSnapshot.data() : null;
             if (!profile || profile.active === false || profile.uid && profile.uid !== claims.uid) {
-                res.status(403).json({ success: false, message: "Only active JEXOLYT staff can upload a profile picture." });
+                res.status(403).json({ success: false, message: "Only active ROTEEK staff can upload a profile picture." });
                 return null;
             }
             return { uid: claims.uid, email };

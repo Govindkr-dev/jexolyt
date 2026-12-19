@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Professional profile and selected work from a JEXLYT member.">
-  <title>Professional profile — JEXLYT</title>
-  <link rel="icon" type="image/png" href="../assets/jexolyt-icon-red.png">
-  <link rel="stylesheet" href="../css/main.css">
+  <meta name="roteek-api-url" content="https://jexolyt.onrender.com">
+  <meta name="description" content="Professional profile and selected work from a ROTEEK member.">
+  <title>Professional profile — ROTEEK</title>
+  <link rel="icon" type="image/png" href="../assets/roteek-mark-color.png?v=brand-transition-20261219-1">
+  <link rel="stylesheet" href="../css/main.css?v=navbar-20261213-8">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <style>
-    body { padding-top:112px; }
+    body.profile-detail-page { padding-top:112px; min-height:100vh; background:radial-gradient(circle at 78% 12%,rgba(114,92,255,.28),transparent 28%),linear-gradient(135deg,#111a3a 0%,#172653 58%,#10172f 100%) !important; color:#fff; }
     .profile-page { width:min(980px,calc(100% - 36px)); margin:32px auto 80px; }
     .profile-hero,.profile-section { background:#fff; border:1px solid #e9e5de; border-radius:18px; padding:26px; margin-bottom:18px; }
     .profile-identity { display:flex; align-items:center; gap:18px; }
@@ -17,6 +20,11 @@
     .profile-hero h1 { font-size:clamp(1.7rem,4vw,2.4rem); color:#1b1712; }
     .profile-title { color:#706960; margin-top:4px; }
     .profile-category { display:inline-block; margin-top:10px; color:#3156a4; font-weight:700; }
+    .profile-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    .profile-summary-item { background:#faf9f6; border:1px solid #ede9e2; border-radius:12px; padding:12px; min-width:0; }
+    .profile-summary-item span { display:block; color:#8a8277; font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+    .profile-summary-item strong { display:block; color:#29251f; font-size:.88rem; overflow-wrap:anywhere; }
+    .profile-summary-item a { color:#3156a4; text-decoration:none; }
     .profile-bio { color:#5f5a53; white-space:pre-wrap; margin-top:20px; }
     .profile-links,.profile-skills { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
     .profile-links a,.profile-skills span { color:#3156a4; border:1px solid #e7eaf0; border-radius:9px; padding:7px 10px; text-decoration:none; font-size:.85rem; }
@@ -29,25 +37,126 @@
     .profile-project-featured { display:inline-block; margin-bottom:8px; border-radius:999px; padding:4px 8px; background:#fff3d6; color:#8a5a00; font-size:.7rem; font-weight:700; }
     .profile-project p { color:#716a62; margin:6px 0 10px; font-size:.88rem; }
     .profile-state { background:#fff; border:1px solid #e9e5de; padding:22px; border-radius:14px; color:#756e66; }
-    @media(max-width:620px) { .profile-identity { align-items:flex-start; } .profile-projects { grid-template-columns:1fr; } .profile-hero,.profile-section { padding:19px; } }
+    .profile-back { display:inline-flex; align-items:center; margin:-4px 0 16px; color:#dfe5ff; text-decoration:none; font-size:.78rem; font-weight:800; }
+    .profile-back:hover { color:#fff; }
+    .profile-hero,.profile-section { border:1px solid rgba(255,255,255,.16) !important; background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(205,211,255,.08)) !important; box-shadow:0 18px 55px rgba(5,10,35,.24),inset 0 1px 0 rgba(255,255,255,.22); backdrop-filter:blur(22px) saturate(135%); -webkit-backdrop-filter:blur(22px) saturate(135%); }
+    .profile-avatar { border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.82) !important; color:#3157a9 !important; box-shadow:0 10px 24px rgba(7,12,34,.18); }
+    .profile-hero h1,.profile-section h2,.profile-project h3 { color:#fff !important; }
+    .profile-title,.profile-bio,.profile-details,.profile-project p { color:rgba(255,255,255,.72) !important; }
+    .profile-category { color:#dfe5ff !important; }
+    .profile-summary-item { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+    .profile-summary-item span { color:rgba(255,255,255,.56); }
+    .profile-summary-item strong,.profile-summary-item a { color:#fff !important; }
+    .profile-links a,.profile-skills span { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#edf1ff !important; }
+    .profile-project { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); }
+    .profile-project { overflow:hidden; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+    .profile-project:hover { transform:translateY(-4px); border-color:rgba(205,213,255,.28); background:rgba(255,255,255,.10); }
+    .profile-project-featured { background:rgba(255,243,214,.16); border:1px solid rgba(255,231,166,.28); color:#ffe8a3; }
+    .profile-state { background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.14) !important; color:rgba(255,255,255,.78) !important; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+    body.profile-detail-page .profile-hero,
+    body.profile-detail-page .profile-section {
+      background:linear-gradient(145deg,rgba(45,61,125,.96),rgba(27,40,88,.92)) !important;
+      border:1px solid rgba(205,213,255,.20) !important;
+      box-shadow:0 22px 55px rgba(5,10,35,.28),inset 0 1px 0 rgba(255,255,255,.12);
+    }
+    body.profile-detail-page .profile-avatar {
+      width:96px;
+      height:96px;
+      border-radius:28px;
+      background:rgba(255,255,255,.88) !important;
+      color:#3157a9 !important;
+    }
+    body.profile-detail-page .profile-hero h1,
+    body.profile-detail-page .profile-section h2,
+    body.profile-detail-page .profile-project h3 {
+      color:#fff !important;
+    }
+    body.profile-detail-page .profile-title,
+    body.profile-detail-page .profile-bio,
+    body.profile-detail-page .profile-details,
+    body.profile-detail-page .profile-project p {
+      color:rgba(255,255,255,.74) !important;
+    }
+    body.profile-detail-page .profile-summary-item {
+      background:rgba(255,255,255,.085) !important;
+      border:1px solid rgba(255,255,255,.12) !important;
+    }
+    body.profile-detail-page .profile-summary-item span {
+      color:rgba(255,255,255,.58) !important;
+    }
+    body.profile-detail-page .profile-summary-item strong,
+    body.profile-detail-page .profile-summary-item a {
+      color:#fff !important;
+    }
+    .profile-leadership-badge {
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      margin-bottom:10px;
+      border:1px solid rgba(255,225,158,.42);
+      border-radius:999px;
+      background:linear-gradient(135deg,rgba(255,224,151,.2),rgba(180,137,53,.13));
+      color:#ffe7ae;
+      padding:8px 13px;
+      font-size:.72rem;
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    body.profile-detail-page .profile-hero,
+    body.profile-detail-page .profile-hero.is-founder,
+    body.profile-detail-page .profile-hero.is-co-founder {
+      position:relative;
+      overflow:hidden;
+      border-color:rgba(255,221,145,.48)!important;
+      background:radial-gradient(circle at 8% 0,rgba(243,204,111,.17),transparent 36%),radial-gradient(circle at 96% 100%,rgba(177,130,45,.10),transparent 38%),linear-gradient(145deg,#29283d,#182342)!important;
+      box-shadow:0 28px 75px rgba(5,10,35,.38),inset 0 1px 0 rgba(255,238,190,.22),0 0 36px rgba(225,183,93,.12);
+    }
+    body.profile-detail-page .profile-hero .profile-avatar,
+    body.profile-detail-page .profile-hero.is-founder .profile-avatar,
+    body.profile-detail-page .profile-hero.is-co-founder .profile-avatar {
+      width:132px;
+      height:132px;
+      border:2px solid rgba(255,225,158,.72);
+      border-radius:36px;
+      box-shadow:0 0 0 6px rgba(255,218,139,.10),0 18px 42px rgba(5,10,35,.35);
+    }
+    body.profile-detail-page .profile-hero .profile-title,
+    body.profile-detail-page .profile-hero.is-founder .profile-title { color:#ffe8b5!important; font-weight:800; }
+    body.profile-detail-page .profile-hero .profile-leadership-badge { border-color:rgba(255,225,158,.42); background:linear-gradient(135deg,rgba(255,224,151,.2),rgba(180,137,53,.13)); color:#ffe7ae; }
+    @media(max-width:620px) {
+      body.profile-detail-page .profile-hero .profile-avatar,
+      body.profile-detail-page .profile-hero.is-founder .profile-avatar,
+      body.profile-detail-page .profile-hero.is-co-founder .profile-avatar { width:92px; height:92px; border-radius:27px; }
+    }
+    @media(max-width:620px) { .profile-identity { align-items:flex-start; } .profile-summary { grid-template-columns:1fr; } .profile-projects { grid-template-columns:1fr; } .profile-hero,.profile-section { padding:19px; } }
+    @media(max-width:768px) { body.profile-detail-page { padding-top:128px !important; } }
   </style>
-  <link rel="stylesheet" href="../css/neon-theme.css">
+  <link rel="stylesheet" href="../css/neon-theme.css?v=brand-transition-20261219-2">
 </head>
-<body>
+<body class="public-site profile-detail-page">
   <main class="profile-page">
     <div id="profileState" class="profile-state">Loading professional profile…</div>
     <div id="profileContent" hidden></div>
   </main>
   <script type="module">
-    import { db } from '../js/firebase-config.js';
+    import { OWNER_EMAILS, auth, db } from '../js/firebase-config.js';
+    import { normalizeBrandText } from '../js/brand-text.mjs';
     import { parseExternalLink } from '../js/external-links.mjs';
-    import { injectNavbar } from '../js/navbar.js';
+    import { injectNavbar } from '../js/navbar-v5.js?v=brand-transition-20261219-1';
+    import { sortTeamProfiles } from '../js/team-order.mjs';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
     import { collection, doc, getDoc, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
     injectNavbar('team');
     const state = document.getElementById('profileState');
     const content = document.getElementById('profileContent');
-    const uid = new URLSearchParams(location.search).get('uid');
+    const profileParams = new URLSearchParams(location.search);
+    const uid = profileParams.get('uid');
+    const teamIndex = /^\d+$/.test(profileParams.get('teamIndex') || '')
+      ? Number(profileParams.get('teamIndex'))
+      : -1;
+    let loadedProfile = null;
     const safeUrl = value => {
       return parseExternalLink(value)?.url || null;
     };
@@ -63,20 +172,133 @@
       return link;
     }
 
+    function normalizeEmail(value) {
+      return typeof value === 'string' && value.includes('@') ? value.trim().toLowerCase() : '';
+    }
+
+    function normalizeIdentity(value) {
+      return typeof value === 'string' ? value.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+    }
+
+    async function findAdminAccountEmail(profile) {
+      const [teamSnapshot, memberSnapshot, applicationSnapshot] = await Promise.all([
+        getDocs(collection(db, 'team')),
+        getDocs(collection(db, 'members')),
+        getDocs(query(collection(db, 'applications'), where('status', '==', 'accepted')))
+      ]);
+      const emailByUid = new Map();
+      const accounts = [];
+      const addAccount = (record, fallbackEmail, recordUid) => {
+        const email = normalizeEmail(record.email) || normalizeEmail(fallbackEmail);
+        if (!email) return;
+        if (typeof recordUid === 'string' && recordUid && !emailByUid.has(recordUid)) {
+          emailByUid.set(recordUid, email);
+        }
+        accounts.push({
+          email,
+          name: normalizeIdentity(record.name),
+          title: normalizeIdentity(record.professionalTitle || record.designation || record.role)
+        });
+      };
+
+      teamSnapshot.docs.forEach(document => {
+        const record = document.data() || {};
+        addAccount(record, document.id, record.uid);
+      });
+      memberSnapshot.docs.forEach(document => {
+        addAccount(document.data() || {}, '', document.id);
+      });
+      applicationSnapshot.docs.forEach(document => {
+        addAccount(document.data() || {}, '', document.id);
+      });
+
+      const profileUid = typeof profile.uid === 'string' && profile.uid ? profile.uid : uid;
+      if (profileUid && emailByUid.has(profileUid)) return emailByUid.get(profileUid);
+      const name = normalizeIdentity(profile.name);
+      const title = normalizeIdentity(profile.professionalTitle);
+      const matchingEmails = [...new Set(accounts
+        .filter(account => account.name === name && (!title || account.title === title))
+        .map(account => account.email))];
+      return matchingEmails.length === 1 ? matchingEmails[0] : '';
+    }
+
+    function appendAdminAccountEmail(email) {
+      if (!email) return;
+      const hero = content.querySelector('.profile-hero');
+      if (!hero || hero.querySelector('[data-admin-account-email]')) return;
+      let summary = hero.querySelector('.profile-summary');
+      if (!summary) {
+        summary = document.createElement('div');
+        summary.className = 'profile-summary';
+        hero.append(summary);
+      }
+      const item = document.createElement('div');
+      item.className = 'profile-summary-item';
+      item.dataset.adminAccountEmail = 'true';
+      const label = document.createElement('span');
+      label.textContent = 'Email';
+      const value = document.createElement('strong');
+      const link = document.createElement('a');
+      link.href = `mailto:${email}`;
+      link.textContent = email;
+      value.append(link);
+      item.append(label, value);
+      summary.append(item);
+    }
+
     try {
-      if (!uid) throw new Error('Profile not found.');
-      const snapshot = await getDoc(doc(db, 'publicProfiles', uid));
-      if (!snapshot.exists() || snapshot.data().publishState !== 'public') throw new Error('This profile is not publicly available.');
-      const profile = snapshot.data();
+      let profile;
+      if (uid) {
+        const snapshot = await getDoc(doc(db, 'publicProfiles', uid));
+        if (!snapshot.exists() || snapshot.data().publishState !== 'public') {
+          throw new Error('This profile is not publicly available.');
+        }
+        profile = snapshot.data();
+      } else if (teamIndex >= 0) {
+        const apiBase = document.querySelector('meta[name="roteek-api-url"]')?.content.trim().replace(/\/+$/, '') || '';
+        if (!apiBase) throw new Error('The team profile service is not configured.');
+        const response = await fetch(`${apiBase}/api/public/team`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Team profile request failed (${response.status}).`);
+        const result = await response.json();
+        if (!Array.isArray(result.team)) throw new Error('The team profile response was invalid.');
+        const member = sortTeamProfiles(result.team)[teamIndex];
+        if (!member) throw new Error('This team profile is not available.');
+        profile = {
+          ...member,
+          showPersonalEmail: false,
+          showDepartment: Boolean(member.department),
+          showExperience: Boolean(member.experience),
+          showSkills: Array.isArray(member.skills) && member.skills.length > 0,
+          showSocialLinks: Array.isArray(member.socialLinks) && member.socialLinks.length > 0,
+          showProjects: false,
+          showEducation: false,
+          showCertifications: false,
+          education: [],
+          certifications: []
+        };
+      } else {
+        throw new Error('Profile not found.');
+      }
+      loadedProfile = profile;
+      const profileUid = profile.uid || uid;
       const [categorySnapshot, projectsSnapshot] = await Promise.all([
         getDoc(doc(db, 'categories', profile.primaryCategory)),
-        profile.showProjects
-          ? getDocs(query(collection(db, 'members', uid, 'projects'), where('publishState', '==', 'public')))
+        profile.showProjects && profileUid
+          ? getDocs(query(collection(db, 'members', profileUid, 'projects'), where('publishState', '==', 'public')))
           : Promise.resolve({ docs: [] })
       ]);
       const categoryName = categorySnapshot.exists() ? categorySnapshot.data().name : profile.primaryCategory;
+      const isFounder = profile.isFounder === true || profile.leadershipRole === 'founder';
+      const isCoFounder = profile.leadershipRole === 'co_founder';
       const hero = document.createElement('section');
       hero.className = 'profile-hero';
+      if (isFounder) hero.classList.add('is-founder');
+      else if (isCoFounder) hero.classList.add('is-co-founder');
+      const back = document.createElement('a');
+      back.className = 'profile-back';
+      back.href = './team-introduction.html';
+      back.textContent = '← Back to all team';
+      hero.append(back);
       const identity = document.createElement('div');
       identity.className = 'profile-identity';
       const avatar = document.createElement('div');
@@ -86,26 +308,66 @@
         image.src = profile.profileImageUrl;
         image.alt = '';
         image.loading = 'lazy';
+        image.addEventListener('error', () => {
+          image.remove();
+          avatar.textContent = (profile.name || '?').slice(0, 1).toUpperCase();
+        }, { once: true });
         avatar.append(image);
       } else {
         avatar.textContent = (profile.name || '?').slice(0, 1).toUpperCase();
       }
       const details = document.createElement('div');
+      {
+        const leadershipBadge = document.createElement('span');
+        leadershipBadge.className = 'profile-leadership-badge';
+        leadershipBadge.textContent = isFounder ? 'Founder · Super Admin' : isCoFounder ? 'Co-Founder' : 'ROTEEK Team';
+        details.append(leadershipBadge);
+      }
       const name = document.createElement('h1');
-      name.textContent = profile.name || 'JEXLYT professional';
+      name.textContent = normalizeBrandText(profile.name) || 'ROTEEK professional';
       const title = document.createElement('p');
       title.className = 'profile-title';
-      title.textContent = profile.professionalTitle || categoryName;
+      title.textContent = isFounder
+        ? 'Founder of ROTEEK'
+        : isCoFounder
+          ? `Co-Founder${profile.professionalTitle ? ` · ${profile.professionalTitle}` : ''}`
+          : profile.professionalTitle || categoryName;
       const category = document.createElement('span');
       category.className = 'profile-category';
-      category.textContent = categoryName || 'JEXLYT professional';
+      category.textContent = isFounder ? 'SOFTWARE DEVELOPER' : normalizeBrandText(categoryName) || 'ROTEEK professional';
       details.append(name, title, category);
       identity.append(avatar, details);
       hero.append(identity);
+      const summaryItems = [
+        ['Department', profile.showDepartment && profile.department ? profile.department : normalizeBrandText(categoryName) || 'ROTEEK'],
+        ['Experience', profile.showExperience && profile.experience ? profile.experience : 'Not added'],
+        ['Email', profile.showPersonalEmail && profile.personalEmail ? profile.personalEmail : 'Not public'],
+        ['Phone', profile.showPhone && profile.phone ? profile.phone : 'Not public']
+      ];
+      const summary = document.createElement('div');
+      summary.className = 'profile-summary';
+      summaryItems.forEach(([label, value]) => {
+        const item = document.createElement('div');
+        item.className = 'profile-summary-item';
+        const itemLabel = document.createElement('span');
+        itemLabel.textContent = label;
+        const itemValue = document.createElement('strong');
+        if ((label === 'Email' && value !== 'Not public') || (label === 'Phone' && value !== 'Not public')) {
+          const contactLink = document.createElement('a');
+          contactLink.href = label === 'Email' ? `mailto:${value}` : `tel:${value.replace(/[^\d+]/g, '')}`;
+          contactLink.textContent = value;
+          itemValue.append(contactLink);
+        } else {
+          itemValue.textContent = value;
+        }
+        item.append(itemLabel, itemValue);
+        summary.append(item);
+      });
+      hero.append(summary);
       if (profile.bio) {
         const bio = document.createElement('p');
         bio.className = 'profile-bio';
-        bio.textContent = profile.bio;
+        bio.textContent = normalizeBrandText(profile.bio);
         hero.append(bio);
       }
       if (profile.showSkills && profile.skills?.length) {
@@ -204,9 +466,20 @@
         section.append(heading, list);
         content.append(section);
       }
-      document.title = `${profile.name || 'Professional'} — JEXLYT`;
+      document.title = `${normalizeBrandText(profile.name) || 'Professional'} — ROTEEK`;
       state.hidden = true;
       content.hidden = false;
+      onAuthStateChanged(auth, user => {
+        const isOwner = user && OWNER_EMAILS.some(email => email.toLowerCase() === (user.email || '').toLowerCase());
+        if (!isOwner) {
+          content.querySelector('[data-admin-account-email]')?.remove();
+          return;
+        }
+        if (!loadedProfile) return;
+        findAdminAccountEmail(loadedProfile).then(appendAdminAccountEmail).catch(error => {
+          console.error('Could not load admin-only profile email:', error);
+        });
+      });
     } catch (error) {
       console.error('Could not load public profile:', error);
       state.textContent = error.message || 'This profile is not available.';

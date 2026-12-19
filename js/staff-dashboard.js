@@ -1,9 +1,10 @@
-import { auth, db, OWNER_EMAILS } from './firebase-config.js';
+import { auth, db, OWNER_EMAILS, storage } from './firebase-config.js';
 import { BUSINESS_WHATSAPP_NUMBER, buildWhatsAppUrl } from './service-catalog.js';
-import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { EmailAuthProvider, linkWithCredential, onAuthStateChanged, signOut, updatePassword } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import { deleteObject, getDownloadURL, ref as storageRef, uploadBytes } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js';
 import {
   addDoc, collection, doc, getDoc, getDocs, onSnapshot, orderBy, query,
-  serverTimestamp, setDoc, updateDoc, where
+  serverTimestamp, setDoc, updateDoc, where, writeBatch
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const departments = [
@@ -16,7 +17,7 @@ const departments = [
 const navItems = [
   ['overview', 'Dashboard', 'fa-house'],
   ['tasks', 'My tasks', 'fa-list-check'],
-  ['projects', 'My projects', 'fa-folder-open'],
+  ['projects', 'Project Workspace', 'fa-folder-open'],
   ['inquiries', 'Department inquiries', 'fa-inbox'],
   ['department', 'My department', 'fa-people-group'],
   ['attendance', 'Attendance', 'fa-calendar-check'],
@@ -31,12 +32,13 @@ const navItems = [
   ['settings', 'Settings', 'fa-gear']
 ];
 const titles = Object.fromEntries(navItems.map(([id, title]) => [id, title]));
+const requestedView = new URLSearchParams(window.location.search).get('view');
 const state = {
   user: null,
   staff: null,
   role: 'employee',
   isOwner: false,
-  view: 'overview',
+  view: ['profile', 'projects'].includes(requestedView) ? requestedView : 'overview',
   data: {},
   sources: {},
   errors: {},
@@ -44,14 +46,89 @@ const state = {
   inquiriesDepartment: '',
   subscriptions: [],
   selectedTask: null,
-  comments: []
+  comments: [],
+  resourceProjectId: '',
+  profilePhotoPreviewUrl: ''
 };
 
 const byId = id => document.getElementById(id);
 const whatsappDisplayNumber = `+91 ${BUSINESS_WHATSAPP_NUMBER.slice(2, 7)} ${BUSINESS_WHATSAPP_NUMBER.slice(7)}`;
-const apiBase = (window.JEXOLYT_API_BASE_URL || document.querySelector('meta[name="jexolyt-api-url"]')?.content || '')
+const apiBase = (window.ROTEEK_API_BASE_URL || window.ROTEEK_API_BASE_URL || document.querySelector('meta[name="roteek-api-url"]')?.content || '')
   .trim().replace(/\/+$/, '');
 const emailOf = user => (user?.email || '').trim().toLowerCase();
+const MAX_STORED_PROFILE_IMAGE_BYTES = 96 * 1024;
+async function compressProfilePhoto(file) {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error('The selected profile picture could not be opened.');
+  }
+  try {
+    for (const maxDimension of [512, 384, 256]) {
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('This browser cannot process the profile picture.');
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+        if (blob && blob.size <= MAX_STORED_PROFILE_IMAGE_BYTES) return blob;
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error('Could not compress this image below 96 KB. Please choose a simpler picture.');
+}
+async function uploadProfilePhotoToFirestore(file) {
+  if (!apiBase) throw new Error('The ROTEEK API URL is not configured for the Firestore profile-picture fallback.');
+  const compressedFile = await compressProfilePhoto(file);
+  const token = await state.user.getIdToken();
+  const response = await fetch(`${apiBase}/api/staff/profile-images`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': compressedFile.type },
+    body: compressedFile
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success !== true || typeof result.key !== 'string'
+    || typeof result.url !== 'string' || !result.url.startsWith('/api/staff/profile-images/')) {
+    throw new Error(result.message || `Firestore profile-picture upload failed with HTTP ${response.status}.`);
+  }
+  const apiOrigin = new URL(apiBase).origin;
+  const imageUrl = new URL(result.url, apiBase);
+  if (imageUrl.origin !== apiOrigin) throw new Error('The profile-picture service returned an invalid URL.');
+  return { key: result.key, url: imageUrl.href };
+}
+async function deleteProfilePhotoFromFirestore(key) {
+  if (!apiBase) throw new Error('The ROTEEK API URL is not configured for Firestore profile-picture cleanup.');
+  const token = await state.user.getIdToken();
+  const response = await fetch(`${apiBase}/api/staff/profile-images`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.success !== true) {
+    throw new Error(result.message || `Firestore profile-picture cleanup failed with HTTP ${response.status}.`);
+  }
+}
+function getFirestoreProfilePhotoKey(photoUrl) {
+  if (!apiBase || !photoUrl || !state.user?.uid) return '';
+  try {
+    const url = new URL(photoUrl);
+    if (url.origin !== new URL(apiBase).origin || url.search || url.hash) return '';
+    const prefix = `/api/staff/profile-images/${encodeURIComponent(state.user.uid)}/`;
+    if (!url.pathname.startsWith(prefix)) return '';
+    const fileName = decodeURIComponent(url.pathname.slice(prefix.length));
+    if (!/^[\da-f-]{36}\.(jpg|png|webp)$/i.test(fileName)) return '';
+    return `team-profiles/${state.user.uid}/${fileName}`;
+  } catch {
+    return '';
+  }
+}
 const localDate = (date = new Date()) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -76,6 +153,34 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 })[char]);
 const attr = value => escapeHtml(value).replace(/`/g, '&#96;');
 const array = value => Array.isArray(value) ? value : [];
+const founderProfileFields = [
+  'name', 'photoUrl', 'phone', 'emergencyContact', 'instagramId', 'instagramUrl',
+  'instagramFollowers', 'youtubeName', 'youtubeUrl', 'youtubeSubscribers',
+  'linkedinUrl', 'githubUrl', 'address', 'city', 'district', 'state', 'country',
+  'pincode', 'skills', 'tools', 'about', 'experience', 'personalEmail',
+  'portfolioUrl', 'showPersonalEmail', 'showPhone', 'addedAt'
+];
+const pickFounderProfileFields = profile => Object.fromEntries(
+  founderProfileFields
+    .filter(field => Object.prototype.hasOwnProperty.call(profile, field))
+    .map(field => [field, profile[field]])
+);
+const isGlobalAdmin = () => state.isOwner || ['admin', 'super_admin'].includes(state.role);
+const projectStatus = project => ({
+  planning: 'assigned',
+  completed: 'approved',
+  on_hold: 'revision_required'
+}[project.status] || project.status || 'assigned');
+const projectAssignee = project => project.assigneeEmail || array(project.memberEmails)[0] || '';
+const isAssignedToCurrentUser = project => projectAssignee(project) === ownEmail()
+  || array(project.memberEmails).includes(ownEmail());
+const inr = value => new Intl.NumberFormat('en-IN', {
+  style: 'currency', currency: 'INR', maximumFractionDigits: 2
+}).format(Number(value) || 0);
+const safeHttpsUrl = value => /^https:\/\//i.test(String(value || '').trim()) ? String(value).trim() : '';
+const avatarContent = (name, photoUrl) => photoUrl
+  ? `<img src="${attr(photoUrl)}" alt="" loading="lazy">`
+  : escapeHtml((name || 'J').trim().charAt(0).toUpperCase());
 const sortNewest = records => [...records].sort((a, b) => {
   const aTime = asDate(a.createdAt || a.updatedAt || a.date)?.getTime() || 0;
   const bTime = asDate(b.createdAt || b.updatedAt || b.date)?.getTime() || 0;
@@ -95,6 +200,60 @@ function showToast(message, type = 'success') {
   byId('toastRegion').append(toast);
   setTimeout(() => toast.remove(), 4200);
 }
+
+function openPasswordChangeModal() {
+  const modal = byId('passwordChangeModal');
+  if (!modal) return;
+  modal.hidden = false;
+  byId('newStaffPassword')?.focus();
+}
+
+const passwordChangeForm = byId('passwordChangeForm');
+passwordChangeForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = byId('newStaffPassword').value;
+  const confirm = byId('confirmStaffPassword').value;
+  const message = byId('passwordChangeMessage');
+  const button = byId('changePasswordButton');
+  if (password.length < 8) {
+    message.textContent = 'Use at least 8 characters.';
+    return;
+  }
+  if (password !== confirm) {
+    message.textContent = 'Passwords do not match.';
+    return;
+  }
+  button.disabled = true;
+  message.textContent = 'Updating password…';
+  try {
+    const currentUser = auth.currentUser;
+    if (!currentUser) throw new Error('Sign in again before changing your password.');
+    const hasPassword = currentUser.providerData.some(provider => provider.providerId === 'password');
+    if (hasPassword) {
+      await updatePassword(currentUser, password);
+    } else {
+      await linkWithCredential(currentUser, EmailAuthProvider.credential(ownEmail(), password));
+    }
+    if (!state.isOwner) {
+      await updateDoc(doc(db, 'team', ownEmail()), {
+        passwordResetRequired: false,
+        temporaryPasswordChangedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    state.staff.passwordResetRequired = false;
+    byId('passwordChangeModal').hidden = true;
+    byId('passwordChangeForm').reset();
+    showToast('Password changed successfully.');
+  } catch (error) {
+    console.error('Password change failed:', error);
+    message.textContent = error.code === 'auth/requires-recent-login'
+      ? 'Please sign out and sign in again, then change your password.'
+      : error.message || 'Could not change password.';
+  } finally {
+    button.disabled = false;
+  }
+});
 
 function setLoadingError(key, error) {
   console.error(`Could not load staff ${key}:`, error);
@@ -142,6 +301,7 @@ function startWatches() {
   if (globalManager) {
     startWatch('staffTasks', [], 'tasks', 'all');
     startWatch('staffProjects', [], 'projects', 'all');
+    startWatch('projectFinance', [], 'projectFinance', 'all');
     startWatch('leaveRequests', [], 'leaves', 'all');
     startWatch('attendanceCorrections', [], 'corrections', 'all');
     startWatch('teamAnnouncements', [], 'announcements', 'all');
@@ -197,7 +357,8 @@ function configureNavigation() {
       link.type = 'button';
       link.className = 'nav-link';
       link.dataset.view = item[0];
-      link.innerHTML = `<i class="fa-solid ${item[2]}" aria-hidden="true"></i>${escapeHtml(item[1])}`;
+      const label = state.isOwner && item[0] === 'profile' ? 'Founder profile' : item[1];
+      link.innerHTML = `<i class="fa-solid ${item[2]}" aria-hidden="true"></i>${escapeHtml(label)}`;
       wrap.append(link);
     });
     primary.append(wrap);
@@ -217,9 +378,9 @@ function configureNavigation() {
 
 function statusPill(status) {
   const safe = String(status || 'unknown');
-  const color = ['completed', 'approved'].includes(safe) ? 'success'
-    : ['pending', 'new', 'in_progress', 'under_review'].includes(safe) ? 'warning'
-      : ['rejected', 'overdue'].includes(safe) ? 'danger' : '';
+  const color = ['completed', 'approved', 'delivered'].includes(safe) ? 'success'
+    : ['pending', 'new', 'assigned', 'planning', 'in_progress', 'under_review'].includes(safe) ? 'warning'
+      : ['rejected', 'revision_required', 'overdue'].includes(safe) ? 'danger' : '';
   return `<span class="pill ${color}">${escapeHtml(safe.replaceAll('_', ' '))}</span>`;
 }
 
@@ -235,8 +396,11 @@ function errorCards() {
   const entries = Object.entries(state.errors);
   const permissionDenied = entries.some(([, error]) => error.permissionDenied);
   const otherErrors = entries.filter(([, error]) => !error.permissionDenied);
+  const accessMessage = state.isOwner
+    ? 'Your Founder/Super Admin account was denied by Firestore. Deploy the current Firestore rules and verify this email is configured as the primary owner.'
+    : 'Check that you signed in with the same email listed for an active staff account in Admin → Team. If access still fails, ask the Super Admin to verify your role and department assignment.';
   const accessCard = permissionDenied
-    ? '<div class="error-card"><strong>Firebase access is denied.</strong> Check that you signed in with the same email listed for an active staff account in Admin → Team. If access still fails, ask the Super Admin to verify your role and department assignment.</div>'
+    ? `<div class="error-card"><strong>Firebase access is denied.</strong> ${escapeHtml(accessMessage)}</div>`
     : '';
   return accessCard + otherErrors.map(([key, error]) =>
     `<div class="error-card"><strong>${escapeHtml(titles[key] || key)}:</strong> ${escapeHtml(error.message)}</div>`
@@ -278,12 +442,12 @@ function dashboardView() {
   const total = Math.max(tasks.length, 1);
   return `
     <section class="welcome">
-      <div><div class="eyebrow">${escapeHtml(state.staff.department || 'JEXOLYT team')} · ${escapeHtml(roleLabel(state.role))}</div>
+      <div><div class="eyebrow">${escapeHtml(state.staff.department || 'ROTEEK team')} · ${escapeHtml(roleLabel(state.role))}</div>
         <h2>Welcome back, ${escapeHtml((state.staff.name || state.user.displayName || 'team member').split(/\s+/)[0])}</h2>
         <p>Your workspace, assignments and team updates in one place.</p>
         <div class="welcome-meta"><span class="status-dot"></span><span>${todayAttendance?.clockIn && !todayAttendance.clockOut ? 'You are clocked in' : 'Ready when you are'}</span><span>·</span><span>${new Date().toLocaleDateString('en-IN', { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>
       </div>
-      <div class="welcome-profile"><span class="avatar">${escapeHtml((state.staff.name || 'J').trim().charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(state.staff.name || state.user.displayName || 'JEXOLYT staff')}</strong><span>${escapeHtml(state.staff.designation || state.staff.role || roleLabel(state.role))}</span></div></div>
+      <div class="welcome-profile"><span class="avatar">${avatarContent(state.staff.name, state.staff.photoUrl)}</span><div><strong>${escapeHtml(state.staff.name || state.user.displayName || 'ROTEEK staff')}</strong><span>${escapeHtml(state.staff.designation || state.staff.role || roleLabel(state.role))}</span></div></div>
     </section>
     <section class="stats" aria-label="Your work at a glance">
       ${statCard('fa-folder-open', projects.length, 'Total projects', 'Assigned to you')}
@@ -343,8 +507,98 @@ function tasksView() {
 
 function projectsView() {
   const projects = sortNewest(records('projects'));
-  return `${sectionHeading('My projects', 'Project assignments and progress shared with your team.')}
-    ${projects.length ? `<div class="project-grid">${projects.map(project => `<article class="project-card"><div class="cover"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div><div class="card-head"><h3>${escapeHtml(project.title)}</h3>${statusPill(project.status || 'in_progress')}</div><p>${escapeHtml(project.description || 'No project description yet.')}</p><div class="progress-track"><span style="width:${Math.max(0, Math.min(100, Number(project.progress) || 0))}%"></span></div><p>${Math.max(0, Math.min(100, Number(project.progress) || 0))}% complete · Deadline ${dateLabel(project.deadline)}</p><span class="pill">${escapeHtml(project.department || 'JEXOLYT')}</span>${canManageDepartment(project.department) ? `<form data-form="update-project" data-id="${attr(project.id)}" style="margin-top:12px"><div class="form-grid"><div class="field"><label>Progress %</label><input name="progress" type="number" min="0" max="100" value="${Math.max(0, Math.min(100, Number(project.progress) || 0))}" required></div><div class="field"><label>Status</label><select name="status">${['planning', 'in_progress', 'completed', 'on_hold'].map(status => `<option value="${status}" ${project.status === status ? 'selected' : ''}>${status.replaceAll('_', ' ')}</option>`).join('')}</select></div></div><div class="form-actions"><button class="secondary-button" type="submit">Update progress</button></div></form>` : ''}</article>`).join('')}</div>` : `<section class="card">${emptyState('fa-folder-open', 'Projects assigned to you will appear here.')}</section>`}`;
+  const financeByProject = new Map(records('projectFinance').map(item => [item.projectId, item]));
+  const outcomes = [
+    ['Assigned', projects.filter(item => projectStatus(item) === 'assigned').length],
+    ['In progress', projects.filter(item => projectStatus(item) === 'in_progress').length],
+    ['Under review', projects.filter(item => projectStatus(item) === 'under_review').length],
+    ['Revision required', projects.filter(item => projectStatus(item) === 'revision_required').length],
+    ['Approved', projects.filter(item => projectStatus(item) === 'approved').length],
+    ['Delivered', projects.filter(item => projectStatus(item) === 'delivered').length]
+  ];
+  const deliveredRevenue = [...financeByProject.values()]
+    .filter(item => item.revenueRecognizedAt)
+    .reduce((total, item) => total + (Number(item.amount) || 0), 0);
+  const projectCards = projects.map(project => {
+    const status = projectStatus(project);
+    const progress = Math.max(0, Math.min(100, Number(project.progress) || 0));
+    const isAssignee = isAssignedToCurrentUser(project);
+    const finance = financeByProject.get(project.id);
+    const projectResources = sortNewest(records('resources')).filter(item => item.projectId === project.id);
+    const resourceLinks = projectResources.length
+      ? `<div class="project-resource-links"><strong>Project files · Documents &amp; resources</strong>${projectResources.map(item => {
+        const url = safeHttpsUrl(item.url);
+        return url
+          ? `<a href="${attr(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title || item.fileName || 'Open resource')} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`
+          : `<span>${escapeHtml(item.title || 'Resource link unavailable')}</span>`;
+      }).join('')}</div>`
+      : '<p class="project-resource-empty">No project files have been shared yet.</p>';
+    const staffActions = isAssignee && ['assigned', 'in_progress', 'revision_required'].includes(status)
+      ? status === 'assigned'
+        ? `<button class="primary-button" type="button" data-action="project-start" data-id="${attr(project.id)}">Accept project</button>`
+        : `<div class="project-staff-actions">
+            <form data-form="project-progress" data-id="${attr(project.id)}">
+              <div class="field"><label for="project-progress-${attr(project.id)}">Progress</label><input id="project-progress-${attr(project.id)}" name="progress" type="number" min="0" max="99" value="${Math.min(progress, 99)}" required></div>
+              <div class="field"><label for="project-update-${attr(project.id)}">Progress update</label><textarea id="project-update-${attr(project.id)}" name="progressNote" maxlength="2000" required placeholder="What have you completed so far?"></textarea></div>
+              <div class="form-actions"><button class="secondary-button" type="submit">Save progress</button></div>
+            </form>
+            <form data-form="project-submit" data-id="${attr(project.id)}">
+              <div class="field"><label for="project-submission-${attr(project.id)}">Completion notes</label><textarea id="project-submission-${attr(project.id)}" name="submission" maxlength="3000" required placeholder="Summarize the finished work. Share deliverable files in Documents &amp; resources first."></textarea></div>
+              <div class="form-actions"><button class="primary-button" type="submit">Submit work for review</button></div>
+            </form>
+          </div>`
+      : '';
+    const reviewActions = isGlobalAdmin() && status === 'under_review'
+      ? `<div class="project-review">
+          <label for="project-feedback-${attr(project.id)}">Review notes</label>
+          <textarea id="project-feedback-${attr(project.id)}" maxlength="2000" placeholder="Required when requesting revisions"></textarea>
+          <div class="toolbar">
+            <button class="primary-button" type="button" data-action="project-review" data-status="approved" data-id="${attr(project.id)}">Approve work</button>
+            <button class="danger-button" type="button" data-action="project-review" data-status="revision_required" data-id="${attr(project.id)}">Request revisions</button>
+          </div>
+        </div>`
+      : '';
+    const deliverAction = isGlobalAdmin() && status === 'approved' && finance
+      ? `<button class="primary-button" type="button" data-action="project-deliver" data-id="${attr(project.id)}">Delivered to client · recognize revenue</button>`
+      : '';
+    const financeSetup = isGlobalAdmin() && !finance && status !== 'delivered'
+      ? `<form class="project-finance-setup" data-form="project-finance" data-id="${attr(project.id)}"><div class="field"><label for="project-value-${attr(project.id)}">Record client value (INR)</label><input id="project-value-${attr(project.id)}" name="amount" type="number" min="0.01" max="1000000000" step="0.01" required></div><div class="form-actions"><button class="secondary-button" type="submit">Save project value</button></div></form>`
+      : '';
+    const feedback = project.reviewFeedback
+      ? `<div class="project-feedback"><strong>${status === 'revision_required' ? 'Changes requested' : 'Admin review'}</strong><p>${escapeHtml(project.reviewFeedback)}</p></div>`
+      : '';
+    const financeSummary = isGlobalAdmin()
+      ? `<span class="project-value">${finance ? `Project value · ${inr(finance.amount)}` : 'Project value is not available'}</span>`
+      : '';
+    return `<article class="project-card project-work-card">
+      <div class="project-work-top"><span class="eyebrow">${escapeHtml(project.department || 'ROTEEK')}</span>${statusPill(status)}</div>
+      <h3>${escapeHtml(project.title || 'Untitled project')}</h3>
+      ${project.clientName ? `<p class="project-client">Client · ${escapeHtml(project.clientName)}</p>` : ''}
+      <p>${escapeHtml(project.description || 'No project description yet.')}</p>
+      ${project.instructions ? `<div class="project-instructions"><strong>Project brief</strong><p>${escapeHtml(project.instructions)}</p></div>` : ''}
+      <div class="project-assignment"><span>Assigned to</span><strong>${escapeHtml(project.assigneeName || projectAssignee(project) || 'Team member')}</strong><span>Deadline · ${dateLabel(project.deadline)}</span></div>
+      <div class="project-progress-copy"><span>Work progress</span><strong>${progress}%</strong></div>
+      <div class="progress-track"><span style="width:${progress}%"></span></div>
+      ${project.progressNote ? `<p class="project-progress-note">${escapeHtml(project.progressNote)}</p>` : ''}
+      ${project.submission ? `<div class="project-feedback"><strong>Staff completion notes</strong><p>${escapeHtml(project.submission)}</p></div>` : ''}
+      ${feedback}
+      ${resourceLinks}
+      <div class="project-work-meta"><span>Assigned ${dateLabel(project.createdAt)}</span>${financeSummary}</div>
+      ${financeSetup}
+      <div class="project-card-actions">
+        <button class="secondary-button" type="button" data-action="project-open-resources" data-id="${attr(project.id)}">Open Documents &amp; resources</button>
+        ${staffActions}${reviewActions}${deliverAction}
+      </div>
+    </article>`;
+  }).join('');
+  return `${sectionHeading('Project Workspace', isGlobalAdmin()
+    ? 'Assign work, follow real-time progress, review submissions, and record client delivery.'
+    : 'Open your assignments, share project files in Documents & resources, and submit finished work for review.')}
+    <div class="project-outcome-grid">${outcomes.map(([label, count]) => `<article class="project-outcome"><span>${escapeHtml(label)}</span><strong>${count}</strong></article>`).join('')}
+      ${isGlobalAdmin() ? `<article class="project-outcome project-revenue"><span>Revenue from delivered projects</span><strong>${inr(deliveredRevenue)}</strong></article>` : ''}
+    </div>
+    ${isGlobalAdmin() ? `<section class="card project-assignment-card"><div class="card-head"><div><h2>Assign a project</h2><p class="card-sub">Set the department, owner, client value, instructions and deadline. Share files through Documents &amp; resources.</p></div></div>${projectCreateForm()}</section>` : ''}
+    ${projects.length ? `<div class="project-grid project-work-grid">${projectCards}</div>` : `<section class="card">${emptyState('fa-folder-open', isGlobalAdmin() ? 'No projects have been assigned yet.' : 'Projects assigned to you will appear here.')}</section>`}`;
 }
 
 function attendanceView() {
@@ -409,17 +663,26 @@ function performanceView() {
   const currentMonth = localDate().slice(0, 7);
   const monthlyHours = worklogs.filter(log => String(log.date).startsWith(currentMonth)).reduce((sum, log) => sum + (Number(log.hours) || 0), 0);
   const present = records('attendance').filter(item => String(item.date || '').startsWith(currentMonth) && item.clockIn).length;
+  const projects = records('projects');
+  const outcomes = [
+    ['Assigned', projects.filter(item => projectStatus(item) === 'assigned').length],
+    ['In progress', projects.filter(item => projectStatus(item) === 'in_progress').length],
+    ['Under review', projects.filter(item => projectStatus(item) === 'under_review').length],
+    ['Revision required', projects.filter(item => projectStatus(item) === 'revision_required').length],
+    ['Approved', projects.filter(item => projectStatus(item) === 'approved').length],
+    ['Delivered', projects.filter(item => projectStatus(item) === 'delivered').length]
+  ];
   return `${sectionHeading('Performance', 'A transparent view of your recorded work, attendance and delivery.')}
     <div class="stats">${statCard('fa-circle-check', complete.length, 'Tasks approved', 'From assigned tasks')}${statCard('fa-bullseye', percent === null ? '—' : `${percent}%`, 'On-time completion', complete.length ? `${onTime} of ${complete.length} approved` : 'No approved tasks yet')}${statCard('fa-clock', hours.toFixed(1), 'Work-log hours', 'All submitted logs')}${statCard('fa-calendar-check', present, 'Days present', currentMonth)}</div>
     <div class="grid-2"><section class="card"><div class="card-head"><div><h2>Monthly work log</h2><p class="card-sub">Hours you recorded this month</p></div><strong>${monthlyHours.toFixed(1)} h</strong></div>${worklogs.length ? `<div class="record-list">${sortNewest(worklogs).slice(0, 8).map(log => `<div class="record"><div class="record-copy"><strong>${escapeHtml(log.task)}</strong><span>${dateLabel(log.date)} · ${escapeHtml(log.notes || 'No notes')}</span></div><span class="pill">${escapeHtml(log.hours)}h</span></div>`).join('')}</div>` : emptyState('fa-clock', 'Submit work logs from Attendance to see your history.')}</section>
-    <section class="card"><div class="card-head"><div><h2>Task outcomes</h2><p class="card-sub">Statuses reflect manager reviews in Firebase</p></div></div><div class="record-list">${[['Completed', complete.length], ['In progress', tasks.filter(item => item.status === 'in_progress').length], ['Under review', tasks.filter(item => item.status === 'under_review').length], ['Rejected', tasks.filter(item => item.status === 'rejected').length]].map(([label, count]) => `<div class="record"><div class="record-copy"><strong>${label}</strong></div><span class="pill">${count}</span></div>`).join('')}</div></section></div>`;
+    <section class="card"><div class="card-head"><div><h2>Project outcomes</h2><p class="card-sub">Live project status from assignment through client delivery</p></div><button class="link-button" type="button" data-view="projects">Open Project Workspace</button></div><div class="record-list">${outcomes.map(([label, count]) => `<div class="record"><div class="record-copy"><strong>${label}</strong></div><span class="pill">${count}</span></div>`).join('')}</div></section></div>`;
 }
 
 function messagesView() {
   const messages = sortNewest(records('messages'));
-  return `${sectionHeading('Messages', 'Send direct messages to an active JEXOLYT staff email.')}
+  return `${sectionHeading('Messages', 'Send direct messages to an active ROTEEK staff email.')}
     <div class="grid-2"><section class="card"><div class="card-head"><div><h2>Start a conversation</h2><p class="card-sub">Messages are visible only to the sender and recipient.</p></div></div>
-      <form data-form="message"><div class="form-grid"><div class="field wide"><label for="messageTo">Colleague email</label><input id="messageTo" name="to" type="email" required maxlength="254" placeholder="colleague@jexolyt.com"></div><div class="field wide"><label for="messageText">Message</label><textarea id="messageText" name="text" maxlength="2000" required placeholder="Write your message"></textarea></div></div><div class="form-actions"><button class="primary-button" type="submit">Send message</button></div></form>
+      <form data-form="message"><div class="form-grid"><div class="field wide"><label for="messageTo">Colleague email</label><input id="messageTo" name="to" type="email" required maxlength="254" placeholder="colleague@roteek.com"></div><div class="field wide"><label for="messageText">Message</label><textarea id="messageText" name="text" maxlength="2000" required placeholder="Write your message"></textarea></div></div><div class="form-actions"><button class="primary-button" type="submit">Send message</button></div></form>
     </section><section class="card"><div class="card-head"><div><h2>Recent messages</h2><p class="card-sub">Direct staff communication</p></div></div>
       ${messages.length ? `<div class="record-list">${messages.map(item => `<div class="record"><div class="record-copy"><strong>${escapeHtml(item.senderEmail === ownEmail() ? `To ${item.recipientEmail}` : item.senderName || item.senderEmail)}</strong><span>${escapeHtml(item.text)}</span></div><span class="pill">${dateLabel(item.createdAt)}</span></div>`).join('')}</div>` : emptyState('fa-comments', 'Your direct conversations will appear here.')}</section></div>`;
 }
@@ -439,19 +702,38 @@ function notificationsView() {
     return !preference || preferences[preference === 'task' ? 'tasks' : preference === 'project' ? 'projects' : preference === 'message' ? 'messages' : preference] !== false;
   });
   return `${sectionHeading('Notifications', 'Task, project, leave and company updates sent to your staff account.')}
-    ${items.length ? `<div class="record-list">${items.map(item => `<article class="record"><div class="record-copy"><strong>${escapeHtml(item.title || 'JEXOLYT update')}</strong><span>${escapeHtml(item.message || '')} · ${dateLabel(item.createdAt)}</span></div>${item.read ? '<span class="pill">Read</span>' : `<button class="secondary-button" data-action="notification-read" data-id="${attr(item.id)}">Mark read</button>`}</article>`).join('')}</div>` : `<section class="card">${emptyState('fa-bell', 'You are all caught up. New notifications will appear here.')}</section>`}`;
+    ${items.length ? `<div class="record-list">${items.map(item => `<article class="record"><div class="record-copy"><strong>${escapeHtml(item.title || 'ROTEEK update')}</strong><span>${escapeHtml(item.message || '')} · ${dateLabel(item.createdAt)}</span></div>${item.read ? '<span class="pill">Read</span>' : `<button class="secondary-button" data-action="notification-read" data-id="${attr(item.id)}">Mark read</button>`}</article>`).join('')}</div>` : `<section class="card">${emptyState('fa-bell', 'You are all caught up. New notifications will appear here.')}</section>`}`;
 }
 
 function documentsView() {
   const items = sortNewest(records('resources'));
-  return `${sectionHeading('Documents & resources', 'Company and department links shared by your administrators.')}
-    ${items.length ? `<div class="project-grid">${items.map(item => `<article class="project-card"><div class="cover"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></div><span class="eyebrow">${escapeHtml(item.category || 'Resource')}</span><h3 style="margin-top:7px">${escapeHtml(item.title)}</h3><p>${escapeHtml(item.department === 'all' ? 'Company-wide' : item.department)}</p><a class="secondary-button" href="${attr(item.url)}" target="_blank" rel="noopener noreferrer">Open resource <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></article>`).join('')}</div>` : `<section class="card">${emptyState('fa-folder-open', 'Shared company and department resources will appear here.')}</section>`}`;
+  const filteredItems = state.resourceProjectId
+    ? items.filter(item => item.projectId === state.resourceProjectId)
+    : items;
+  const selectedProject = records('projects').find(item => item.id === state.resourceProjectId);
+  const resourceCards = filteredItems.map(item => {
+    const url = safeHttpsUrl(item.url);
+    return `<article class="project-card resource-card">
+      <div class="cover"><i class="fa-solid ${item.resourceType === 'file' ? 'fa-file-zipper' : 'fa-file-lines'}" aria-hidden="true"></i></div>
+      <span class="eyebrow">${escapeHtml(item.category || 'Resource')}</span>
+      <h3>${escapeHtml(item.title || item.fileName || 'Shared resource')}</h3>
+      <p>${escapeHtml(item.projectTitle ? `Project · ${item.projectTitle}` : item.department === 'all' ? 'Company-wide' : item.department)}</p>
+      ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
+      ${item.fileName ? `<span class="resource-file-name">${escapeHtml(item.fileName)}${item.fileSize ? ` · ${(Number(item.fileSize) / (1024 * 1024)).toFixed(1)} MB` : ''}</span>` : ''}
+      <div class="resource-card-footer"><span>Shared by ${escapeHtml(item.createdByName || item.createdByEmail || 'ROTEEK team')} · ${dateLabel(item.createdAt)}</span>
+      ${url ? `<a class="secondary-button" href="${attr(url)}" target="_blank" rel="noopener noreferrer">Open resource <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>` : '<span class="notice">Resource link unavailable.</span>'}</div>
+    </article>`;
+  }).join('');
+  return `${sectionHeading('Documents & resources', 'Send project briefs, ZIP archives, deliverables and department resources from one place.')}
+    ${selectedProject ? `<div class="project-resource-filter"><span>Showing files for <strong>${escapeHtml(selectedProject.title)}</strong></span><button class="secondary-button" type="button" data-action="clear-resource-project">Show all resources</button></div>` : ''}
+    <section class="card resource-share-card"><div class="card-head"><div><h2>Share a file or link</h2><p class="card-sub">ZIP, PDF, Office documents, images and secure HTTPS links are supported. Project files appear on the project card too.</p></div></div>${resourceShareForm()}</section>
+    ${filteredItems.length ? `<div class="project-grid resource-grid">${resourceCards}</div>` : `<section class="card">${emptyState('fa-folder-open', selectedProject ? 'No files have been shared for this project yet.' : 'Shared company, department and project resources will appear here.')}</section>`}`;
 }
 
 function supportView() {
   const tickets = sortNewest(records('tickets'));
   return `${sectionHeading('Help & support', 'Raise a support ticket and follow up on your requests.')}
-    <div class="grid-2"><section class="card"><div class="card-head"><div><h2>Raise a ticket</h2><p class="card-sub">Your request is visible to you and JEXOLYT administrators.</p></div></div>
+    <div class="grid-2"><section class="card"><div class="card-head"><div><h2>Raise a ticket</h2><p class="card-sub">Your request is visible to you and ROTEEK administrators.</p></div></div>
       <form data-form="ticket"><div class="form-grid"><div class="field"><label for="ticketCategory">Category</label><select id="ticketCategory" name="category"><option>Technical support</option><option>HR support</option><option>Report a problem</option><option>Other</option></select></div><div class="field"><label for="ticketPriority">Priority</label><select id="ticketPriority" name="priority"><option>Normal</option><option>High</option><option>Urgent</option></select></div><div class="field wide"><label for="ticketTitle">Subject</label><input id="ticketTitle" name="title" maxlength="120" required></div><div class="field wide"><label for="ticketMessage">Details</label><textarea id="ticketMessage" name="message" maxlength="3000" required></textarea></div></div><div class="form-actions"><button class="primary-button" type="submit">Create support ticket</button></div></form>
     </section><section class="card"><div class="card-head"><div><h2>Support history</h2><p class="card-sub">Your past requests and their status</p></div></div>${tickets.length ? `<div class="record-list">${tickets.map(item => `<div class="record"><div class="record-copy"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.category)} · ${dateLabel(item.createdAt)}</span></div>${statusPill(item.status)}</div>`).join('')}</div>` : emptyState('fa-life-ring', 'Your support requests will appear here.')}</section></div>`;
 }
@@ -478,7 +760,7 @@ function inquiriesView() {
       const email = data.email ? `<a href="mailto:${attr(data.email)}">${escapeHtml(data.email)}</a>` : '';
       const replies = array(data.replies);
       const replyHistory = replies.length
-        ? `<div class="inquiry-replies">${replies.map(reply => `<article class="inquiry-reply"><strong>${escapeHtml(reply.senderName || 'JEXOLYT staff')} · ${escapeHtml(roleLabel(reply.senderRole))}</strong><time>${dateLabel(reply.sentAt)}</time><p>${escapeHtml(reply.message)}</p></article>`).join('')}</div>
+        ? `<div class="inquiry-replies">${replies.map(reply => `<article class="inquiry-reply"><strong>${escapeHtml(reply.senderName || 'ROTEEK staff')} · ${escapeHtml(roleLabel(reply.senderRole))}</strong><time>${dateLabel(reply.sentAt)}</time><p>${escapeHtml(reply.message)}</p></article>`).join('')}</div>
           <a class="whatsapp-handoff" href="${attr(buildWhatsAppUrl(data.serviceName || 'your inquiry'))}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>${escapeHtml(whatsappDisplayNumber)} · Go to WhatsApp for more chat</span></a>`
         : '<p class="inquiry-no-replies">No reply sent yet.</p>';
       return `<article class="inquiry-card">
@@ -501,18 +783,114 @@ function inquiriesView() {
 }
 
 function profileView() {
-  return `${sectionHeading('My profile', 'Keep your staff contact details up to date. Access role and department are administrator-managed.')}
-    <section class="card"><form data-form="profile"><div class="form-grid">
+  const isFounder = state.isOwner;
+  const photoUrl = state.staff.photoUrl || '';
+  const photoFallback = avatarContent(state.staff.name || state.user.displayName, '');
+  return `${sectionHeading(isFounder ? 'Founder profile' : 'My profile', isFounder
+    ? 'Manage the public Founder profile shown first on the Our Team page. Founder status is tied to this Super Admin account.'
+    : 'Keep your staff contact details up to date. Access role and department are administrator-managed.')}
+    ${isFounder ? `<section class="founder-profile-banner">
+      <div class="founder-profile-avatar">${photoUrl ? `<img src="${attr(photoUrl)}" alt="">` : escapeHtml((state.staff.name || 'J').trim().charAt(0).toUpperCase())}</div>
+      <div><span class="founder-profile-eyebrow">ROTEEK LEADERSHIP · SUPER ADMIN</span><h2>${escapeHtml(state.staff.name || state.user.displayName || 'ROTEEK Founder')}</h2><p>This account is the Founder identity in Our Team. The Founder badge and priority cannot be reassigned from this profile.</p></div>
+    </section>` : ''}
+    <section class="card${isFounder ? ' founder-profile-editor' : ''}"><form data-form="profile"><div class="form-grid">
       <div class="field"><label for="profileName">Full name</label><input id="profileName" name="name" maxlength="100" required value="${attr(state.staff.name || '')}"></div>
       <div class="field"><label>Email</label><input type="email" value="${attr(ownEmail())}" disabled></div>
-      <div class="field"><label>Department</label><input value="${attr(state.staff.department || 'Not assigned')}" disabled></div>
-      <div class="field"><label>Designation</label><input value="${attr(state.staff.designation || state.staff.role || 'Not assigned')}" disabled></div>
+      <div class="field"><label>Department</label><input value="${attr(isFounder ? 'Leadership' : state.staff.department || 'Not assigned')}" disabled></div>
+      <div class="field"><label>Designation</label><input value="${attr(isFounder ? 'Founder' : state.staff.designation || state.staff.role || 'Not assigned')}" disabled></div>
       <div class="field"><label>Joining date</label><input value="${attr(dateLabel(state.staff.addedAt))}" disabled></div>
+      <div class="field wide"><label for="profilePhoto">Profile picture</label>
+        <div class="profile-photo-field">
+          <div class="profile-photo-preview" id="profilePhotoPreview">${photoUrl ? `<img src="${attr(photoUrl)}" alt="Current profile picture">` : `<span>${photoFallback}</span>`}</div>
+          <div class="profile-photo-controls">
+            <input id="profilePhoto" class="profile-photo-input" name="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profilePhotoStatus">
+            <label class="secondary-button profile-photo-button" for="profilePhoto">Choose picture</label>
+            <small class="profile-photo-hint" id="profilePhotoStatus" aria-live="polite">JPG, PNG, or WebP · up to 5 MB</small>
+          </div>
+        </div>
+      </div>
+      ${isFounder ? `<div class="field"><label for="profileExperience">Leadership experience</label><input id="profileExperience" name="experience" maxlength="100" value="${attr(state.staff.experience || '')}" placeholder="e.g. 8+ years"></div>
+      <div class="field"><label for="profilePersonalEmail">Public contact email (optional)</label><input id="profilePersonalEmail" name="personalEmail" type="email" maxlength="254" value="${attr(state.staff.personalEmail || '')}" placeholder="Only shown if you enable it below"></div>
+      <div class="field"><label for="profilePortfolio">Portfolio link</label><input id="profilePortfolio" name="portfolioUrl" type="url" maxlength="500" value="${attr(state.staff.portfolioUrl || '')}" placeholder="https://"></div>
+      <div class="field founder-profile-visibility"><label><input type="checkbox" name="showPersonalEmail" ${state.staff.showPersonalEmail === true ? 'checked' : ''}> Show public email on profile</label></div>
+      <div class="field founder-profile-visibility"><label><input type="checkbox" name="showPhone" ${state.staff.showPhone === true ? 'checked' : ''}> Show phone on profile</label></div>` : ''}
       <div class="field"><label for="profilePhone">Phone</label><input id="profilePhone" name="phone" type="tel" maxlength="30" value="${attr(state.staff.phone || '')}"></div>
       <div class="field"><label for="emergencyContact">Emergency contact</label><input id="emergencyContact" name="emergencyContact" maxlength="120" value="${attr(state.staff.emergencyContact || '')}"></div>
+      <div class="field"><label for="profileInstagram">Instagram ID (optional)</label><input id="profileInstagram" name="instagramId" maxlength="100" value="${attr(state.staff.instagramId || '')}"></div>
+      <div class="field"><label for="profileInstagramUrl">Instagram link (optional)</label><input id="profileInstagramUrl" name="instagramUrl" type="url" maxlength="500" value="${attr(state.staff.instagramUrl || '')}"></div>
+      <div class="field"><label for="profileInstagramFollowers">Instagram followers</label><input id="profileInstagramFollowers" name="instagramFollowers" maxlength="30" value="${attr(state.staff.instagramFollowers || '')}"></div>
+      <div class="field"><label for="profileYoutube">YouTube channel (optional)</label><input id="profileYoutube" name="youtubeName" maxlength="100" value="${attr(state.staff.youtubeName || '')}"></div>
+      <div class="field"><label for="profileYoutubeUrl">YouTube link (optional)</label><input id="profileYoutubeUrl" name="youtubeUrl" type="url" maxlength="500" value="${attr(state.staff.youtubeUrl || '')}"></div>
+      <div class="field"><label for="profileLinkedin">LinkedIn link (optional)</label><input id="profileLinkedin" name="linkedinUrl" type="url" maxlength="500" value="${attr(state.staff.linkedinUrl || '')}"></div>
+      <div class="field"><label for="profileGithub">GitHub link (optional)</label><input id="profileGithub" name="githubUrl" type="url" maxlength="500" value="${attr(state.staff.githubUrl || '')}"></div>
+      <div class="field"><label for="profileAddress">Address</label><input id="profileAddress" name="address" maxlength="300" value="${attr(state.staff.address || '')}"></div>
+      <div class="field"><label for="profileCity">City</label><input id="profileCity" name="city" maxlength="100" value="${attr(state.staff.city || '')}"></div>
+      <div class="field"><label for="profileDistrict">District</label><input id="profileDistrict" name="district" maxlength="100" value="${attr(state.staff.district || '')}"></div>
+      <div class="field"><label for="profileState">State</label><input id="profileState" name="state" maxlength="100" value="${attr(state.staff.state || '')}"></div>
+      <div class="field"><label for="profileCountry">Country</label><input id="profileCountry" name="country" maxlength="100" value="${attr(state.staff.country || '')}"></div>
+      <div class="field"><label for="profilePincode">Pincode</label><input id="profilePincode" name="pincode" maxlength="20" value="${attr(state.staff.pincode || '')}"></div>
       <div class="field wide"><label for="profileSkills">Skills</label><input id="profileSkills" name="skills" maxlength="1000" value="${attr(array(state.staff.skills).join(', '))}" placeholder="Comma-separated skills"></div>
       <div class="field wide"><label for="profileAbout">About me</label><textarea id="profileAbout" name="about" maxlength="1000">${escapeHtml(state.staff.about || '')}</textarea></div>
-    </div><div class="form-actions"><button class="primary-button" type="submit">Save profile</button></div></form></section>`;
+    </div><div class="form-actions"><button class="primary-button" type="submit">${isFounder ? 'Save Founder profile' : 'Save profile'}</button></div></form></section>`;
+}
+
+function socialLinksFromProfile(profile) {
+  return [
+    ['Instagram', profile.instagramUrl],
+    ['YouTube', profile.youtubeUrl],
+    ['LinkedIn', profile.linkedinUrl],
+    ['GitHub', profile.githubUrl]
+  ].filter(([, url]) => url).map(([label, url]) => ({ label, url }));
+}
+
+async function ensureFounderPublicProfile(existing = {}) {
+  const profileRef = doc(db, 'publicProfiles', state.user.uid);
+  const username = existing.username || ownEmail().split('@')[0].replace(/[^a-z0-9._-]/gi, '').slice(0, 30).toLowerCase();
+  const photoUrl = state.staff.photoUrl || existing.profileImageUrl || '';
+  const profile = {
+    uid: state.user.uid,
+    username,
+    name: state.staff.name || existing.name || state.user.displayName || 'ROTEEK Founder',
+    professionalTitle: 'Founder',
+    bio: state.staff.about || existing.bio || '',
+    primaryCategory: existing.primaryCategory || 'other-professional',
+    department: 'Leadership',
+    experience: state.staff.experience || existing.experience || '',
+    skills: array(state.staff.skills).length ? state.staff.skills : array(existing.skills),
+    education: array(existing.education),
+    certifications: array(existing.certifications),
+    socialLinks: socialLinksFromProfile(state.staff).length
+      ? socialLinksFromProfile(state.staff)
+      : array(existing.socialLinks),
+    portfolioUrl: state.staff.portfolioUrl || existing.portfolioUrl || '',
+    profileImageUrl: photoUrl,
+    personalEmail: state.staff.personalEmail || existing.personalEmail || '',
+    phone: state.staff.phone || existing.phone || '',
+    isPublic: true,
+    showSkills: true,
+    showSocialLinks: true,
+    showProjects: existing.showProjects === true,
+    showPhoto: Boolean(photoUrl),
+    showEducation: existing.showEducation === true,
+    showCertifications: existing.showCertifications === true,
+    showDepartment: true,
+    showExperience: true,
+    showPersonalEmail: state.staff.showPersonalEmail === true || existing.showPersonalEmail === true,
+    showPhone: state.staff.showPhone === true || existing.showPhone === true,
+    featured: true,
+    leadershipRole: 'founder',
+    isFounder: true,
+    publishState: 'public',
+    updatedAt: serverTimestamp()
+  };
+  const needsUpdate = existing.leadershipRole !== 'founder'
+    || existing.isFounder !== true
+    || existing.professionalTitle !== 'Founder'
+    || existing.department !== 'Leadership'
+    || existing.publishState !== 'public'
+    || existing.featured !== true
+    || existing.name !== profile.name;
+  if (needsUpdate) await setDoc(profileRef, profile, { merge: true });
 }
 
 function settingsView() {
@@ -531,19 +909,18 @@ function managementView() {
     <div class="grid-2">
       <section class="card"><div class="card-head"><div><h2>Invite an employee</h2><p class="card-sub">Invitations create employee-level access only and require verified email sign-in.</p></div></div>${staffInviteForm()}</section>
       <section class="card"><div class="card-head"><div><h2>Create a task</h2><p class="card-sub">Assign work to an active teammate by email.</p></div></div>${taskCreateForm()}</section>
-      <section class="card"><div class="card-head"><div><h2>Create a project</h2><p class="card-sub">Project visibility follows the assigned department and members.</p></div></div>${projectCreateForm()}</section>
+      <section class="card"><div class="card-head"><div><h2>Project Workspace</h2><p class="card-sub">Assign projects, review submissions, and track client delivery and revenue.</p></div><button class="primary-button" type="button" data-view="projects">Open workspace</button></div></section>
       <section class="card"><div class="card-head"><div><h2>Department announcement</h2><p class="card-sub">Company-wide announcements are administrator-only.</p></div></div>${announcementCreateForm()}</section>
-      <section class="card"><div class="card-head"><div><h2>Share a resource</h2><p class="card-sub">Add a Firebase-backed document link for your department.</p></div></div>${resourceCreateForm()}</section>
     </div>
     <section class="card" style="margin-top:14px"><div class="card-head"><div><h2>Submissions to review</h2><p class="card-sub">Review tasks submitted by your department.</p></div><button class="link-button" data-view="tasks">Open task board</button></div>${managerSubmissionList()}</section>
     <section class="card" style="margin-top:14px"><div class="card-head"><div><h2>Leave requests to review</h2><p class="card-sub">Approve or decline requests for your department.</p></div></div>${managerLeaveList()}</section>`;
 }
 
-function departmentSelect(name = 'department') {
+function departmentSelect(name = 'department', id = name) {
   const options = state.role === 'admin' || state.role === 'super_admin' || state.isOwner
     ? departments
     : departments.filter(item => item === state.staff.department);
-  return `<select name="${name}" required>${options.length
+  return `<select id="${attr(id)}" name="${attr(name)}" required>${options.length
     ? options.map(item => `<option value="${attr(item)}" ${item === state.staff.department ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('')
     : '<option value="">Department not assigned</option>'}</select>`;
 }
@@ -573,14 +950,23 @@ function staffInviteForm() {
 }
 
 function projectCreateForm() {
-  if (!isManager()) return '<div class="notice">Project creation is available to department heads, team leaders and administrators.</div>';
+  if (!isGlobalAdmin()) return '<div class="notice">Project assignment and client-value controls are available to administrators.</div>';
+  const members = records('teamDirectory').filter(item => item.active !== false && item.email && item.department);
+  const defaultDepartment = departments.includes(state.staff.department) ? state.staff.department : departments[0];
+  const assigneeOptions = members.map(item =>
+    `<option value="${attr(String(item.email).toLowerCase())}" data-department="${attr(item.department)}"${item.department === defaultDepartment ? '' : ' hidden disabled'}>${escapeHtml(item.name || item.email)} · ${escapeHtml(item.department)}</option>`
+  ).join('');
   return `<form data-form="create-project"><div class="form-grid">
-    <div class="field wide"><label>Project name</label><input name="title" required maxlength="120"></div>
-    <div class="field"><label>Department</label>${departmentSelect()}</div>
-    <div class="field"><label>Deadline</label><input name="deadline" type="date"></div>
-    <div class="field wide"><label>Assigned staff emails (comma-separated)</label><input name="memberEmails" required maxlength="2000" placeholder="${attr(ownEmail())}"></div>
-    <div class="field wide"><label>Description</label><textarea name="description" maxlength="1500"></textarea></div>
-    </div><div class="form-actions"><button class="primary-button" type="submit">Create project</button></div></form>`;
+    <div class="field wide"><label for="projectTitle">Project name</label><input id="projectTitle" name="title" required maxlength="120"></div>
+    <div class="field"><label for="projectClient">Client name (optional)</label><input id="projectClient" name="clientName" maxlength="120"></div>
+    <div class="field"><label for="projectDepartment">Department</label>${departmentSelect('department', 'projectDepartment')}</div>
+    <div class="field"><label for="projectAssignee">Assign to staff</label><select id="projectAssignee" name="assigneeEmail" required><option value="" selected disabled>Choose active staff</option>${assigneeOptions}</select></div>
+    <div class="field"><label for="projectValue">Project value (INR)</label><input id="projectValue" name="amount" type="number" min="0.01" max="1000000000" step="0.01" required></div>
+    <div class="field"><label for="projectDeadline">Deadline</label><input id="projectDeadline" name="deadline" type="date"></div>
+    <div class="field wide"><label for="projectDescription">Short description</label><textarea id="projectDescription" name="description" maxlength="2000"></textarea></div>
+    <div class="field wide"><label for="projectInstructions">Project brief and instructions</label><textarea id="projectInstructions" name="instructions" maxlength="5000" required placeholder="Write the scope, milestones, files needed and acceptance criteria."></textarea></div>
+    <div class="field wide"><small>Attach ZIPs and other files from Documents &amp; resources after creating the project.</small></div>
+    </div><div class="form-actions"><button class="primary-button" type="submit"${members.length ? '' : ' disabled'}>Assign project</button></div></form>`;
 }
 
 function announcementCreateForm() {
@@ -588,9 +974,32 @@ function announcementCreateForm() {
   return `<form data-form="create-announcement"><div class="field"><label>Department</label>${departmentSelect()}</div><div class="field" style="margin-top:10px"><label>Title</label><input name="title" required maxlength="120"></div><div class="field" style="margin-top:10px"><label>Message</label><textarea name="message" required maxlength="2000"></textarea></div><div class="form-actions"><button class="primary-button" type="submit">Publish announcement</button></div></form>`;
 }
 
-function resourceCreateForm() {
-  if (!isManager()) return '<div class="notice">Resources can be shared by department managers.</div>';
-  return `<form data-form="create-resource"><div class="form-grid"><div class="field"><label>Department</label>${departmentSelect()}</div><div class="field"><label>Category</label><select name="category"><option>Guidelines</option><option>Training</option><option>Company document</option><option>Other</option></select></div><div class="field wide"><label>Resource title</label><input name="title" required maxlength="120"></div><div class="field wide"><label>HTTPS link</label><input name="url" type="url" required maxlength="1000" placeholder="https://"></div></div><div class="form-actions"><button class="primary-button" type="submit">Share resource</button></div></form>`;
+function resourceShareForm() {
+  const projects = records('projects').filter(project => isGlobalAdmin() || isAssignedToCurrentUser(project));
+  const canShareDepartmentResource = isManager();
+  if (!projects.length && !canShareDepartmentResource) {
+    return '<div class="notice">Project files can be shared here after a project has been assigned to you.</div>';
+  }
+  const selectedProjectExists = projects.some(project => project.id === state.resourceProjectId);
+  const projectOptions = projects.map(project =>
+    `<option value="${attr(project.id)}" ${selectedProjectExists && project.id === state.resourceProjectId ? 'selected' : ''}>${escapeHtml(project.title)} · ${escapeHtml(project.department)}</option>`
+  ).join('');
+  const categories = canShareDepartmentResource
+    ? ['Project brief', 'Project reference', 'Project delivery', 'Department resource']
+    : ['Project delivery'];
+  return `<form data-form="share-resource"><div class="form-grid">
+    <div class="field wide"><label for="resourceProject">Project (optional for department resources)</label><select id="resourceProject" name="projectId"${canShareDepartmentResource ? '' : ' required'}><option value="" ${selectedProjectExists ? '' : 'selected'}>${canShareDepartmentResource ? 'Department / company resource' : 'Choose your assigned project'}</option>${projectOptions}</select></div>
+    ${canShareDepartmentResource ? `<div class="field"><label for="resourceDepartment">Department</label>${departmentSelect('department', 'resourceDepartment')}</div>` : ''}
+    <div class="field"><label for="resourceCategory">Resource type</label><select id="resourceCategory" name="category">${categories.map((category, index) => {
+      const selected = canShareDepartmentResource && (selectedProjectExists ? category === 'Project brief' : category === 'Department resource')
+        || !canShareDepartmentResource && index === 0;
+      return `<option ${selected ? 'selected' : ''}>${escapeHtml(category)}</option>`;
+    }).join('')}</select></div>
+    <div class="field wide"><label for="resourceTitle">Resource title</label><input id="resourceTitle" name="title" required maxlength="120" placeholder="Project brief, source files, final delivery..."></div>
+    <div class="field wide"><label for="resourceDescription">Details</label><textarea id="resourceDescription" name="description" maxlength="1500" placeholder="Add context or instructions for the team."></textarea></div>
+    <div class="field wide"><label for="resourceUrl">Secure link (optional)</label><input id="resourceUrl" name="url" type="url" maxlength="1000" placeholder="https://"></div>
+    <div class="field wide"><label for="resourceFiles">Upload files (optional)</label><input id="resourceFiles" name="files" type="file" multiple accept=".zip,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp"><small>Up to 10 files, 25 MB each and 50 MB total. ZIP files are supported.</small></div>
+    </div><div class="form-actions"><button class="primary-button" type="submit">Share resource</button></div></form>`;
 }
 
 function managerSubmissionList() {
@@ -602,13 +1011,14 @@ function managerSubmissionList() {
 function render() {
   if (!state.user || !state.staff) return;
   const currentView = state.view;
-  const title = titles[currentView] || 'Department management';
+  const title = currentView === 'profile' && state.isOwner ? 'Founder profile' : titles[currentView] || 'Department management';
   byId('pageTitle').textContent = title;
-  document.title = `${title} — JEXOLYT staff workspace`;
+  document.title = `${title} — ROTEEK staff workspace`;
+  byId('portalLabel').textContent = state.isOwner ? 'Leadership workspace' : 'Employee workspace';
   byId('currentDate').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
-  byId('sidebarName').textContent = state.staff.name || state.user.displayName || 'JEXOLYT staff';
+  byId('sidebarName').textContent = state.staff.name || state.user.displayName || 'ROTEEK staff';
   byId('sidebarRole').textContent = roleLabel(state.role);
-  byId('sidebarInitial').textContent = (state.staff.name || 'J').trim().charAt(0).toUpperCase();
+  byId('sidebarInitial').innerHTML = avatarContent(state.staff.name, state.staff.photoUrl);
   byId('dropdownEmail').textContent = ownEmail();
   configureNavigation();
   document.querySelectorAll('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === currentView));
@@ -727,7 +1137,7 @@ function taskCard(task) {
       ${task.submission ? `<span><strong>Submission:</strong> ${escapeHtml(task.submission)}</span>` : ''}
     </div>
     <div class="toolbar">${statusPill(status)}
-      ${status === 'new' && task.assigneeEmail === ownEmail() ? `<button class="secondary-button" data-action="task-start" data-id="${attr(task.id)}">Start</button>` : ''}
+      ${status === 'new' && task.assigneeEmail === ownEmail() ? `<button class="secondary-button" data-action="task-start" data-id="${attr(task.id)}">Accept &amp; start</button>` : ''}
       ${status === 'under_review' && canManageDepartment(task.department) ? `<button class="primary-button" data-action="task-review" data-status="completed" data-id="${attr(task.id)}">Approve</button><button class="danger-button" data-action="task-review" data-status="rejected" data-id="${attr(task.id)}">Request changes</button>` : ''}
       <button class="secondary-button" data-action="task-comments" data-id="${attr(task.id)}"><i class="fa-regular fa-comment" aria-hidden="true"></i> Comments</button>
     </div>
@@ -738,6 +1148,52 @@ function taskCard(task) {
 
 function formValues(form) {
   return Object.fromEntries(new FormData(form).entries());
+}
+
+function addProjectNotification(batch, project, recipientEmail, title, message) {
+  const notificationRef = doc(collection(db, 'teamNotifications'));
+  batch.set(notificationRef, {
+    category: 'project',
+    projectId: project.id,
+    title,
+    message,
+    senderEmail: ownEmail(),
+    senderName: state.staff.name || ownEmail(),
+    recipientEmail,
+    read: false,
+    createdAt: serverTimestamp()
+  });
+}
+
+const resourceMimeTypes = {
+  zip: 'application/zip',
+  pdf: 'application/pdf',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  txt: 'text/plain',
+  csv: 'text/csv',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp'
+};
+
+function validateResourceFile(file) {
+  const extension = file.name.split('.').pop().toLowerCase();
+  const expectedType = resourceMimeTypes[extension];
+  if (!expectedType) throw new Error(`${file.name}: this file type is not supported.`);
+  const acceptedTypes = extension === 'zip'
+    ? [expectedType, 'application/x-zip-compressed']
+    : [expectedType];
+  if (file.type && !acceptedTypes.includes(file.type)) {
+    throw new Error(`${file.name}: the file content type does not match its extension.`);
+  }
+  if (file.size > 25 * 1024 * 1024) throw new Error(`${file.name}: files must be 25 MB or smaller.`);
+  return { extension, contentType: file.type || expectedType };
 }
 
 function checkedPreferences(form) {
@@ -771,16 +1227,182 @@ async function submitForm(form) {
       }
       case 'profile': {
         const skills = String(values.skills || '').split(',').map(value => value.trim()).filter(Boolean).slice(0, 40);
-        await updateDoc(doc(db, 'team', ownEmail()), {
+        let photoUrl = state.staff.photoUrl || '';
+        const photoFile = form.elements.namedItem('profilePhoto')?.files?.[0];
+        let cleanupUploadedPhoto = null;
+        let uploadedPhotoKey = '';
+        if (photoFile) {
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(photoFile.type)
+            || photoFile.size === 0 || photoFile.size > 5 * 1024 * 1024) {
+            throw new Error('Profile picture must be JPG, PNG, or WebP and smaller than 5 MB.');
+          }
+          const extension = photoFile.type === 'image/jpeg' ? 'jpg' : photoFile.type.split('/')[1];
+          const uploadedPhotoRef = storageRef(storage,
+            `team-profiles/${state.user.uid}/${Date.now()}-${doc(collection(db, 'teamProfiles')).id}.${extension}`);
+          let firebaseUploadComplete = false;
+          try {
+            await uploadBytes(uploadedPhotoRef, photoFile, { contentType: photoFile.type });
+            firebaseUploadComplete = true;
+            photoUrl = await getDownloadURL(uploadedPhotoRef);
+            cleanupUploadedPhoto = () => deleteObject(uploadedPhotoRef);
+          } catch (error) {
+            if (firebaseUploadComplete) {
+              try {
+                await deleteObject(uploadedPhotoRef);
+              } catch (cleanupError) {
+                if (cleanupError.code !== 'storage/object-not-found') {
+                  console.warn('Firebase Storage cleanup after a failed profile upload also failed:', cleanupError);
+                }
+              }
+            }
+            try {
+              const firestorePhoto = await uploadProfilePhotoToFirestore(photoFile);
+              photoUrl = firestorePhoto.url;
+              uploadedPhotoKey = firestorePhoto.key;
+              cleanupUploadedPhoto = () => deleteProfilePhotoFromFirestore(firestorePhoto.key);
+            } catch (fallbackError) {
+              throw new Error(`Firebase Storage failed (${error.code || 'unknown'}): ${error.message} Free Firestore fallback failed: ${fallbackError.message}`);
+            }
+          }
+        }
+        const teamProfileUpdate = {
           name: String(values.name).trim(),
           phone: String(values.phone || '').trim(),
           emergencyContact: String(values.emergencyContact || '').trim(),
+          instagramId: String(values.instagramId || '').trim(),
+          instagramUrl: String(values.instagramUrl || '').trim(),
+          instagramFollowers: String(values.instagramFollowers || '').trim(),
+          youtubeName: String(values.youtubeName || '').trim(),
+          youtubeUrl: String(values.youtubeUrl || '').trim(),
+          linkedinUrl: String(values.linkedinUrl || '').trim(),
+          githubUrl: String(values.githubUrl || '').trim(),
+          address: String(values.address || '').trim(),
+          city: String(values.city || '').trim(),
+          district: String(values.district || '').trim(),
+          state: String(values.state || '').trim(),
+          country: String(values.country || '').trim(),
+          pincode: String(values.pincode || '').trim(),
           skills,
           about: String(values.about || '').trim(),
           updatedAt: serverTimestamp()
+        };
+        if (photoFile) teamProfileUpdate.photoUrl = photoUrl;
+        if (state.isOwner) Object.assign(teamProfileUpdate, {
+          experience: String(values.experience || '').trim(),
+          personalEmail: String(values.personalEmail || '').trim(),
+          portfolioUrl: String(values.portfolioUrl || '').trim(),
+          showPersonalEmail: Boolean(values.showPersonalEmail && values.personalEmail),
+          showPhone: Boolean(values.showPhone && values.phone)
         });
-        state.staff = { ...state.staff, name: String(values.name).trim(), phone: String(values.phone || '').trim(), emergencyContact: String(values.emergencyContact || '').trim(), skills, about: String(values.about || '').trim() };
-        showToast('Your profile was updated.');
+        const socialLinks = [];
+        if (teamProfileUpdate.instagramUrl) socialLinks.push({ label: 'Instagram', url: teamProfileUpdate.instagramUrl });
+        if (teamProfileUpdate.youtubeUrl) socialLinks.push({ label: 'YouTube', url: teamProfileUpdate.youtubeUrl });
+        if (teamProfileUpdate.linkedinUrl) socialLinks.push({ label: 'LinkedIn', url: teamProfileUpdate.linkedinUrl });
+        if (teamProfileUpdate.githubUrl) socialLinks.push({ label: 'GitHub', url: teamProfileUpdate.githubUrl });
+        const publicProfileRef = doc(db, 'publicProfiles', state.user.uid);
+        const publicProfileSnapshot = await getDoc(publicProfileRef);
+        const existingPublicProfile = publicProfileSnapshot.exists() ? publicProfileSnapshot.data() : {};
+        const categoryByDepartment = {
+          Technology: 'software-developer',
+          'Video Editing & Design': 'video-editor',
+          'Digital Marketing': 'digital-marketer',
+          Operations: 'other-professional',
+          'Website Maintenance': 'software-developer'
+        };
+        const publicProfileUpdate = {
+          uid: state.user.uid,
+          username: existingPublicProfile.username || ownEmail().split('@')[0].replace(/[^a-z0-9._-]/gi, '').slice(0, 30).toLowerCase(),
+          name: teamProfileUpdate.name,
+          professionalTitle: state.isOwner ? 'Founder' : existingPublicProfile.professionalTitle || state.staff.designation || state.staff.role || 'ROTEEK professional',
+          bio: teamProfileUpdate.about,
+          primaryCategory: existingPublicProfile.primaryCategory || categoryByDepartment[state.staff.department] || 'other-professional',
+          department: state.isOwner ? 'Leadership' : state.staff.department || '',
+          experience: state.isOwner ? teamProfileUpdate.experience : existingPublicProfile.experience || '',
+          skills: teamProfileUpdate.skills,
+          education: existingPublicProfile.education || [],
+          certifications: existingPublicProfile.certifications || [],
+          socialLinks,
+          profileImageUrl: photoUrl,
+          portfolioUrl: state.isOwner ? teamProfileUpdate.portfolioUrl : existingPublicProfile.portfolioUrl || '',
+          personalEmail: state.isOwner ? teamProfileUpdate.personalEmail : existingPublicProfile.personalEmail || '',
+          showSkills: true,
+          showSocialLinks: true,
+          showProjects: existingPublicProfile.showProjects === true,
+          showPhoto: Boolean(photoUrl),
+          showDepartment: state.isOwner || Boolean(state.staff.department),
+          showExperience: true,
+          showEducation: false,
+          showCertifications: false,
+          showPersonalEmail: state.isOwner ? teamProfileUpdate.showPersonalEmail : false,
+          phone: state.isOwner ? teamProfileUpdate.phone : '',
+          showPhone: state.isOwner ? teamProfileUpdate.showPhone : false,
+          instagramId: teamProfileUpdate.instagramId,
+          instagramFollowers: teamProfileUpdate.instagramFollowers,
+          youtubeName: teamProfileUpdate.youtubeName,
+          youtubeUrl: teamProfileUpdate.youtubeUrl,
+          linkedinUrl: teamProfileUpdate.linkedinUrl,
+          githubUrl: teamProfileUpdate.githubUrl,
+          tools: state.staff.tools || [],
+          isPublic: true,
+          publishState: 'public',
+          updatedAt: serverTimestamp()
+        };
+        if (state.isOwner) Object.assign(publicProfileUpdate, {
+          leadershipRole: 'founder',
+          isFounder: true,
+          featured: true
+        });
+        const profileBatch = writeBatch(db);
+        if (state.isOwner) {
+          profileBatch.set(doc(db, 'founderProfiles', state.user.uid), {
+            uid: state.user.uid,
+            email: ownEmail(),
+            ...teamProfileUpdate
+          });
+        } else {
+          profileBatch.set(doc(db, 'team', ownEmail()), teamProfileUpdate, { merge: true });
+        }
+        // Replace the public-profile document instead of merging legacy/unknown
+        // fields; otherwise older profile documents can make every later save
+        // fail the Firestore schema rules.
+        profileBatch.set(publicProfileRef, publicProfileUpdate);
+        try {
+          await profileBatch.commit();
+        } catch (error) {
+          if (cleanupUploadedPhoto) {
+            try {
+              await cleanupUploadedPhoto();
+            } catch (cleanupError) {
+              if (cleanupError.code !== 'storage/object-not-found') {
+                throw new Error(`The profile was not saved (${error.message}) and the uploaded picture could not be removed (${cleanupError.message}).`);
+              }
+            }
+          }
+          if (error.code === 'permission-denied') {
+            throw new Error(state.isOwner
+              ? 'Firestore denied the Founder profile update. Deploy the current Firestore rules and verify the configured primary owner email.'
+              : 'Firebase did not allow this profile update. Refresh the page and ask an administrator to confirm your staff account is active.');
+          }
+          throw error;
+        }
+        const previousPhotoKey = photoFile ? getFirestoreProfilePhotoKey(state.staff.photoUrl) : '';
+        if (previousPhotoKey && previousPhotoKey !== uploadedPhotoKey) {
+          try {
+            await deleteProfilePhotoFromFirestore(previousPhotoKey);
+          } catch (cleanupError) {
+            console.warn('The previous Firestore profile picture could not be removed:', cleanupError);
+          }
+        }
+        state.staff = {
+          ...state.staff,
+          ...teamProfileUpdate,
+          ...(state.isOwner ? { department: 'Leadership', designation: 'Founder', role: 'Founder', accessRole: 'super_admin' } : {})
+        };
+        if (state.profilePhotoPreviewUrl) {
+          URL.revokeObjectURL(state.profilePhotoPreviewUrl);
+          state.profilePhotoPreviewUrl = '';
+        }
+        showToast(state.isOwner ? 'Founder profile updated and published at the top of Our Team.' : 'Your profile was updated.');
         render();
         break;
       }
@@ -878,40 +1500,234 @@ async function submitForm(form) {
         break;
       }
       case 'create-project': {
-        const memberEmails = [...new Set(String(values.memberEmails).split(',').map(value => value.trim().toLowerCase()).filter(Boolean))];
-        if (!memberEmails.includes(ownEmail())) memberEmails.push(ownEmail());
-        await addDoc(collection(db, 'staffProjects'), {
-          title: String(values.title).trim(), description: String(values.description || '').trim(),
-          department: values.department, managerEmail: ownEmail(), memberEmails,
-          status: 'in_progress', progress: 0, deadline: values.deadline || '',
-          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        if (!isGlobalAdmin()) throw new Error('Only administrators can assign projects and set their client value.');
+        const title = String(values.title || '').trim();
+        const department = String(values.department || '');
+        const assigneeEmail = String(values.assigneeEmail || '').trim().toLowerCase();
+        const assignee = records('teamDirectory').find(item => String(item.email || '').toLowerCase() === assigneeEmail);
+        const amount = Number(values.amount);
+        if (!title || title.length > 120) throw new Error('Enter a project name of up to 120 characters.');
+        if (!assignee || assignee.active === false || assignee.department !== department) {
+          throw new Error('Choose an active staff member from the selected department.');
+        }
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+          throw new Error('Enter a project value greater than ₹0 and no more than ₹1,00,00,00,000.');
+        }
+        const projectRef = doc(collection(db, 'staffProjects'));
+        const project = {
+          title,
+          clientName: String(values.clientName || '').trim(),
+          description: String(values.description || '').trim(),
+          instructions: String(values.instructions || '').trim(),
+          department,
+          managerEmail: ownEmail(),
+          assigneeEmail,
+          assigneeName: String(assignee.name || assigneeEmail),
+          memberEmails: [assigneeEmail],
+          status: 'assigned',
+          progress: 0,
+          progressNote: '',
+          submission: '',
+          reviewFeedback: '',
+          deadline: String(values.deadline || ''),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        const financeRef = doc(db, 'projectFinance', projectRef.id);
+        const batch = writeBatch(db);
+        batch.set(projectRef, project);
+        batch.set(financeRef, {
+          projectId: projectRef.id,
+          amount,
+          currency: 'INR',
+          createdByEmail: ownEmail(),
+          deliveredAt: null,
+          deliveredByEmail: '',
+          revenueRecognizedAt: null,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
         });
-        showToast('Project created.');
+        addProjectNotification(batch, { ...project, id: projectRef.id }, assigneeEmail, `New project assigned: ${title}`,
+          `You have been assigned a ${department} project. Open Project Workspace for the brief and deadline.`);
+        await batch.commit();
+        showToast('Project assigned. The staff member has been notified.');
         form.reset();
         break;
       }
-      case 'update-project':
-        await updateDoc(doc(db, 'staffProjects', form.dataset.id), {
-          progress: Number(values.progress), status: values.status, updatedAt: serverTimestamp()
+      case 'project-progress': {
+        const project = records('projects').find(item => item.id === form.dataset.id);
+        const progress = Number(values.progress);
+        const progressNote = String(values.progressNote || '').trim();
+        if (!project || !isAssignedToCurrentUser(project)) throw new Error('This project is not assigned to your account.');
+        if (!Number.isInteger(progress) || progress < 0 || progress > 99) throw new Error('Progress must be a whole number from 0 to 99%.');
+        if (!progressNote || progressNote.length > 2000) throw new Error('Add a progress update of up to 2,000 characters.');
+        if (!['in_progress', 'revision_required'].includes(projectStatus(project))) {
+          throw new Error('This project is not accepting progress updates right now.');
+        }
+        await updateDoc(doc(db, 'staffProjects', project.id), {
+          status: 'in_progress', progress, progressNote, updatedAt: serverTimestamp()
         });
         showToast('Project progress updated.');
         break;
+      }
+      case 'project-submit': {
+        const project = records('projects').find(item => item.id === form.dataset.id);
+        const submission = String(values.submission || '').trim();
+        if (!project || !isAssignedToCurrentUser(project)) throw new Error('This project is not assigned to your account.');
+        if (!['in_progress', 'revision_required'].includes(projectStatus(project))) {
+          throw new Error('This project is not ready to be submitted for review.');
+        }
+        if (!submission || submission.length > 3000) throw new Error('Write completion notes of up to 3,000 characters.');
+        const batch = writeBatch(db);
+        batch.update(doc(db, 'staffProjects', project.id), {
+          status: 'under_review', progress: 100, submission,
+          submittedAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        addProjectNotification(batch, project, project.managerEmail,
+          `Project ready for review: ${project.title}`,
+          `${state.staff.name || ownEmail()} submitted the project for approval.`);
+        await batch.commit();
+        showToast('Work submitted. The project administrator has been notified.');
+        form.reset();
+        break;
+      }
+      case 'project-finance': {
+        if (!isGlobalAdmin()) throw new Error('Only administrators can record project value.');
+        const project = records('projects').find(item => item.id === form.dataset.id);
+        const amount = Number(values.amount);
+        if (!project) throw new Error('Project not found.');
+        if (records('projectFinance').some(item => item.projectId === project.id)) {
+          throw new Error('A project value is already recorded.');
+        }
+        if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+          throw new Error('Enter a project value greater than ₹0 and no more than ₹1,00,00,00,000.');
+        }
+        await setDoc(doc(db, 'projectFinance', project.id), {
+          projectId: project.id,
+          amount,
+          currency: 'INR',
+          createdByEmail: ownEmail(),
+          deliveredAt: null,
+          deliveredByEmail: '',
+          revenueRecognizedAt: null,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        showToast('Project value saved. Revenue will count only after client delivery.');
+        form.reset();
+        break;
+      }
+      case 'share-resource': {
+        const files = [...(form.elements.namedItem('files')?.files || [])];
+        if (files.length > 10) throw new Error('Share up to 10 files at a time.');
+        const fileDetails = files.map(file => validateResourceFile(file));
+        const totalSize = files.reduce((total, file) => total + file.size, 0);
+        if (totalSize > 50 * 1024 * 1024) throw new Error('The combined upload size must be 50 MB or less.');
+        const projectId = String(values.projectId || '').trim();
+        const project = projectId ? records('projects').find(item => item.id === projectId) : null;
+        if (projectId && !project) throw new Error('Choose an available project.');
+        if (project && !isGlobalAdmin() && !isAssignedToCurrentUser(project)) {
+          throw new Error('You can only share files with a project assigned to you.');
+        }
+        if (!project && !isManager()) throw new Error('Choose one of your assigned projects before sharing files.');
+        const department = project?.department || String(values.department || '');
+        const title = String(values.title || '').trim();
+        const description = String(values.description || '').trim();
+        const url = String(values.url || '').trim();
+        let category = String(values.category || '').trim();
+        if (project && category === 'Department resource') category = 'Project reference';
+        if (project && !isManager()) category = 'Project delivery';
+        if (!project && category !== 'Department resource') {
+          throw new Error('Choose a project when sharing project-specific files.');
+        }
+        if (!title || title.length > 120) throw new Error('Enter a resource title of up to 120 characters.');
+        if (description.length > 1500) throw new Error('Resource details must be 1,500 characters or fewer.');
+        if (url) {
+          let parsedUrl;
+          try { parsedUrl = new URL(url); } catch { throw new Error('Enter a valid HTTPS link.'); }
+          if (parsedUrl.protocol !== 'https:' || parsedUrl.username || parsedUrl.password) {
+            throw new Error('Resources must use a secure HTTPS link without embedded credentials.');
+          }
+        }
+        if (!files.length && !url) throw new Error('Add at least one file or a secure HTTPS link.');
+        const batchInfo = {
+          category,
+          department,
+          description,
+          createdByEmail: ownEmail(),
+          createdByName: state.staff.name || ownEmail(),
+          projectId: project?.id || '',
+          projectTitle: project?.title || '',
+          resourceType: 'file',
+          fileName: '',
+          fileSize: 0,
+          contentType: ''
+        };
+        let sharedCount = 0;
+        if (url) {
+          await addDoc(collection(db, 'teamResources'), {
+            ...batchInfo, title, url, resourceType: 'link', createdAt: serverTimestamp()
+          });
+          sharedCount += 1;
+        }
+        try {
+          for (let index = 0; index < files.length; index += 1) {
+            const file = files[index];
+            const { contentType } = fileDetails[index];
+            const resourceRef = doc(collection(db, 'teamResources'));
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100);
+            const fileName = `${resourceRef.id}-${safeName}`;
+            const storagePath = project
+              ? `staff-projects/${project.id}/resources/${fileName}`
+              : `team-resources/${state.user.uid}/${resourceRef.id}/${fileName}`;
+            const fileRef = storageRef(storage, storagePath);
+            await uploadBytes(fileRef, file, {
+              contentType,
+              customMetadata: { ownerEmail: ownEmail(), resourceId: resourceRef.id }
+            });
+            let fileUrl;
+            try {
+              fileUrl = await getDownloadURL(fileRef);
+            } catch (error) {
+              try {
+                await deleteObject(fileRef);
+              } catch (cleanupError) {
+                throw new Error(`The file link could not be created (${error.message}), and its uploaded file could not be removed (${cleanupError.message}).`);
+              }
+              throw error;
+            }
+            try {
+              await setDoc(resourceRef, {
+                ...batchInfo, title: `${title} · ${file.name}`.slice(0, 120),
+                url: fileUrl, resourceType: 'file', fileName: file.name,
+                fileSize: file.size, contentType, storagePath,
+                createdAt: serverTimestamp()
+              });
+            } catch (error) {
+              try {
+                await deleteObject(fileRef);
+              } catch (cleanupError) {
+                throw new Error(`The resource could not be saved (${error.message}), and its uploaded file could not be removed (${cleanupError.message}).`);
+              }
+              throw error;
+            }
+            sharedCount += 1;
+          }
+        } catch (error) {
+          if (sharedCount) throw new Error(`${sharedCount} resource${sharedCount === 1 ? '' : 's'} were shared before the remaining files failed: ${error.message}`);
+          throw error;
+        }
+        showToast(`${sharedCount} resource${sharedCount === 1 ? '' : 's'} shared in Documents & resources.`);
+        form.reset();
+        state.resourceProjectId = '';
+        break;
+      }
       case 'create-announcement':
         await addDoc(collection(db, 'teamAnnouncements'), {
           title: String(values.title).trim(), message: String(values.message).trim(),
           department: values.department, createdByEmail: ownEmail(), createdAt: serverTimestamp()
         });
         showToast('Announcement published.');
-        form.reset();
-        break;
-      case 'create-resource':
-        if (!/^https:\/\//i.test(String(values.url))) throw new Error('Resources must use a secure HTTPS link.');
-        await addDoc(collection(db, 'teamResources'), {
-          title: String(values.title).trim(), category: values.category,
-          department: values.department, url: String(values.url).trim(),
-          createdByEmail: ownEmail(), createdAt: serverTimestamp()
-        });
-        showToast('Resource shared.');
         form.reset();
         break;
       case 'invite-staff':
@@ -933,7 +1749,10 @@ async function submitForm(form) {
     }
   } catch (error) {
     console.error(`Could not submit ${form.dataset.form}:`, error);
-    showToast(error.message || 'Could not save your changes.', 'error');
+    const message = error.code === 'storage/unknown'
+      ? `${error.message} Check that Firebase Storage is enabled and the current storage.rules are deployed.`
+      : error.message || 'Could not save your changes.';
+    showToast(message, 'error');
   } finally {
     if (submitButton?.isConnected) submitButton.disabled = false;
   }
@@ -982,8 +1801,12 @@ async function handleClick(event) {
         showToast('Clocked out. See you next time!');
       }
     } else if (action === 'task-start') {
+      const task = records('tasks').find(item => item.id === id);
+      if (!task || task.assigneeEmail !== ownEmail() || task.status !== 'new') {
+        throw new Error('This task is no longer available to accept.');
+      }
       await updateDoc(doc(db, 'staffTasks', id), { status: 'in_progress', updatedAt: serverTimestamp() });
-      showToast('Task moved to In progress.');
+      showToast('Task accepted. It is now in progress.');
     } else if (action === 'task-review') {
       const status = button.dataset.status;
       const updates = {
@@ -992,6 +1815,66 @@ async function handleClick(event) {
       if (status === 'completed') updates.completedAt = serverTimestamp();
       await updateDoc(doc(db, 'staffTasks', id), updates);
       showToast(status === 'completed' ? 'Task approved.' : 'Changes requested.');
+    } else if (action === 'project-start') {
+      const project = records('projects').find(item => item.id === id);
+      if (!project || !isAssignedToCurrentUser(project) || projectStatus(project) !== 'assigned') {
+        throw new Error('This project is not available to accept.');
+      }
+      await updateDoc(doc(db, 'staffProjects', id), {
+        status: 'in_progress', acceptedAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      showToast('Project accepted. You can now post progress updates.');
+    } else if (action === 'project-review') {
+      if (!isGlobalAdmin()) throw new Error('Only administrators can review project submissions.');
+      const project = records('projects').find(item => item.id === id);
+      const status = button.dataset.status;
+      const feedback = String(byId(`project-feedback-${id}`)?.value || '').trim();
+      if (!project || projectStatus(project) !== 'under_review') throw new Error('This project is no longer waiting for review.');
+      if (!['approved', 'revision_required'].includes(status)) throw new Error('Choose approve or request revisions.');
+      if (status === 'revision_required' && !feedback) throw new Error('Write the changes required before requesting revisions.');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'staffProjects', id), {
+        status,
+        reviewFeedback: feedback,
+        reviewedByEmail: ownEmail(),
+        reviewedAt: serverTimestamp(),
+        ...(status === 'approved' ? { approvedAt: serverTimestamp() } : {}),
+        updatedAt: serverTimestamp()
+      });
+      addProjectNotification(batch, project, projectAssignee(project),
+        status === 'approved' ? `Project approved: ${project.title}` : `Revisions requested: ${project.title}`,
+        feedback || 'Your project submission has been approved.');
+      await batch.commit();
+      showToast(status === 'approved' ? 'Project approved. Mark it delivered after client handover.' : 'Revision request sent to the assigned staff member.');
+    } else if (action === 'project-deliver') {
+      if (!isGlobalAdmin()) throw new Error('Only administrators can mark a project delivered.');
+      const project = records('projects').find(item => item.id === id);
+      const finance = records('projectFinance').find(item => item.projectId === id);
+      if (!project || projectStatus(project) !== 'approved') throw new Error('Approve the submitted work before marking it delivered.');
+      if (!finance) throw new Error('The project value record is missing. Revenue was not changed.');
+      if (finance.deliveredAt || finance.revenueRecognizedAt) throw new Error('Revenue has already been recognized for this project.');
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'staffProjects', id), {
+        status: 'delivered', deliveredByEmail: ownEmail(),
+        deliveredAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      batch.update(doc(db, 'projectFinance', id), {
+        deliveredByEmail: ownEmail(),
+        deliveredAt: serverTimestamp(),
+        revenueRecognizedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      addProjectNotification(batch, project, projectAssignee(project),
+        `Project delivered: ${project.title}`,
+        `The administrator handed the approved project to the client. Project revenue is now recorded.`);
+      await batch.commit();
+      showToast(`Project delivered. ${inr(finance.amount)} has been recorded as revenue.`);
+    } else if (action === 'project-open-resources') {
+      state.resourceProjectId = id;
+      setView('documents');
+    } else if (action === 'clear-resource-project') {
+      state.resourceProjectId = '';
+      setView('documents');
     } else if (action === 'task-comments') {
       state.selectedTask = id;
       state.comments = [];
@@ -1030,6 +1913,47 @@ document.addEventListener('input', event => {
 });
 document.addEventListener('change', event => {
   if (event.target.id === 'taskFilter') applyTaskFilters();
+  if (event.target.id === 'profilePhoto') {
+    const file = event.target.files?.[0];
+    const status = byId('profilePhotoStatus');
+    const preview = byId('profilePhotoPreview');
+    if (state.profilePhotoPreviewUrl) URL.revokeObjectURL(state.profilePhotoPreviewUrl);
+    state.profilePhotoPreviewUrl = '';
+    status?.classList.remove('is-error');
+    if (!file) {
+      if (status) status.textContent = 'JPG, PNG, or WebP · up to 5 MB';
+      if (preview) preview.innerHTML = state.staff.photoUrl
+        ? `<img src="${attr(state.staff.photoUrl)}" alt="Current profile picture">`
+        : `<span>${avatarContent(state.staff.name || state.user.displayName, '')}</span>`;
+    } else if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      if (status) {
+        status.textContent = 'Choose a non-empty JPG, PNG, or WebP image smaller than 5 MB.';
+        status.classList.add('is-error');
+      }
+    } else {
+      state.profilePhotoPreviewUrl = URL.createObjectURL(file);
+      if (preview) preview.innerHTML = `<img src="${attr(state.profilePhotoPreviewUrl)}" alt="Selected profile picture">`;
+      if (status) status.textContent = file.name;
+    }
+  }
+  if (event.target.id === 'resourceProject') {
+    state.resourceProjectId = event.target.value;
+    const category = byId('resourceCategory');
+    if (category && isManager()) {
+      if (event.target.value && category.value === 'Department resource') category.value = 'Project brief';
+      if (!event.target.value && category.value === 'Project brief') category.value = 'Department resource';
+    }
+  }
+  if (event.target.id === 'projectDepartment') {
+    const assignee = byId('projectAssignee');
+    const department = event.target.value;
+    [...(assignee?.options || [])].forEach(option => {
+      if (!option.value) return;
+      option.hidden = option.dataset.department !== department;
+      option.disabled = option.hidden;
+    });
+    if (assignee?.selectedOptions[0]?.disabled) assignee.value = '';
+  }
 });
 byId('workspaceSearch').addEventListener('input', updateWorkspaceSearch);
 document.addEventListener('click', event => {
@@ -1055,32 +1979,100 @@ onAuthStateChanged(auth, async user => {
   if (!user || user.isAnonymous) {
     byId('loadingState').hidden = true;
     byId('deniedState').hidden = false;
-    byId('deniedMessage').textContent = 'Sign in with an active JEXOLYT staff account to open this workspace.';
+    byId('deniedMessage').textContent = 'Sign in with an active ROTEEK staff account to open this workspace.';
     return;
   }
   state.user = user;
-  const email = emailOf(user);
+  const email = emailOf(user).toLowerCase();
   state.isOwner = OWNER_EMAILS.map(item => item.toLowerCase()).includes(email);
   try {
-    const snapshot = await getDoc(doc(db, 'team', email));
-    if (!snapshot.exists() && !state.isOwner) {
-      byId('loadingState').hidden = true;
-      byId('deniedState').hidden = false;
-      return;
+    let data = {};
+    let founderProfile = {};
+    if (state.isOwner) {
+      const founderProfileRef = doc(db, 'founderProfiles', user.uid);
+      const legacyTeamRef = doc(db, 'team', email);
+      const [founderSnapshot, legacyTeamSnapshot] = await Promise.all([
+        getDoc(founderProfileRef),
+        getDoc(legacyTeamRef)
+      ]);
+      const legacyData = legacyTeamSnapshot.exists() ? legacyTeamSnapshot.data() : {};
+      data = {
+        ...pickFounderProfileFields(legacyData),
+        ...(founderSnapshot.exists() ? founderSnapshot.data() : {})
+      };
+      if (legacyTeamSnapshot.exists()) {
+        const migrationBatch = writeBatch(db);
+        migrationBatch.set(founderProfileRef, {
+          uid: user.uid,
+          email,
+          name: data.name || user.displayName || email.split('@')[0],
+          ...pickFounderProfileFields(legacyData),
+          ...(founderSnapshot.exists() ? founderSnapshot.data() : {}),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        migrationBatch.delete(legacyTeamRef);
+        migrationBatch.delete(doc(db, 'staffDirectory', email));
+        await migrationBatch.commit();
+      }
+      const publicProfileSnapshot = await getDoc(doc(db, 'publicProfiles', user.uid));
+      founderProfile = publicProfileSnapshot.exists() ? publicProfileSnapshot.data() : {};
+    } else {
+      const snapshot = await getDoc(doc(db, 'team', email));
+      if (!snapshot.exists()) {
+        byId('loadingState').hidden = true;
+        byId('deniedState').hidden = false;
+        return;
+      }
+      data = snapshot.data();
+      if (data.active === false) {
+        byId('loadingState').hidden = true;
+        byId('deniedState').hidden = false;
+        return;
+      }
     }
-    const data = snapshot.exists() ? snapshot.data() : {};
-    if (!state.isOwner && data.active === false) {
-      byId('loadingState').hidden = true;
-      byId('deniedState').hidden = false;
-      return;
-    }
-    state.staff = { ...data, name: data.name || user.displayName || email.split('@')[0] };
+    state.staff = {
+      ...founderProfile,
+      ...data,
+      name: data.name || founderProfile.name || user.displayName || email.split('@')[0],
+      ...(state.isOwner ? {
+        department: 'Leadership',
+        designation: 'Founder',
+        role: 'Founder',
+        accessRole: 'super_admin',
+        photoUrl: data.photoUrl || founderProfile.profileImageUrl || '',
+        experience: data.experience || founderProfile.experience || '',
+        personalEmail: data.personalEmail || founderProfile.personalEmail || '',
+        showPersonalEmail: data.showPersonalEmail === true || founderProfile.showPersonalEmail === true,
+        showPhone: data.showPhone === true || founderProfile.showPhone === true,
+        portfolioUrl: data.portfolioUrl || founderProfile.portfolioUrl || '',
+        about: data.about || founderProfile.bio || '',
+        skills: array(data.skills).length ? data.skills : array(founderProfile.skills),
+        instagramId: data.instagramId || founderProfile.instagramId || '',
+        instagramUrl: data.instagramUrl || founderProfile.socialLinks?.find(link => link.label === 'Instagram')?.url || '',
+        instagramFollowers: data.instagramFollowers || founderProfile.instagramFollowers || '',
+        youtubeName: data.youtubeName || founderProfile.youtubeName || '',
+        youtubeUrl: data.youtubeUrl || founderProfile.youtubeUrl || '',
+        linkedinUrl: data.linkedinUrl || founderProfile.linkedinUrl || '',
+        githubUrl: data.githubUrl || founderProfile.githubUrl || ''
+      } : {})
+    };
     const validRoles = ['employee', 'team_leader', 'department_head', 'admin', 'super_admin'];
     state.role = state.isOwner ? 'super_admin' : validRoles.includes(data.accessRole) ? data.accessRole : 'employee';
+    let founderProfileError = null;
+    if (state.isOwner) {
+      try {
+        await ensureFounderPublicProfile(founderProfile);
+      } catch (error) {
+        console.error('Founder public profile could not be initialized:', error);
+        founderProfileError = error;
+      }
+    }
     byId('loadingState').hidden = true;
     byId('portal').hidden = false;
     configureNavigation();
     render();
+    if (founderProfileError) showToast(`Could not publish the Founder profile: ${founderProfileError.message}`, 'error');
+    if (data.passwordResetRequired === true) openPasswordChangeModal();
     startWatches();
     loadInquiries();
     try {
