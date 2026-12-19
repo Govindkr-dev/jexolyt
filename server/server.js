@@ -176,7 +176,8 @@ app.use(
             "Content-Type",
             "Authorization",
             "X-Setup-Key",
-            "Idempotency-Key"
+            "Idempotency-Key",
+            "X-Profile-Uid"
         ]
     })
 );
