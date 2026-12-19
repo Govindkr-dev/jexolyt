@@ -134,7 +134,7 @@ test("the configured Founder can upload for a target team profile", async () => 
     });
     const res = createResponse();
     const req = request(PNG);
-    req.headers["x-profile-uid"] = "staff-target-uid";
+    req.query = { uid: "staff-target-uid" };
     await handlers.upload(req, res, error => { throw error; });
 
     assert.equal(res.statusCode, 201);

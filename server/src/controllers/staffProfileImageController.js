@@ -69,8 +69,8 @@ function createStaffProfileImageHandlers({ verifyIdToken, getFirestore }) {
     async function upload(req, res, next) {
         const identity = await authorize(req, res, next);
         if (!identity) return;
-        const requestedUid = typeof req.headers["x-profile-uid"] === "string"
-            ? req.headers["x-profile-uid"].trim()
+        const requestedUid = typeof req.query?.uid === "string"
+            ? req.query.uid.trim()
             : "";
         const targetUid = identity.email === OWNER_EMAIL && /^[A-Za-z0-9_-]{1,128}$/.test(requestedUid)
             ? requestedUid

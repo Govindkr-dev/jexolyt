@@ -3031,12 +3031,11 @@
     if (!auth.currentUser) throw new Error('Sign in again to continue.');
     const compressed = await compressAdminProfilePhoto(file);
     const token = await auth.currentUser.getIdToken();
-    const response = await fetch(`${apiBase}/api/staff/profile-images`, {
+    const response = await fetch(`${apiBase}/api/staff/profile-images?uid=${encodeURIComponent(targetUid)}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
-        'Content-Type': compressed.type,
-        'X-Profile-Uid': targetUid
+        'Content-Type': compressed.type
       },
       body: compressed
     });
